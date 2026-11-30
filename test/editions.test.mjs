@@ -99,6 +99,9 @@ test('portable verification requires the independent byte digest and validates e
   for (const change of [{claims:[r.claims[1],r.claims[0]]},{reviewedOn:null},{claims:[]},{extra:'private'}]) {
     assert.throws(()=>verify({...edition,records:[{...r,...change}]}),/Invalid edition evidence/);
   }
+  const mislabeled=structuredClone(edition);
+  mislabeled.records[0].claims[1].basis='catalog-summary';
+  assert.throws(()=>verify(mislabeled),/Invalid edition evidence/);
   const bad=structuredClone(edition);
   bad.records[0].source.url='file:///etc/passwd';
   for (const c of bad.records[0].claims) c.source.url=bad.records[0].source.url;

@@ -5,7 +5,7 @@ the original wording, its limitation and a pinned README while working offline.
 The [November edition](editions/reader.html) covers cold-read, the site template
 and Operator Labs. It reproduces six claims from the existing catalog against
 the November 27 public inventory. Each record retains its historical audit
-date. The recorded decisions select that wording for inclusion. They do not
+date. Each summary is a catalog paraphrase. Each boundary is a maintainer assessment and can include interpretations beyond the pinned README. For example, the cold-read boundary includes the catalog's assessment of provider handling and authority to send or certify work. The recorded decisions select that wording for inclusion. They do not
 identify a human approver or assert a new upstream audit.
 
 ## Migration from 1.x
