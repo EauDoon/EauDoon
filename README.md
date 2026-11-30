@@ -18,7 +18,7 @@
 
 <p align="center"><sub>Experimental software, shown on synthetic worked cases. None of it claims customer adoption, production reliability, or business impact.</sub></p>
 
-The [public evidence edition](docs/editions/reader.html) pairs each selected claim with its assessed source and limitations. Download the HTML file to explore it offline. Use the [passage review guide](docs/PASSAGES.md) to check individual claims against your own copy of a pinned source. Maintainers can [prepare, review and reproduce an edition](docs/EDITIONS.md).
+The [public evidence edition](docs/editions/reader.html) pairs each selected claim with its assessed source and limitations. Download the HTML file to explore it offline. Use the [passage review guide](docs/PASSAGES.md) to check individual claims against your own copy of a pinned source. Maintainers can [prepare an edition](docs/EDITIONS.md) and [renew its evidence after a source change](docs/RENEWAL.md).
 
 <details>
 <summary><strong>Browse the project index</strong></summary>

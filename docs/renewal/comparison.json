@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "kind": "source-renewal-comparison",
+  "project": "cold-read",
+  "from": {
+    "editionDigest": "573294fb927f04bc0c22ac1a5551ad75adddfb90528be9c9a510170a46e52e45",
+    "packetDigest": "7b69c220ae09ca28283d79f78a6e68ea9c927a9e1da7b96c53dce89466066e8d",
+    "revision": "f523e6d9086f2bb90db5b0e2338c72be7810fd85",
+    "source": {
+      "gitBlob": "aa43eb4614dcbecaea82991c33c3b07f6db45db9",
+      "sha256": "2c0c2c90f043c5dac55268b4fbb25240e25571963a2012c4d834f98768125ed3",
+      "bytes": 12992
+    }
+  },
+  "to": {
+    "editionDigest": "a9b2a654c3effc779ca57a3122953490042b2dc0abcd3c94db4c30b420fab341",
+    "revision": "ba33e7e21c64d753d40831bdd0dde67da9a9e7dd",
+    "source": {
+      "gitBlob": "ed0dce3fd15aa9d54250f9672386545f0a3270b5",
+      "sha256": "d5b494822ee0a9f0f28873ec1354b12bc8c3bb55efa6de9ef5d1b2d3d09d7794",
+      "bytes": 13417
+    }
+  },
+  "claims": [
+    {
+      "kind": "summary",
+      "removed": [],
+      "parts": [
+        {
+          "index": 0,
+          "claimStatus": "unchanged",
+          "priorIndex": 0,
+          "claimDigest": "8fb417bd331d5801275d34e0a474147fa8375898508ec1884eb50234e83f4d33",
+          "references": [
+            {
+              "old": {
+                "relation": "supports",
+                "start": 7,
+                "end": 7,
+                "sha256": "493e123730f212c74e16563bad540536b20fce8f34d7def5e6daa61da91f7ebc"
+              },
+              "state": "unchanged",
+              "matchCount": 1,
+              "candidates": [
+                {
+                  "start": 7,
+                  "end": 7
+                }
+              ]
+            },
+            {
+              "old": {
+                "relation": "supports",
+                "start": 103,
+                "end": 108,
+                "sha256": "9c2ea020f6223e45d91bc4615f7f7926c8349e26dae991f77142c1424ff87eda"
+              },
+              "state": "not-found",
+              "matchCount": 0,
+              "candidates": []
+            }
+          ],
+          "disposition": "review",
+          "assessment": "supported"
+        },
+        {
+          "index": 1,
+          "claimStatus": "new-or-edited",
+          "priorIndex": null,
+          "claimDigest": "7a07e3b97c9e217ae2fa36bffbb49bdf198b1702d94d9b83e8327590adee4701",
+          "references": [],
+          "disposition": "review",
+          "assessment": null
+        }
+      ]
+    },
+    {
+      "kind": "boundary",
+      "removed": [
+        {
+          "index": 0,
+          "claimDigest": "f4c1fa1286a6d6c5e6cbe3f9d80751f13052d4651eb542b00668703ad94d7589",
+          "assessment": "supported",
+          "references": [
+            {
+              "old": {
+                "relation": "supports",
+                "start": 34,
+                "end": 34,
+                "sha256": "8c5962c4b0d4902e72df6c55b107adf31bfb5d280e7586fa3c751549f040d005"
+              },
+              "state": "not-found",
+              "matchCount": 0,
+              "candidates": []
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "claimDigest": "60d25e6fdda91b349e502a9c994c394c283c9ed2b3537182c12f30480c92d39b",
+          "assessment": "uncited",
+          "references": []
+        },
+        {
+          "index": 2,
+          "claimDigest": "a54af4e29a5de126177264335f33aa1fd06ec7f038d15c941f457b811129daab",
+          "assessment": "uncited",
+          "references": []
+        }
+      ],
+      "parts": [
+        {
+          "index": 0,
+          "claimStatus": "new-or-edited",
+          "priorIndex": null,
+          "claimDigest": "e5f3c0b7a2743513250f31d92c1104d0d2a26de8eec0124ad72ec73b9e9dfc33",
+          "references": [],
+          "disposition": "review",
+          "assessment": null
+        },
+        {
+          "index": 1,
+          "claimStatus": "reordered",
+          "priorIndex": 3,
+          "claimDigest": "9a182bd668f80b6377ec53058eccd60caffb98d29bf9c74f4e1b1562be0693ba",
+          "references": [
+            {
+              "old": {
+                "relation": "supports",
+                "start": 133,
+                "end": 133,
+                "sha256": "7d1143f3b5ba0adfa20fb007c3399bf194ac390c3648cc9b542db81ab3c8867f"
+              },
+              "state": "unchanged",
+              "matchCount": 1,
+              "candidates": [
+                {
+                  "start": 133,
+                  "end": 133
+                }
+              ]
+            }
+          ],
+          "disposition": "confirm",
+          "assessment": "supported"
+        }
+      ]
+    }
+  ]
+}
