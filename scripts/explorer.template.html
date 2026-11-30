@@ -8,11 +8,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,san
 <div class="meta">Static catalog assessed <!--DATE-->. No analytics or network requests. Source links open GitHub only when followed.</div></header>
 <div id="app" hidden><h2>Find a starting point</h2>
 <div class="grid"><label>Keywords<input id="q" type="search" maxlength="200" placeholder="Task, name, or purpose"></label>
-<label>Category<select id="category"></select></label><label>Runtime<select id="runtime"></select></label>
-<label>Data handling<select id="privacy"></select></label><label>Declared task<select id="task"></select></label>
-<label>Ownership<select id="ownership"><option value="">All</option><option value="owned">Owned</option><option value="fork">Fork</option></select></label>
-<label>Last audited at snapshot<select id="age"><option value="">Any age</option><option value="recent">Within 30 days</option><option value="older">More than 30 days</option><option value="unknown">Not recorded</option></select></label>
-<label>Order<select id="order"><option value="">Name</option><option value="recent">Newest audit first</option><option value="tasks">Most declared tasks</option></select></label></div>
+<label><span id="category-label">Category</span><select id="category" aria-labelledby="category-label"></select></label><label><span id="runtime-label">Runtime</span><select id="runtime" aria-labelledby="runtime-label"></select></label>
+<label><span id="privacy-label">Data handling</span><select id="privacy" aria-labelledby="privacy-label"></select></label><label><span id="task-label">Declared task</span><select id="task" aria-labelledby="task-label"></select></label>
+<label><span id="ownership-label">Ownership</span><select id="ownership" aria-labelledby="ownership-label"><option value="">All</option><option value="owned">Owned</option><option value="fork">Fork</option></select></label>
+<label><span id="age-label">Last audited at snapshot</span><select id="age" aria-labelledby="age-label"><option value="">Any age</option><option value="recent">Within 30 days</option><option value="older">More than 30 days</option><option value="unknown">Not recorded</option></select></label>
+<label><span id="order-label">Order</span><select id="order" aria-labelledby="order-label"><option value="">Name</option><option value="recent">Newest audit first</option><option value="tasks">Most declared tasks</option></select></label></div>
 <div class="actions"><button id="reset">Clear filters</button><button id="share">Save view in address bar</button></div><p id="viewmsg" role="status"></p>
 <h2>Review shortlist</h2><section class="panel" aria-label="Shortlist"><p id="selection"></p><div id="matrix" class="scroll"></div><div id="itinerary"></div>
 <div class="actions"><button id="download" disabled>Download shortlist</button><button id="clear" disabled>Clear shortlist</button></div></section>
