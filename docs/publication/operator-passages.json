@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "kind": "edition-passage-review",
+  "project": "operator-labs",
+  "editionDigest": "a9b2a654c3effc779ca57a3122953490042b2dc0abcd3c94db4c30b420fab341",
+  "revision": "054f98a711c847652bf8e99aac63108a7756276e",
+  "source": {
+    "gitBlob": "f6b296b8ca6e64bec5b9599ceffe218465cb03c8",
+    "sha256": "b5f603f20fe0b6c5712ff5e02864c066f3da3df6b838db6cb53e3effc8511bf5",
+    "bytes": 3889
+  },
+  "claims": [
+    {
+      "kind": "summary",
+      "parts": [
+        {
+          "assessment": "supported",
+          "citations": [
+            {
+              "relation": "supports",
+              "start": 8,
+              "end": 9,
+              "sha256": "fd63ae66f96fc31e608555caa1b245d6026805906b14a80a1eb7dd95ba39d0d9"
+            },
+            {
+              "relation": "supports",
+              "start": 14,
+              "end": 15,
+              "sha256": "57f1eed3058336c6676d97aeeecf3086faab9d2f8e99d768770c9642bcd5400d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "boundary",
+      "parts": [
+        {
+          "assessment": "partial",
+          "citations": [
+            {
+              "relation": "context",
+              "start": 29,
+              "end": 30,
+              "sha256": "3fc6ddb4e19ecd681f2a78a5e12762a958453a45463554eb4216bf2669a35fc6"
+            }
+          ]
+        },
+        {
+          "assessment": "partial",
+          "citations": [
+            {
+              "relation": "limits",
+              "start": 43,
+              "end": 44,
+              "sha256": "7cc31493ce2bed9402bc3073c0697ecf80ce5585be603a7118f4b005ef4924b7"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

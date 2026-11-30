@@ -107,3 +107,5 @@ replay. The checked-in 2.0 edition and three 2.1 packets remain available.
 A receipt records the supplied editorial decisions and their inputs. Verifying
 it cannot establish the reviewer's identity or decide whether a passage truly
 supports the surrounding claim.
+
+To distribute the renewed edition with passage-level coverage visible, [run the evidence-backed publication gate](PUBLICATION.md).
