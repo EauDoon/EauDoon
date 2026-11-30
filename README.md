@@ -21,6 +21,8 @@
 <details>
 <summary><strong>Browse the project index</strong></summary>
 
+Download the [offline project field guide](docs/explorer.html) and open the HTML file in your browser. Search and filter the catalog, compare up to six projects, see declared task coverage, and export a source-pinned shortlist. GitHub shows the file as source; use its download button for the interactive view.
+
 <a href="docs/CATALOG.md">
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/constellation-mobile-dark.svg">
