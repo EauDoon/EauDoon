@@ -3,7 +3,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { closeSync, constants, fstatSync, fsyncSync, linkSync, openSync, readSync, unlinkSync, writeFileSync } from 'node:fs';
-import { devNull } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 const MiB = 1024 * 1024;
@@ -134,7 +133,8 @@ function git(repo,args) {
   // Ignore inherited Git selectors, config injection and object replacements.
   // Use raw object plumbing only. Disable pagers, transports and lazy fetching.
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(path|systemroot|windir|systemdrive|pathext)$/i.test(k)));
-  Object.assign(env,{GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:devNull,GIT_NO_LAZY_FETCH:'1',
+  // Git for Windows recognizes /dev/null here, including when launched by Node.
+  Object.assign(env,{GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_NO_LAZY_FETCH:'1',
     GIT_ALLOW_PROTOCOL:'',GIT_TERMINAL_PROMPT:'0',GIT_OPTIONAL_LOCKS:'0',LC_ALL:'C'});
   const proc = spawnSync('git',['--no-pager','--no-replace-objects','-c','protocol.allow=never','-c','core.fsmonitor=false',
     '-C',repo,...args],{env,windowsHide:true,timeout:5000,maxBuffer:MiB + 1024});
