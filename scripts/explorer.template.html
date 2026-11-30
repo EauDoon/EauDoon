@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project field guide · EauDoon</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f1e8;--ink:#152822;--line:#bcc6ba;--paper:#fffef7;--action:#075941}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:72rem;padding:clamp(1rem,4vw,3rem);margin:auto}header{padding-bottom:1.2rem;border-bottom:2px solid var(--ink)}h1{font:600 clamp(2.3rem,7vw,4.5rem)/1.04 Georgia,serif;margin:.5rem 0 1rem}h2,h3{line-height:1.2}a{color:var(--action)}button,select,input{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:.35rem;min-height:44px;padding:.35rem .55rem}button{cursor:pointer}button:disabled{opacity:.55}label{display:grid;font-size:.86rem;font-weight:600;gap:.2rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.7rem}article,.panel{background:var(--paper);border:1px solid var(--line);padding:1rem;border-radius:.5rem}article{margin:.7rem 0}article h3{margin:0}.kicker,.meta{font:600 .78rem/1.7 ui-monospace,monospace}.actions{display:flex;gap:.7rem;flex-wrap:wrap;margin:1rem 0}.count{font-weight:600}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:.5rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}p{max-width:74ch}:focus-visible{outline:3px solid #d26620;outline-offset:3px}[hidden]{display:none!important}#cards{overflow-wrap:anywhere}summary{cursor:pointer} @media(prefers-color-scheme:dark){:root{--bg:#15231e;--ink:#edf4ed;--line:#526659;--paper:#202f28;--action:#9ee2bf}}
+</style></head><body><main>
+<header><p class="kicker">EAUDOON / PROJECT CATALOG</p><h1>Project field guide</h1><p>Find a project by what you want to do. Compare its stated boundaries before you open the source.</p>
+<div class="meta">Static catalog assessed <!--DATE-->. No analytics or network requests. Source links open GitHub only when followed.</div></header>
+<div id="app" hidden><h2>Find a starting point</h2>
+<div class="grid"><label>Keywords<input id="q" type="search" maxlength="200" placeholder="Task, name, or purpose"></label>
+<label>Category<select id="category"></select></label><label>Runtime<select id="runtime"></select></label>
+<label>Data handling<select id="privacy"></select></label><label>Declared task<select id="task"></select></label>
+<label>Ownership<select id="ownership"><option value="">All</option><option value="owned">Owned</option><option value="fork">Fork</option></select></label>
+<label>Last audited at snapshot<select id="age"><option value="">Any age</option><option value="recent">Within 30 days</option><option value="older">More than 30 days</option><option value="unknown">Not recorded</option></select></label>
+<label>Order<select id="order"><option value="">Name</option><option value="recent">Newest audit first</option><option value="tasks">Most declared tasks</option></select></label></div>
+<div class="actions"><button id="reset">Clear filters</button><button id="share">Save view in address bar</button></div><p id="viewmsg" role="status"></p>
+<h2>Review shortlist</h2><section class="panel" aria-label="Shortlist"><p id="selection"></p><div id="matrix" class="scroll"></div><div id="itinerary"></div>
+<div class="actions"><button id="download" disabled>Download shortlist</button><button id="clear" disabled>Clear shortlist</button></div></section>
+<h2>Matches</h2><p id="count" role="status"></p><div id="cards"></div></div>
+<details open id="fallback"><summary>Static source index</summary><ul><!--LIST--></ul></details>
+<script type="application/json" id="catalog"><!--DATA--></script>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const model=JSON.parse($('catalog').textContent), projects=model.projects;
+const fields=['q','category','runtime','privacy','task','ownership','age','order'];
+const ids=new Set(), byId=new Map(projects.map(p=>[p.id,p]));
+const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
+const link=(text,href)=>{const n=el('a',text);n.href=href;return n};
+const option=(text,value)=>{const n=el('option',text);n.value=value;return n};
+for(const [key,values] of Object.entries({category:projects.map(p=>p.category),runtime:projects.flatMap(p=>p.runtimes),privacy:projects.map(p=>p.privacy),task:projects.flatMap(p=>p.tasks)})) {
+ $(key).append(option('All',''),...[...new Set(values)].sort().map(v=>option(v,v)));
+}
+const age=p=>p.lastAudited ? (Date.parse(model.assessedOn)-Date.parse(p.lastAudited))/86400000 : null;
+function applyHash(){
+ const h=new URLSearchParams(location.hash.slice(1,4001)); ids.clear();
+ for(const id of fields){ const n=$(id),v=h.get(id)||'';n.value=id==='q'?v.slice(0,200):[...n.options].some(o=>o.value===v)?v:''; }
+ for(const id of h.getAll('pick')) if(byId.has(id)&&ids.size<6)ids.add(id);
+}
+function shortlist(){
+ const picked=[...ids].map(id=>byId.get(id));
+ $('selection').textContent=picked.length?picked.length+' of 6 selected. Compare declared support, not compatibility.':'Select up to six projects below to compare boundaries and task coverage.';
+ $('download').disabled=$('clear').disabled=!picked.length;
+ $('matrix').replaceChildren();$('itinerary').replaceChildren();if(!picked.length)return;
+ const table=el('table'),head=el('thead'),body=el('tbody'),tr=el('tr');tr.append(el('th','Compare'),...picked.map(p=>el('th',p.id)));head.append(tr);
+ const row=(name,values)=>{const tr=el('tr'),th=el('th',name);th.scope='row';tr.append(th,...values.map(x=>el('td',x)));body.append(tr)};
+ row('Runtime',picked.map(p=>p.runtimes.join(', ')));row('Data handling',picked.map(p=>p.privacy));row('Boundary',picked.map(p=>p.boundary));
+ for(const task of [...new Set(picked.flatMap(p=>p.tasks))].sort())row(task,picked.map(p=>p.tasks.includes(task)?'Declared':'Not listed'));
+ table.append(head,body);$('matrix').append(table);
+ const list=el('ol');for(const p of picked) {const li=el('li');li.append(link('Read '+p.id+' at '+p.source.revision.slice(0,8),p.source.url),document.createTextNode(' · last audit: '+(p.lastAudited||'not recorded')));list.append(li)}
+ $('itinerary').append(el('h3','Pinned reading order'),list);
+}
+function render(){
+ shortlist();const tokens=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const found=projects.filter(p=>{const a=age(p),cat=$('category').value,rt=$('runtime').value,priv=$('privacy').value,t=$('task').value,own=$('ownership').value,range=$('age').value;
+ return tokens.every(t=>[p.id,p.summary,p.category,...p.tasks].join(' ').toLowerCase().includes(t))&&(!cat||p.category===cat)&&(!rt||p.runtimes.includes(rt))&&(!priv||priv===p.privacy)&&(!t||p.tasks.includes(t))&&(!own||own===(p.fork?'fork':'owned'))&&(!range||range===(a===null?'unknown':a<=30?'recent':'older'));});
+ const order=$('order').value;found.sort((a,b)=>(order==='recent'?(b.lastAudited||'').localeCompare(a.lastAudited||''):order==='tasks'?b.tasks.length-a.tasks.length:0)||a.id.localeCompare(b.id,'en'));
+ $('count').textContent=found.length+' of '+projects.length+' assessed projects match.';$('cards').replaceChildren();
+ for(const p of found){
+  const card=el('article'),title=el('h3'),button=el('button',ids.has(p.id)?'Remove '+p.id:'Compare '+p.id);title.append(link(p.id,p.repository+'#readme'));
+  button.disabled=!ids.has(p.id)&&ids.size===6;button.setAttribute('aria-pressed',String(ids.has(p.id)));
+  button.addEventListener('click',()=>{if(ids.has(p.id))ids.delete(p.id);else if(ids.size<6)ids.add(p.id);render();$('cards').querySelectorAll('button')[found.indexOf(p)]?.focus()});
+  const limit=el('details'),summary=el('summary','Limits and source');limit.append(summary,el('p',p.boundary),link('Assessed README',p.source.url));
+  card.append(title,el('p',p.summary),el('p',p.runtimes.join(' · ')+' / '+p.privacy),limit,button);$('cards').append(card);
+ }
+ if(!found.length)$('cards').append(el('p','Try clearing a filter or using fewer words. Your shortlist is unchanged.'));
+}
+$('reset').onclick=()=>{for(const id of fields)$(id).value='';render()};
+$('clear').onclick=()=>{ids.clear();render()};
+$('share').onclick=()=>{const h=new URLSearchParams();for(const id of fields)if($(id).value)h.set(id,$(id).value);for(const id of ids)h.append('pick',id);
+ try{history.replaceState(null,'',location.href.split('#')[0]+(h.size?'#'+h:''));$('viewmsg').textContent='View saved in this address. A local file link needs the same HTML file; review keywords before sharing.'}
+ catch{$('viewmsg').textContent='This browser cannot update a local file address.'}};
+$('download').onclick=()=>{const p=[...ids].map(id=>byId.get(id));const payload={assessedOn:model.assessedOn,note:model.assessment,projects:p.map(({id,tasks,runtimes,privacy,boundary,source})=>({id,tasks,runtimes,privacy,boundary,source}))};
+ const u=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'})),a=link('Download',u);a.download='project-shortlist.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+for(const id of fields)$(id).addEventListener(id==='q'?'input':'change',render);
+addEventListener('hashchange',()=>{applyHash();render()});
+applyHash();render();$('app').hidden=false;$('fallback').open=false;
+})();
+</script></main></body></html>
