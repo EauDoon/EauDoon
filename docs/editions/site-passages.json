@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "kind": "edition-passage-review",
+  "project": "llms-txt-personal-site",
+  "editionDigest": "573294fb927f04bc0c22ac1a5551ad75adddfb90528be9c9a510170a46e52e45",
+  "revision": "4de58b9730ee9655c4f900727bc68003843f6412",
+  "source": {
+    "gitBlob": "4b2913c9968c8ca516ef841340d9c089473d24ee",
+    "sha256": "759bff2d3800c4fc28a09cc06191715c6a9bf837fb6441903b4e2611f4c36e62",
+    "bytes": 20599
+  },
+  "claims": [
+    {
+      "kind": "summary",
+      "parts": [
+        {
+          "assessment": "supported",
+          "citations": [
+            {
+              "relation": "supports",
+              "start": 33,
+              "end": 33,
+              "sha256": "df3844536b6048c0a9e9f35aa3eb465be29eefa6e46d7e207618c4e1efe8dadc"
+            },
+            {
+              "relation": "supports",
+              "start": 53,
+              "end": 53,
+              "sha256": "cb1c6bd1858dd23e5322f21f74390931d1d8084d253882127e1eadc22b79ce3d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "boundary",
+      "parts": [
+        {
+          "assessment": "supported",
+          "citations": [
+            {
+              "relation": "supports",
+              "start": 83,
+              "end": 83,
+              "sha256": "406f82c8cdc1b55b45d81eeb050d894dad822daf366feaf37e92da7569a16ebd"
+            },
+            {
+              "relation": "supports",
+              "start": 97,
+              "end": 97,
+              "sha256": "248fda8e69f46ed69f24da1901a039230446c7317025f12472fd748ca1225be7"
+            }
+          ]
+        },
+        {
+          "assessment": "supported",
+          "citations": [
+            {
+              "relation": "supports",
+              "start": 16,
+              "end": 16,
+              "sha256": "305c6c5fc78ea9001a124019b7741e8d8aa326b42f8b4845234dca4abae128d3"
+            },
+            {
+              "relation": "supports",
+              "start": 99,
+              "end": 99,
+              "sha256": "4f5e12a541e4e57a9776acae1294e1e8231002363bb9ba8ea0761c6463bf4beb"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

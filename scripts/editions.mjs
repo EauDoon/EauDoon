@@ -1,6 +1,5 @@
-import { closeSync, fsyncSync, linkSync, openSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
-import { join, dirname } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { saveNew } from '../lib/write-artifact.mjs';
 import { loadCatalog, readJson, readJsonWithBytes, errorMessage } from '../lib/catalog.mjs';
 import { evidenceLedger, reviewQueue, propose, refresh, decide, evaluate, buildEdition, bytesDigest, verifyEdition, editionDiff } from '../lib/editions.mjs';
 import { renderReader } from '../lib/edition-reader.mjs';
@@ -25,23 +24,6 @@ const usage = `Usage: node scripts/editions.mjs COMMAND
 function archive(path, expected) {
   const {data, bytes} = readJsonWithBytes(path);
   return {edition:data, receipt:verifyEdition(data, bytes, expected)};
-}
-
-// Stage beside the destination, then publish by an exclusive hard link. A
-// failed or competing writer cannot replace a previously complete artifact.
-function saveNew(path, text) {
-  const bytes = Buffer.byteLength(text);
-  if (bytes > 1024 * 1024) throw new Error('Edition output exceeds 1 MiB limit');
-  const temp = join(dirname(path), '.edition-' + randomUUID());
-  const fd = openSync(temp, 'wx', 0o600);
-  try {
-    try {
-      writeFileSync(fd, text);
-      fsyncSync(fd);
-    } finally { closeSync(fd); }
-    linkSync(temp, path);
-  } finally { unlinkSync(temp); }
-  return {bytes, digest:bytesDigest(text)};
 }
 
 function run(args) {
