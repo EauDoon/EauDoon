@@ -11,6 +11,10 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-11-30
+
+- Add a [detached recipient handoff](docs/RECIPIENT.md) to strict publication. A recipient can restore the exact HTML from a pinned bundle, verify a saved copy, and check each historical README and cited range against independent local Git objects.
+
 ## [2.3.0] - 2026-11-30
 
 - Add an opt-in [evidence-backed publication gate](docs/PUBLICATION.md). It checks the approved edition and all pinned source packets before emitting a deterministic offline reader. Each summary part needs supporting evidence. Maintainer assessments retain their partial or uncited status. Existing edition and passage workflows keep their formats.
@@ -379,7 +383,8 @@ pre-versioning history.
   release-version the projects listed in `catalog.json`; those projects track
   their own changes in their own repositories.
 
-[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.4.0
 [2.3.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.3.0
 [2.2.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.2.0
 [2.1.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.1.0
