@@ -18,6 +18,8 @@
 
 <p align="center"><sub>Experimental software, shown on synthetic worked cases. None of it claims customer adoption, production reliability, or business impact.</sub></p>
 
+The [public evidence edition](docs/editions/reader.html) pairs each selected claim with its assessed source and limitations. Download the HTML file to explore it offline. Maintainers can [prepare, review and reproduce an edition](docs/EDITIONS.md).
+
 <details>
 <summary><strong>Browse the project index</strong></summary>
 

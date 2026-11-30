@@ -11,6 +11,10 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-30
+
+- Add reviewed public evidence editions, a maintenance queue, reproducible offline readers and digest-checked archive comparison. See [the edition workflow](docs/EDITIONS.md) for migration and the build gate.
+
 - Refresh `public-inventory.json` from the public repository search retrieved on 2026-11-27 (18 public non-fork repositories). `blitz` is public again, so it moves from `privateEntries` into the repository list. `DelayedBuy` and `Vision` are new public repositories that have no catalog entry; each is recorded as an explicit exclusion until it is assessed. No catalog entry or pin changes.
 - Fix `node cli.mjs --help COMMAND`, which exited 1 with "Help accepts at most one command". It now prints the same usage line as `help COMMAND` and `COMMAND --help`.
 - `node scripts/inventory-check.mjs --help` prints the usage line and exits 0. It used to open `--help` as a snapshot file and report a missing input. Any other option is a usage error that is not echoed.
@@ -363,5 +367,6 @@ pre-versioning history.
   release-version the projects listed in `catalog.json`; those projects track
   their own changes in their own repositories.
 
-[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.0.0
 [1.0.0]: https://github.com/EauDoon/EauDoon/releases/tag/v1.0.0
