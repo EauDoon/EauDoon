@@ -90,3 +90,5 @@ digest hashes UTF-8 line content joined with LF, without a trailing separator.
 Legacy 2.0 editions, readers, receipts and proposal workflows keep their
 original formats. Passage review is optional for archived editions. The
 checked-in edition, historical HTML and edition digest remain byte-identical.
+
+When a source or claim changes, [renew the evidence across editions](RENEWAL.md).

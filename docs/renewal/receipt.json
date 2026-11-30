@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "kind": "source-renewal-receipt",
+  "from": {
+    "editionDigest": "573294fb927f04bc0c22ac1a5551ad75adddfb90528be9c9a510170a46e52e45",
+    "packetDigest": "7b69c220ae09ca28283d79f78a6e68ea9c927a9e1da7b96c53dce89466066e8d",
+    "revision": "f523e6d9086f2bb90db5b0e2338c72be7810fd85",
+    "source": {
+      "gitBlob": "aa43eb4614dcbecaea82991c33c3b07f6db45db9",
+      "sha256": "2c0c2c90f043c5dac55268b4fbb25240e25571963a2012c4d834f98768125ed3",
+      "bytes": 12992
+    }
+  },
+  "to": {
+    "editionDigest": "a9b2a654c3effc779ca57a3122953490042b2dc0abcd3c94db4c30b420fab341",
+    "revision": "ba33e7e21c64d753d40831bdd0dde67da9a9e7dd",
+    "source": {
+      "gitBlob": "ed0dce3fd15aa9d54250f9672386545f0a3270b5",
+      "sha256": "d5b494822ee0a9f0f28873ec1354b12bc8c3bb55efa6de9ef5d1b2d3d09d7794",
+      "bytes": 13417
+    }
+  },
+  "analysisDigest": "e3b51782b4612a97f2bedd374ca1b8ea7a80973a37fa30408b8beca2d9af9d39",
+  "decisions": {
+    "reportDigest": "e3b51782b4612a97f2bedd374ca1b8ea7a80973a37fa30408b8beca2d9af9d39",
+    "reviews": [
+      {
+        "kind": "summary",
+        "index": 0,
+        "claimDigest": "8fb417bd331d5801275d34e0a474147fa8375898508ec1884eb50234e83f4d33",
+        "action": "replace",
+        "assessment": "supported",
+        "citations": [
+          {
+            "relation": "supports",
+            "start": 7,
+            "end": 7
+          },
+          {
+            "relation": "supports",
+            "start": 28,
+            "end": 30
+          }
+        ]
+      },
+      {
+        "kind": "summary",
+        "index": 1,
+        "claimDigest": "7a07e3b97c9e217ae2fa36bffbb49bdf198b1702d94d9b83e8327590adee4701",
+        "action": "replace",
+        "assessment": "supported",
+        "citations": [
+          {
+            "relation": "supports",
+            "start": 174,
+            "end": 176
+          }
+        ]
+      },
+      {
+        "kind": "boundary",
+        "index": 0,
+        "claimDigest": "e5f3c0b7a2743513250f31d92c1104d0d2a26de8eec0124ad72ec73b9e9dfc33",
+        "action": "replace",
+        "assessment": "supported",
+        "citations": [
+          {
+            "relation": "supports",
+            "start": 34,
+            "end": 34
+          }
+        ]
+      },
+      {
+        "kind": "boundary",
+        "index": 1,
+        "claimDigest": "9a182bd668f80b6377ec53058eccd60caffb98d29bf9c74f4e1b1562be0693ba",
+        "action": "confirm"
+      }
+    ]
+  },
+  "packetDigest": "844d0b758c55253e07eae505cf211d0d06b124ef4d565a8364d133a7d6e0e27c",
+  "packet": {
+    "schemaVersion": 1,
+    "kind": "edition-passage-review",
+    "project": "cold-read",
+    "editionDigest": "a9b2a654c3effc779ca57a3122953490042b2dc0abcd3c94db4c30b420fab341",
+    "revision": "ba33e7e21c64d753d40831bdd0dde67da9a9e7dd",
+    "source": {
+      "gitBlob": "ed0dce3fd15aa9d54250f9672386545f0a3270b5",
+      "sha256": "d5b494822ee0a9f0f28873ec1354b12bc8c3bb55efa6de9ef5d1b2d3d09d7794",
+      "bytes": 13417
+    },
+    "claims": [
+      {
+        "kind": "summary",
+        "parts": [
+          {
+            "assessment": "supported",
+            "citations": [
+              {
+                "relation": "supports",
+                "start": 7,
+                "end": 7,
+                "sha256": "493e123730f212c74e16563bad540536b20fce8f34d7def5e6daa61da91f7ebc"
+              },
+              {
+                "relation": "supports",
+                "start": 28,
+                "end": 30,
+                "sha256": "0ae353da0b2b505f74e85ef841c56440a5224f80c4c9cc786f70abb1133ff978"
+              }
+            ]
+          },
+          {
+            "assessment": "supported",
+            "citations": [
+              {
+                "relation": "supports",
+                "start": 174,
+                "end": 176,
+                "sha256": "b67585ab8d6d9bd4df257db55c83ad129799a3e4dc790afb2be1af2af8c4dbf2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "boundary",
+        "parts": [
+          {
+            "assessment": "supported",
+            "citations": [
+              {
+                "relation": "supports",
+                "start": 34,
+                "end": 34,
+                "sha256": "62e6da1a59cbcc4e421539e3ae6263a9b224af913abcf3343e4df3397e603ca3"
+              }
+            ]
+          },
+          {
+            "assessment": "supported",
+            "citations": [
+              {
+                "relation": "supports",
+                "start": 133,
+                "end": 133,
+                "sha256": "7d1143f3b5ba0adfa20fb007c3399bf194ac390c3648cc9b542db81ab3c8867f"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
