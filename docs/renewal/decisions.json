@@ -1,0 +1,58 @@
+{
+  "reportDigest": "e3b51782b4612a97f2bedd374ca1b8ea7a80973a37fa30408b8beca2d9af9d39",
+  "reviews": [
+    {
+      "kind": "summary",
+      "index": 0,
+      "claimDigest": "8fb417bd331d5801275d34e0a474147fa8375898508ec1884eb50234e83f4d33",
+      "action": "replace",
+      "assessment": "supported",
+      "citations": [
+        {
+          "relation": "supports",
+          "start": 7,
+          "end": 7
+        },
+        {
+          "relation": "supports",
+          "start": 28,
+          "end": 30
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "index": 1,
+      "claimDigest": "7a07e3b97c9e217ae2fa36bffbb49bdf198b1702d94d9b83e8327590adee4701",
+      "action": "replace",
+      "assessment": "supported",
+      "citations": [
+        {
+          "relation": "supports",
+          "start": 174,
+          "end": 176
+        }
+      ]
+    },
+    {
+      "kind": "boundary",
+      "index": 0,
+      "claimDigest": "e5f3c0b7a2743513250f31d92c1104d0d2a26de8eec0124ad72ec73b9e9dfc33",
+      "action": "replace",
+      "assessment": "supported",
+      "citations": [
+        {
+          "relation": "supports",
+          "start": 34,
+          "end": 34
+        }
+      ]
+    },
+    {
+      "kind": "boundary",
+      "index": 1,
+      "claimDigest": "9a182bd668f80b6377ec53058eccd60caffb98d29bf9c74f4e1b1562be0693ba",
+      "action": "confirm"
+    }
+  ]
+}
