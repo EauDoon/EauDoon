@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BZC9n2r5LGaDnyrCdUp44HGkd8bfT1i3d7ShkvwUn14='; style-src 'sha256-ksM9/KsBfeDqEUWLdWd9QNF6NBeVfIIJF/oOdu6o5wU='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="x-dns-prefetch-control" content="off"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Publication evidence · EauDoon</title>
+<style>:root{color-scheme:light dark;--page:#f4f2eb;--card:#fffef8;--ink:#172a23;--line:#aeb9af;--accent:#075743}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--page);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:64rem;margin:auto;padding:clamp(1rem,4vw,3rem);overflow-wrap:anywhere}
+header{padding-bottom:1rem;border-bottom:2px solid var(--ink)}h1{margin:0;font:normal clamp(2.4rem,7vw,4rem)/1.1 Georgia,serif}
+h2{font-size:1.5rem;margin:0}h3{font-size:1.12rem;margin:1.25rem 0 .35rem}
+.meta,.assessment{font:.88rem/1.45 ui-monospace,monospace}.meta{margin:.35rem 0}
+article{margin:1.1rem 0;padding:clamp(.9rem,2.6vw,1.6rem);background:var(--card);border:1px solid var(--line);border-radius:.4rem}
+.part{margin:.6rem 0 1rem;border-left:3px solid var(--line);padding-left:.9rem}
+.part[data-assessment=supported]{border-left-color:var(--accent)}.assessment{margin:0;font-weight:650}.statement{margin:.2rem 0;max-width:74ch}
+ul{margin:.35rem 0;padding-left:1.3rem}a{color:var(--accent);text-underline-offset:.12em}
+details{margin:.9rem 0 .2rem}summary,button{cursor:pointer}dl{margin:.5rem 0}dl div{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:.4rem}dd{margin:0}code{font:.86rem/1.5 ui-monospace,monospace}
+#filters{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap;margin:1.2rem 0 .3rem}label{display:grid;gap:.2rem;max-width:100%;font-weight:600}
+input,button,select{font:inherit;max-width:100%;min-height:2.75rem;padding:.3rem .6rem;border:1px solid var(--line);border-radius:.3rem;background:var(--card);color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}[hidden]{display:none!important}
+@media(max-width:32rem){dl div{display:block;margin:.5rem 0}}
+@media(prefers-color-scheme:dark){:root{--page:#15231e;--card:#202f28;--ink:#edf4ed;--line:#667769;--accent:#9ee2bf}}</style></head><body><main><header><h1>Publication evidence</h1>
+<p class="meta">Edition 2026-11-30 · Inventory 2026-11-27</p>
+<p>Each claim part carries its recorded assessment. Citation links open the corresponding README lines on GitHub.</p>
+<details><summary>Edition, proposal and inventory identifiers</summary><dl><div><dt>Edition SHA-256</dt><dd><code>a9b2a654c3effc779ca57a3122953490042b2dc0abcd3c94db4c30b420fab341</code></dd></div><div><dt>Proposal SHA-256</dt><dd><code>02d0a3f9d3d4cddec26df324138d58b6a9af1e650571b0acf71ea8f12f8fdb87</code></dd></div><div><dt>Inventory SHA-256</dt><dd><code>e14834d2a024923621b78be21ccc3ad80ad1ced3f31bbb90ac7a6f182c32c4a5</code></dd></div></dl></details></header>
+<section id="filters" aria-label="Filter claim parts" hidden>
+<label>Search projects and claims<input id="search" type="search" maxlength="200"></label>
+<label for="assessment"><span id="assessment-label">Assessment</span><select id="assessment" aria-labelledby="assessment-label">
+<option value="">Any assessment</option><option value="supported">Supported</option><option value="partial">Partial support</option><option value="uncited">Uncited</option></select></label>
+<button id="clear" type="button">Clear filters</button></section>
+<p id="result-count" role="status">3 projects in this publication.</p>
+<article data-project="cold-read"><h2>cold-read</h2>
+<p class="meta">Reviewed 2026-11-30 · <a href="https://github.com/EauDoon/cold-read/blob/ba33e7e21c64d753d40831bdd0dde67da9a9e7dd/README.md" rel="noreferrer">Pinned README</a></p>
+<section class="claim"><h3>Catalog summary</h3>
+<div class="part" data-assessment="supported"><p class="assessment">Supported</p>
+<p class="statement">LLM skill that reads finished work blind before it ships: a rubric written first, one isolated reader per lens, any quoted fail blocks, and a hard stop after two revision rounds.</p>
+<ul aria-label="Source citations"><li><a href="https://github.com/EauDoon/cold-read/blob/ba33e7e21c64d753d40831bdd0dde67da9a9e7dd/README.md#L7" rel="noreferrer">Supporting passage · line 7</a></li><li><a href="https://github.com/EauDoon/cold-read/blob/ba33e7e21c64d753d40831bdd0dde67da9a9e7dd/README.md#L28-L30" rel="noreferrer">Supporting passage · lines 28–30</a></li></ul></div>
+<div class="part" data-assessment="supported"><p class="assessment">Supported</p>
+<p class="statement">Operators can keep artifact versions, handoff records, closing evidence and backups in a local review case.</p>
+<ul aria-label="Source citations"><li><a href="https://github.com/EauDoon/cold-read/blob/ba33e7e21c64d753d40831bdd0dde67da9a9e7dd/README.md#L174-L176" rel="noreferrer">Supporting passage · lines 174–176</a></li></ul></div></section>
+<section class="claim"><h3>Maintainer assessment</h3>
+<div class="part" data-assessment="supported"><p class="assessment">Supported</p>
+<p class="statement">The operator chooses when to share a local review packet.</p>
+<ul aria-label="Source citations"><li><a href="https://github.com/EauDoon/cold-read/blob/ba33e7e21c64d753d40831bdd0dde67da9a9e7dd/README.md#L34" rel="noreferrer">Supporting passage · line 34</a></li></ul></div>
+<div class="part" data-assessment="supported"><p class="assessment">Supported</p>
+<p class="statement">One measured FULL run on a three-page site used about 645k evaluator output tokens.</p>
+<ul aria-label="Source citations"><li><a href="https://github.com/EauDoon/cold-read/blob/ba33e7e21c64d753d40831bdd0dde67da9a9e7dd/README.md#L133" rel="noreferrer">Supporting passage · line 133</a></li></ul></div></section>
+<details><summary>Source and packet identifiers</summary><dl><div><dt>Commit</dt><dd><code>ba33e7e21c64d753d40831bdd0dde67da9a9e7dd</code></dd></div><div><dt>Source SHA-256</dt><dd><code>d5b494822ee0a9f0f28873ec1354b12bc8c3bb55efa6de9ef5d1b2d3d09d7794</code></dd></div><div><dt>Packet SHA-256</dt><dd><code>844d0b758c55253e07eae505cf211d0d06b124ef4d565a8364d133a7d6e0e27c</code></dd></div></dl></details></article>
+<article data-project="llms-txt-personal-site"><h2>llms-txt-personal-site</h2>
+<p class="meta">Reviewed 2026-10-30 · <a href="https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md" rel="noreferrer">Pinned README</a></p>
+<section class="claim"><h3>Catalog summary</h3>
+<div class="part" data-assessment="supported"><p class="assessment">Supported</p>
+<p class="statement">Static personal-site template with draft-first writing, topic/date browsing and candidate-build review.</p>
+<ul aria-label="Source citations"><li><a href="https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md#L33" rel="noreferrer">Supporting passage · line 33</a></li><li><a href="https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md#L53" rel="noreferrer">Supporting passage · line 53</a></li></ul></div></section>
+<section class="claim"><h3>Maintainer assessment</h3>
+<div class="part" data-assessment="supported"><p class="assessment">Supported</p>
+<p class="statement">Generated output is public when deployed;</p>
+<ul aria-label="Source citations"><li><a href="https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md#L83" rel="noreferrer">Supporting passage · line 83</a></li><li><a href="https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md#L97" rel="noreferrer">Supporting passage · line 97</a></li></ul></div>
+<div class="part" data-assessment="supported"><p class="assessment">Supported</p>
+<p class="statement">local build does not configure hosting or guarantee indexing.</p>
+<ul aria-label="Source citations"><li><a href="https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md#L16" rel="noreferrer">Supporting passage · line 16</a></li><li><a href="https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md#L99" rel="noreferrer">Supporting passage · line 99</a></li></ul></div></section>
+<details><summary>Source and packet identifiers</summary><dl><div><dt>Commit</dt><dd><code>4de58b9730ee9655c4f900727bc68003843f6412</code></dd></div><div><dt>Source SHA-256</dt><dd><code>759bff2d3800c4fc28a09cc06191715c6a9bf837fb6441903b4e2611f4c36e62</code></dd></div><div><dt>Packet SHA-256</dt><dd><code>b880ccb219dc738862a2db249804450d9debd74d7385feab30f5967e3cd76697</code></dd></div></dl></details></article>
+<article data-project="operator-labs"><h2>operator-labs</h2>
+<p class="meta">Reviewed 2026-10-30 · <a href="https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md" rel="noreferrer">Pinned README</a></p>
+<section class="claim"><h3>Catalog summary</h3>
+<div class="part" data-assessment="supported"><p class="assessment">Supported</p>
+<p class="statement">Independent offline Python tools for synthetic payment routes and trace privacy checks.</p>
+<ul aria-label="Source citations"><li><a href="https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md#L8-L9" rel="noreferrer">Supporting passage · lines 8–9</a></li><li><a href="https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md#L14-L15" rel="noreferrer">Supporting passage · lines 14–15</a></li></ul></div></section>
+<section class="claim"><h3>Maintainer assessment</h3>
+<div class="part" data-assessment="partial"><p class="assessment">Partial support</p>
+<p class="statement">Synthetic research inputs only;</p>
+<ul aria-label="Source citations"><li><a href="https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md#L29-L30" rel="noreferrer">Context · lines 29–30</a></li></ul></div>
+<div class="part" data-assessment="partial"><p class="assessment">Partial support</p>
+<p class="statement">no live routing or payment execution.</p>
+<ul aria-label="Source citations"><li><a href="https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md#L43-L44" rel="noreferrer">Limiting passage · lines 43–44</a></li></ul></div></section>
+<details><summary>Source and packet identifiers</summary><dl><div><dt>Commit</dt><dd><code>054f98a711c847652bf8e99aac63108a7756276e</code></dd></div><div><dt>Source SHA-256</dt><dd><code>b5f603f20fe0b6c5712ff5e02864c066f3da3df6b838db6cb53e3effc8511bf5</code></dd></div><div><dt>Packet SHA-256</dt><dd><code>fbddb7134b5a507e73f69b88f946d069134cce17b0a020e3eda8c0ac5d3f8df2</code></dd></div></dl></details></article>
+</main><script>const byId = id => document.getElementById(id);
+const search = byId('search');
+const assessment = byId('assessment');
+const projects = Array.from(document.querySelectorAll('article'));
+function update() {
+  const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  let projectCount = 0;
+  let partCount = 0;
+  for (const project of projects) {
+    let visible = false;
+    for (const claim of project.querySelectorAll('.claim')) {
+      let matching = false;
+      for (const part of claim.querySelectorAll('.part')) {
+        const text = (project.dataset.project + ' ' + part.querySelector('.statement').textContent).toLowerCase();
+        const match = (!assessment.value || assessment.value === part.dataset.assessment) && words.every(word => text.includes(word));
+        part.hidden = !match;
+        if (match) {
+          partCount++;
+          matching = true;
+        }
+      }
+      claim.hidden = !matching;
+      if (matching) visible = true;
+    }
+    project.hidden = !visible;
+    if (visible) projectCount++;
+  }
+  byId('result-count').textContent = projectCount
+    ? projectCount + (projectCount === 1 ? ' project · ' : ' projects · ') + partCount + (partCount === 1 ? ' claim part' : ' claim parts')
+    : 'No matching claim parts. Clear the filters to see the full publication.';
+}
+search.addEventListener('input', update);
+assessment.addEventListener('change', update);
+byId('clear').addEventListener('click', () => {
+  search.value = '';
+  assessment.value = '';
+  update();
+  search.focus();
+});
+byId('filters').hidden = false;
+update();</script></body></html>

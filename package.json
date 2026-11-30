@@ -1,6 +1,6 @@
 {
   "name": "eaudoon-project-catalog",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Provenance-pinned catalog of public EauDoon projects with an offline, zero-dependency discovery CLI.",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/EauDoon/EauDoon.git" },
@@ -16,6 +16,7 @@
     "edition": "node scripts/editions.mjs",
     "passages": "node scripts/passages.mjs",
     "renewal": "node scripts/renewal.mjs",
+    "publication": "node scripts/publication.mjs",
     "graph": "node --experimental-vm-modules scripts/source-map.mjs",
     "validate": "node cli.mjs validate",
     "drift": "node scripts/drift.mjs --check",

@@ -1,0 +1,41 @@
+{
+  "edition": {
+    "file": "docs/renewal/edition.json",
+    "sha256": "a9b2a654c3effc779ca57a3122953490042b2dc0abcd3c94db4c30b420fab341"
+  },
+  "proposal": {
+    "file": "docs/renewal/proposal.json",
+    "sha256": "02d0a3f9d3d4cddec26df324138d58b6a9af1e650571b0acf71ea8f12f8fdb87"
+  },
+  "evidence": [
+    {
+      "project": "cold-read",
+      "packet": "docs/renewal/cold-read-passages.json",
+      "packetSha256": "844d0b758c55253e07eae505cf211d0d06b124ef4d565a8364d133a7d6e0e27c",
+      "readme": "https://github.com/EauDoon/cold-read/blob/ba33e7e21c64d753d40831bdd0dde67da9a9e7dd/README.md",
+      "sourceSha256": "d5b494822ee0a9f0f28873ec1354b12bc8c3bb55efa6de9ef5d1b2d3d09d7794"
+    },
+    {
+      "project": "llms-txt-personal-site",
+      "packet": "docs/publication/site-passages.json",
+      "packetSha256": "b880ccb219dc738862a2db249804450d9debd74d7385feab30f5967e3cd76697",
+      "readme": "https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md",
+      "sourceSha256": "759bff2d3800c4fc28a09cc06191715c6a9bf837fb6441903b4e2611f4c36e62"
+    },
+    {
+      "project": "operator-labs",
+      "packet": "docs/publication/operator-passages.json",
+      "packetSha256": "fbddb7134b5a507e73f69b88f946d069134cce17b0a020e3eda8c0ac5d3f8df2",
+      "readme": "https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md",
+      "sourceSha256": "b5f603f20fe0b6c5712ff5e02864c066f3da3df6b838db6cb53e3effc8511bf5"
+    }
+  ],
+  "inventory": {
+    "file": "public-inventory.json",
+    "sha256": "e14834d2a024923621b78be21ccc3ad80ad1ced3f31bbb90ac7a6f182c32c4a5"
+  },
+  "reader": {
+    "file": "docs/publication/reader.html",
+    "sha256": "9050917d481a028c05a0615e8d6bdd197d5668449d149648434c47bf2c659a6c"
+  }
+}
