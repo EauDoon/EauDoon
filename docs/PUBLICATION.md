@@ -80,3 +80,5 @@ The HTML includes approved edition wording, assessment labels, source links and
 digests. Original source excerpts and local file paths remain outside the page.
 Keep a trusted copy of the input fingerprints or the corresponding commit.
 The 2.0 edition, 2.1 passage and 2.2 renewal formats remain supported.
+
+For distribution to someone outside the publishing checkout, [create a detached handoff](RECIPIENT.md). The recipient can check each source against the historical Git tree and recover the same reader bytes.
