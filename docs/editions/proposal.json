@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "kind": "edition-proposal",
+  "asOf": "2026-11-30",
+  "inventoryDate": "2026-11-27",
+  "reviews": [
+    {
+      "id": "cold-read",
+      "claims": [
+        {
+          "kind": "summary",
+          "evidenceDigest": "359496e41fe94dcf14ea3316883a5d1a2df803cd2a3f64c4f313340b0ca294ec",
+          "decision": "approve"
+        },
+        {
+          "kind": "boundary",
+          "evidenceDigest": "25856348c897d2b345056ab37dc49d9d96ae730f0c8bb0e7de5ef61809b61da6",
+          "decision": "approve"
+        }
+      ]
+    },
+    {
+      "id": "llms-txt-personal-site",
+      "claims": [
+        {
+          "kind": "summary",
+          "evidenceDigest": "b95ba5911746648fdfd3468d72f8a2b6099ce1eb4c5fb3bf02032184f06da62a",
+          "decision": "approve"
+        },
+        {
+          "kind": "boundary",
+          "evidenceDigest": "642c25d501fde930647eb635f74ece060c506e098428e2688965495bf948a8b8",
+          "decision": "approve"
+        }
+      ]
+    },
+    {
+      "id": "operator-labs",
+      "claims": [
+        {
+          "kind": "summary",
+          "evidenceDigest": "121231c835d0f6309c982763d917aec654b6e0f328177dfd54abc918edd4c003",
+          "decision": "approve"
+        },
+        {
+          "kind": "boundary",
+          "evidenceDigest": "fea1e70e50da2ff66d8e18dd14febf0e4b7c2e2f084977405c63202cb68b76af",
+          "decision": "approve"
+        }
+      ]
+    }
+  ]
+}

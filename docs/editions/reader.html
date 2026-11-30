@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w+KwTrVA48Jr9HsPXXGEWbu8Y6b/JbpRD8ZFHWVTPk4='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence edition · EauDoon</title>
+<style>
+:root { color-scheme:light dark; --page:#f4f2eb; --ink:#172a23; --paper:#fffef8; --line:#aeb9af; --accent:#075743 }
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:var(--page); font:1rem/1.5 system-ui,sans-serif }
+main { max-width:65rem; margin:auto; padding:clamp(1rem,4vw,3rem) }
+header { padding-bottom:1rem; border-bottom:2px solid var(--ink) }
+h1 { margin:0; font:normal clamp(2.5rem,7vw,4.25rem)/1.1 Georgia,serif }
+h2 { margin:0; overflow-wrap:anywhere; font-size:1.4rem }
+.meta { margin:.5rem 0; font:.9rem/1.4 ui-monospace,monospace }
+#filters { display:flex; flex-wrap:wrap; align-items:end; gap:.8rem; margin:1.3rem 0 }
+label { display:grid; gap:.2rem; font-weight:600 }
+input, select, button { min-height:2.75rem; max-width:100%; padding:.4rem .6rem; color:inherit; background:var(--paper); border:1px solid var(--line); border-radius:.3rem; font:inherit }
+button { cursor:pointer }
+article { margin:1rem 0; padding:clamp(.9rem,2.5vw,1.6rem); background:var(--paper); border:1px solid var(--line); border-radius:.4rem }
+dl { margin:.85rem 0 0 }
+dl div { display:grid; grid-template-columns:5.5rem minmax(0,1fr); gap:.5rem; padding:.35rem 0 }
+dt { font-weight:650 }
+dd { margin:0; max-width:72ch; overflow-wrap:anywhere }
+a { color:var(--accent) }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+[hidden] { display:none!important }
+@media(max-width:32rem) { dl div { display:block } }
+@media(prefers-color-scheme:dark) { :root { --page:#15231e; --ink:#edf4ed; --paper:#202f28; --line:#667769; --accent:#9ee2bf } }
+</style></head><body><main><header>
+<h1>Evidence edition</h1>
+<p class="meta">Edition 2026-11-30 · Public inventory 2026-11-27</p>
+<p>Read each claim alongside its boundary and pinned source. Source links open GitHub.</p>
+</header>
+<section id="filters" aria-label="Filter records" hidden>
+<label for="keyword">Search records<input type="search" id="keyword" maxlength="200"></label>
+<label for="category"><span id="category-label">Category</span><select id="category" aria-labelledby="category-label"><option value="">All categories</option><option value="agent-workflows">agent-workflows</option>
+<option value="decision-methods">decision-methods</option>
+<option value="publishing">publishing</option></select></label>
+<button type="button" id="clear">Clear filters</button></section>
+<p role="status" id="status">3 records in this edition.</p>
+<article data-category="agent-workflows">
+<h2>cold-read</h2><p class="meta">agent-workflows · Reviewed 2026-11-26</p>
+<dl><div><dt>Claim</dt><dd>LLM skill that reads finished work blind before it ships: a rubric written first, one isolated reader per lens, any quoted fail blocks, and a hard stop after two revision rounds.</dd></div>
+<div><dt>Boundary</dt><dd>Instruction layer for an agent that can run isolated subagents or fresh sessions; it does not send, sign or certify anything. Readers see the artifact through the assistant provider. One measured FULL run on a three-page site used about 645k evaluator output tokens.</dd></div>
+<div><dt>Tasks</dt><dd>review-evidence · verify-claims</dd></div>
+<div><dt>Evidence</dt><dd><a href="https://github.com/EauDoon/cold-read/blob/f523e6d9086f2bb90db5b0e2338c72be7810fd85/README.md" rel="noreferrer">Pinned README <code>f523e6d9086f2bb90db5b0e2338c72be7810fd85</code></a></dd></div></dl></article>
+<article data-category="publishing">
+<h2>llms-txt-personal-site</h2><p class="meta">publishing · Reviewed 2026-10-30</p>
+<dl><div><dt>Claim</dt><dd>Static personal-site template with draft-first writing, topic/date browsing and candidate-build review.</dd></div>
+<div><dt>Boundary</dt><dd>Generated output is public when deployed; local build does not configure hosting or guarantee indexing.</dd></div>
+<div><dt>Tasks</dt><dd>publish-profile</dd></div>
+<div><dt>Evidence</dt><dd><a href="https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md" rel="noreferrer">Pinned README <code>4de58b9730ee9655c4f900727bc68003843f6412</code></a></dd></div></dl></article>
+<article data-category="decision-methods">
+<h2>operator-labs</h2><p class="meta">decision-methods · Reviewed 2026-10-30</p>
+<dl><div><dt>Claim</dt><dd>Independent offline Python tools for synthetic payment routes and trace privacy checks.</dd></div>
+<div><dt>Boundary</dt><dd>Synthetic research inputs only; no live routing or payment execution.</dd></div>
+<div><dt>Tasks</dt><dd>compare-payment-routes · check-trace-privacy</dd></div>
+<div><dt>Evidence</dt><dd><a href="https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md" rel="noreferrer">Pinned README <code>054f98a711c847652bf8e99aac63108a7756276e</code></a></dd></div></dl></article>
+</main><script>const controls = document.getElementById('filters');
+const keyword = document.getElementById('keyword');
+const category = document.getElementById('category');
+const status = document.getElementById('status');
+const records = Array.from(document.querySelectorAll('article'));
+function filter() {
+  const terms = keyword.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let count = 0;
+  for (const record of records) {
+    const text = record.textContent.toLowerCase();
+    const matches = (!category.value || category.value === record.dataset.category)
+      && terms.every(term => text.includes(term));
+    record.hidden = !matches;
+    if (matches) count++;
+  }
+  status.textContent = count === 0
+    ? 'No matching records. Clear the filters to see the whole edition.'
+    : count + ' of ' + records.length + ' records shown.';
+}
+keyword.addEventListener('input', filter);
+category.addEventListener('change', filter);
+document.getElementById('clear').addEventListener('click', () => {
+  keyword.value = '';
+  category.value = '';
+  filter();
+  keyword.focus();
+});
+controls.hidden = false;
+filter();</script></body></html>
