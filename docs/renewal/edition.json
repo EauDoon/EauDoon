@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "kind": "public-evidence-edition",
+  "asOf": "2026-11-30",
+  "inventoryDate": "2026-11-27",
+  "records": [
+    {
+      "id": "cold-read",
+      "category": "agent-workflows",
+      "tasks": [
+        "review-evidence",
+        "verify-claims"
+      ],
+      "source": {
+        "revision": "ba33e7e21c64d753d40831bdd0dde67da9a9e7dd",
+        "url": "https://github.com/EauDoon/cold-read/blob/ba33e7e21c64d753d40831bdd0dde67da9a9e7dd/README.md"
+      },
+      "reviewedOn": "2026-11-30",
+      "claims": [
+        {
+          "kind": "summary",
+          "basis": "catalog-summary",
+          "text": "LLM skill that reads finished work blind before it ships: a rubric written first, one isolated reader per lens, any quoted fail blocks, and a hard stop after two revision rounds. Operators can keep artifact versions, handoff records, closing evidence and backups in a local review case.",
+          "source": {
+            "revision": "ba33e7e21c64d753d40831bdd0dde67da9a9e7dd",
+            "url": "https://github.com/EauDoon/cold-read/blob/ba33e7e21c64d753d40831bdd0dde67da9a9e7dd/README.md"
+          }
+        },
+        {
+          "kind": "boundary",
+          "basis": "maintainer-assessment",
+          "text": "The operator chooses when to share a local review packet. One measured FULL run on a three-page site used about 645k evaluator output tokens.",
+          "source": {
+            "revision": "ba33e7e21c64d753d40831bdd0dde67da9a9e7dd",
+            "url": "https://github.com/EauDoon/cold-read/blob/ba33e7e21c64d753d40831bdd0dde67da9a9e7dd/README.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "llms-txt-personal-site",
+      "category": "publishing",
+      "tasks": [
+        "publish-profile"
+      ],
+      "source": {
+        "revision": "4de58b9730ee9655c4f900727bc68003843f6412",
+        "url": "https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md"
+      },
+      "reviewedOn": "2026-10-30",
+      "claims": [
+        {
+          "kind": "summary",
+          "basis": "catalog-summary",
+          "text": "Static personal-site template with draft-first writing, topic/date browsing and candidate-build review.",
+          "source": {
+            "revision": "4de58b9730ee9655c4f900727bc68003843f6412",
+            "url": "https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md"
+          }
+        },
+        {
+          "kind": "boundary",
+          "basis": "maintainer-assessment",
+          "text": "Generated output is public when deployed; local build does not configure hosting or guarantee indexing.",
+          "source": {
+            "revision": "4de58b9730ee9655c4f900727bc68003843f6412",
+            "url": "https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md"
+          }
+        }
+      ]
+    },
+    {
+      "id": "operator-labs",
+      "category": "decision-methods",
+      "tasks": [
+        "compare-payment-routes",
+        "check-trace-privacy"
+      ],
+      "source": {
+        "revision": "054f98a711c847652bf8e99aac63108a7756276e",
+        "url": "https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md"
+      },
+      "reviewedOn": "2026-10-30",
+      "claims": [
+        {
+          "kind": "summary",
+          "basis": "catalog-summary",
+          "text": "Independent offline Python tools for synthetic payment routes and trace privacy checks.",
+          "source": {
+            "revision": "054f98a711c847652bf8e99aac63108a7756276e",
+            "url": "https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md"
+          }
+        },
+        {
+          "kind": "boundary",
+          "basis": "maintainer-assessment",
+          "text": "Synthetic research inputs only; no live routing or payment execution.",
+          "source": {
+            "revision": "054f98a711c847652bf8e99aac63108a7756276e",
+            "url": "https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md"
+          }
+        }
+      ]
+    }
+  ]
+}

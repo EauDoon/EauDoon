@@ -11,6 +11,10 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-11-30
+
+- Renew passage evidence across independently pinned editions and sources. Inspect exact relocations, ambiguous or missing matches, and changed claims. Explicit review decisions produce a replayable receipt and a standard 2.1 packet. See [source renewal](docs/RENEWAL.md).
+
 ## [2.1.0] - 2026-11-30
 
 - Add portable passage reviews for published catalog claims. Offline readers verify exact source bytes and distinguish fully supported, partial and uncited claim parts. Existing editions and retained digests remain valid. See [passage verification](docs/PASSAGES.md).
@@ -371,7 +375,8 @@ pre-versioning history.
   release-version the projects listed in `catalog.json`; those projects track
   their own changes in their own repositories.
 
-[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.2.0
 [2.1.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.1.0
 [2.0.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.0.0
 [1.0.0]: https://github.com/EauDoon/EauDoon/releases/tag/v1.0.0
