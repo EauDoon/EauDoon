@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review source passages · EauDoon</title>
+<style>
+:root{color-scheme:light dark;--page:#f4f2eb;--paper:#fffef8;--ink:#172a23;--line:#aeb9af;--accent:#075743}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:60rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{padding-bottom:1rem;border-bottom:2px solid var(--ink)}
+h1{margin:0;font:normal clamp(2.3rem,7vw,4rem)/1.1 Georgia,serif}h2{margin:.8rem 0}p{max-width:70ch}
+fieldset,article{min-width:0;margin:1.1rem 0;padding:clamp(.9rem,2vw,1.45rem);border:1px solid var(--line);border-radius:.4rem;background:var(--paper)}
+legend{font-weight:700}label{display:block;margin:.35rem 0 1rem;font-weight:600}label:last-child{margin-bottom:0}
+input,button{font:inherit;color:inherit}input{display:block;width:100%;max-width:100%;margin:.2rem 0 0}
+input[type=text]{min-height:2.7rem;background:var(--page);border:1px solid var(--line);border-radius:.25rem;padding:.35rem .55rem;font:1rem/1.5 ui-monospace,monospace}
+button{min-height:2.75rem;border:0;border-radius:.3rem;background:var(--accent);color:var(--paper);padding:.4rem 1rem;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}#status{min-height:1.5em}
+article h3{margin:.1rem 0}#results{overflow-wrap:anywhere}article h4{margin:1.1rem 0 .3rem}article h5{margin:.6rem 0 .2rem;font-size:.95rem}
+ol{margin:0;padding:.5rem .5rem .5rem 4rem;background:var(--page);border-left:3px solid var(--line)}
+li{white-space:pre-wrap;overflow-wrap:anywhere;font: .9rem/1.5 ui-monospace,monospace;tab-size:4}code{overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){:root{--page:#15231e;--ink:#edf4ed;--paper:#202f28;--line:#667769;--accent:#9ee2bf}}
+</style></head><body><main><header>
+<h1>Review source passages</h1><p>Open an edition, its passage packet, and the exact source file named by the packet. The packet records a reviewer’s assessment of each claim part. Verify the files, then compare each assessment with the cited lines.</p>
+</header>
+<noscript>Enable JavaScript in this local file to verify the digests and read the passages.</noscript>
+<form id="review" novalidate autocomplete="off">
+<fieldset><legend>Files to verify</legend>
+<label>Edition JSON<input id="edition-file" type="file" accept=".json,application/json" required></label>
+<label>Passage packet JSON<input id="packet-file" type="file" accept=".json,application/json" required></label>
+<label>Original source text<input id="source-file" type="file" required></label></fieldset>
+<fieldset><legend>Retained SHA-256 digests</legend>
+<p>Use a packet digest you retained separately. It binds the edition and source. If you also retained the edition digest, enter it for a second check.</p>
+<label>Packet SHA-256<input id="packet-pin" type="text" maxlength="64" spellcheck="false" autocapitalize="off" required></label>
+<label>Edition SHA-256 (optional)<input id="edition-pin" type="text" maxlength="64" spellcheck="false" autocapitalize="off"></label>
+</fieldset><button type="submit">Verify and review</button>
+</form><p role="status" aria-live="polite" id="status"></p>
+<section id="results" aria-label="Verified source passages"></section>
+</main>
+<script>
+'use strict';
+const { verifyPassages, readJsonBytes } = (() => {
+/* PASSAGE_CORE */
+return { verifyPassages:checkPassages, readJsonBytes:parseJsonBytes };
+})();
+const byId = id => document.getElementById(id);
+const form = byId('review');
+const results = byId('results');
+const statusLine = byId('status');
+let operation = 0;
+
+// Never render messages originating in a supplied file.
+class ReviewError extends Error {}
+function requireReview(ok, message) {
+  if (!ok) throw new ReviewError(message);
+}
+const fileLimit = 1024 * 1024;
+function selectedFile(id) {
+  const file = byId(id).files[0];
+  requireReview(file, 'Choose an edition, a passage packet, and an original source file.');
+  requireReview(file.size > 0 && file.size <= fileLimit, 'Each file must contain between one byte and one MiB.');
+  return file;
+}
+async function readFile(file) {
+  try { return new Uint8Array(await file.arrayBuffer()); }
+  catch { throw new ReviewError('A selected file could not be read. Choose the files again.'); }
+}
+async function digest(bytes, algorithm = 'SHA-256') {
+  const buffer = await crypto.subtle.digest(algorithm, bytes);
+  return Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+function parseDocument(bytes) {
+  try { return readJsonBytes(bytes); }
+  catch { throw new ReviewError('Edition and packet must be UTF-8 JSON with unique fields and at most 64 nesting levels.'); }
+}
+function element(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+function present(report) {
+  const fragment = document.createDocumentFragment();
+  fragment.append(element('h2', report.project), element('p', 'Source revision ' + report.revision));
+  for (const claim of report.claims) {
+    const section = document.createElement('article');
+    section.append(element('h3', claim.basis === 'catalog-summary' ? 'Catalog summary' : 'Maintainer assessment'));
+    // Keep the original claim when the reviewer divided it into passages.
+    if (claim.parts.length !== 1 || claim.parts[0].text !== claim.text) section.append(element('p', claim.text));
+    for (const part of claim.parts) {
+      const assessments = {supported:'Supported', partial:'Partial support', uncited:'Uncited'};
+      const group = document.createElement('section');
+      group.append(element('h4', assessments[part.assessment]), element('p', part.text));
+      for (const citation of part.citations) {
+        const relations = {supports:'Supporting passage', context:'Context', limits:'Limiting passage'};
+        const heading = relations[citation.relation] + ' · Lines ' + citation.start + '–' + citation.end;
+        group.append(element('h5', heading));
+        const lines = document.createElement('ol');
+        lines.start = citation.start;
+        for (const line of citation.lines) lines.append(element('li', line));
+        group.append(lines);
+      }
+      section.append(group);
+    }
+    fragment.append(section);
+  }
+  results.replaceChildren(fragment);
+}
+function invalidate() {
+  operation++;
+  results.replaceChildren();
+  statusLine.textContent = '';
+}
+form.addEventListener('input', invalidate);
+form.addEventListener('change', invalidate);
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  invalidate();
+  const current = operation;
+  try {
+    requireReview(globalThis.crypto?.subtle, 'This browser cannot verify local files. Open this page in a browser with Web Crypto support.');
+    const pin = byId('packet-pin').value.trim().toLowerCase();
+    const editionPin = byId('edition-pin').value.trim().toLowerCase();
+    requireReview(/^[a-f0-9]{64}$/.test(pin), 'Enter the retained 64-character packet SHA-256.');
+    requireReview(!editionPin || /^[a-f0-9]{64}$/.test(editionPin), 'The optional edition SHA-256 must contain 64 hexadecimal characters.');
+    const files = ['edition-file','packet-file','source-file'].map(selectedFile);
+    statusLine.textContent = 'Verifying files…';
+    const [editionBytes, packetBytes, sourceBytes] = await Promise.all(files.map(readFile));
+    if (current !== operation) return;
+    requireReview(await digest(packetBytes) === pin, 'Packet digest mismatch. Check the packet and retained SHA-256.');
+    if (editionPin) requireReview(await digest(editionBytes) === editionPin, 'Edition digest mismatch. Check the edition and retained SHA-256.');
+    const edition = parseDocument(editionBytes);
+    const packet = parseDocument(packetBytes);
+    const report = await verifyPassages(edition, editionBytes, packet, packetBytes, pin, sourceBytes, digest);
+    if (current !== operation) return;
+    present(report);
+    statusLine.textContent = 'Verified the packet, edition, and source bytes.';
+  } catch (error) {
+    if (current !== operation) return;
+    results.replaceChildren();
+    statusLine.textContent = error instanceof ReviewError ? error.message :
+      'Verification failed. Check the edition, source revision, and cited line ranges against the packet.';
+  }
+});
+</script></body></html>

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "kind": "edition-passage-review",
+  "project": "cold-read",
+  "editionDigest": "573294fb927f04bc0c22ac1a5551ad75adddfb90528be9c9a510170a46e52e45",
+  "revision": "f523e6d9086f2bb90db5b0e2338c72be7810fd85",
+  "source": {
+    "gitBlob": "aa43eb4614dcbecaea82991c33c3b07f6db45db9",
+    "sha256": "2c0c2c90f043c5dac55268b4fbb25240e25571963a2012c4d834f98768125ed3",
+    "bytes": 12992
+  },
+  "claims": [
+    {
+      "kind": "summary",
+      "parts": [
+        {
+          "assessment": "supported",
+          "citations": [
+            {
+              "relation": "supports",
+              "start": 7,
+              "end": 7,
+              "sha256": "493e123730f212c74e16563bad540536b20fce8f34d7def5e6daa61da91f7ebc"
+            },
+            {
+              "relation": "supports",
+              "start": 103,
+              "end": 108,
+              "sha256": "9c2ea020f6223e45d91bc4615f7f7926c8349e26dae991f77142c1424ff87eda"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "boundary",
+      "parts": [
+        {
+          "assessment": "supported",
+          "citations": [
+            {
+              "relation": "supports",
+              "start": 34,
+              "end": 34,
+              "sha256": "8c5962c4b0d4902e72df6c55b107adf31bfb5d280e7586fa3c751549f040d005"
+            }
+          ]
+        },
+        {
+          "assessment": "uncited",
+          "citations": []
+        },
+        {
+          "assessment": "uncited",
+          "citations": []
+        },
+        {
+          "assessment": "supported",
+          "citations": [
+            {
+              "relation": "supports",
+              "start": 133,
+              "end": 133,
+              "sha256": "7d1143f3b5ba0adfa20fb007c3399bf194ac390c3648cc9b542db81ab3c8867f"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

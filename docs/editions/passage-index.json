@@ -1,0 +1,35 @@
+[
+  {
+    "project": "cold-read",
+    "file": "cold-read-passages.json",
+    "packetSha256": "7b69c220ae09ca28283d79f78a6e68ea9c927a9e1da7b96c53dce89466066e8d",
+    "source": {
+      "gitBlob": "aa43eb4614dcbecaea82991c33c3b07f6db45db9",
+      "sha256": "2c0c2c90f043c5dac55268b4fbb25240e25571963a2012c4d834f98768125ed3",
+      "bytes": 12992
+    },
+    "readme": "https://github.com/EauDoon/cold-read/blob/f523e6d9086f2bb90db5b0e2338c72be7810fd85/README.md"
+  },
+  {
+    "project": "llms-txt-personal-site",
+    "file": "site-passages.json",
+    "packetSha256": "011310c9c29c5304f35d3435e6115f75c475b619fce7656be3ab55b587d5aa55",
+    "source": {
+      "gitBlob": "4b2913c9968c8ca516ef841340d9c089473d24ee",
+      "sha256": "759bff2d3800c4fc28a09cc06191715c6a9bf837fb6441903b4e2611f4c36e62",
+      "bytes": 20599
+    },
+    "readme": "https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md"
+  },
+  {
+    "project": "operator-labs",
+    "file": "operator-passages.json",
+    "packetSha256": "0d9e736499edb7fa4c863e835063783f483c373ad53bedaafcda2e245c451061",
+    "source": {
+      "gitBlob": "f6b296b8ca6e64bec5b9599ceffe218465cb03c8",
+      "sha256": "b5f603f20fe0b6c5712ff5e02864c066f3da3df6b838db6cb53e3effc8511bf5",
+      "bytes": 3889
+    },
+    "readme": "https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md"
+  }
+]
