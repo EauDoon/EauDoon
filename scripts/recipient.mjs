@@ -13,6 +13,8 @@ const usage = `Usage: node recipient.mjs COMMAND
   audit BUNDLE PIN READER PROJECT REPOSITORY [PROJECT REPOSITORY ...]
   correction BEFORE OLD-PIN OLD-EDITION AFTER NEW-PIN NEW-EDITION NEW-NOTICE
   apply-correction NOTICE NOTICE-PIN BEFORE OLD-PIN OLD-EDITION OLD.html AFTER NEW-PIN NEW-EDITION NEW.html
+  review-packets NOTICE NOTICE-PIN PROJECT OLD-BUNDLE OLD-PIN OLD-EDITION OLD-PACKET NEW-BUNDLE NEW-PIN NEW-EDITION NEW-PACKET README NEW-REPORT
+  verify-packet-review NOTICE NOTICE-PIN PROJECT OLD-BUNDLE OLD-PIN OLD-EDITION OLD-PACKET NEW-BUNDLE NEW-PIN NEW-EDITION NEW-PACKET README REPORT REPORT-PIN
 PIN is the separately retained SHA-256 of the entire bundle.
 audit requires a complete local Git repository for every listed project.`;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -47,13 +49,13 @@ function readBounded(path, limit) {
   } finally { closeSync(fd); }
 }
 
-function parseJson(bytes, editionSidecar = false) {
+function parseJson(bytes, format = 'bundle') {
   let text, document;
   try {
-    text = new TextDecoder('utf-8', {fatal:true,ignoreBOM:!editionSidecar}).decode(bytes);
+    text = new TextDecoder('utf-8', {fatal:true,ignoreBOM:format === 'bundle'}).decode(bytes);
     document = JSON.parse(text);
   } catch {
-    throw new ReceiptError(editionSidecar ? 'Invalid edition JSON. Obtain the original UTF-8 sidecar.' : 'Invalid bundle JSON. Obtain the original UTF-8 bundle.');
+    throw new ReceiptError('Invalid ' + format + ' JSON. Obtain the original UTF-8 file.');
   }
   // JSON.parse validates the grammar first. Scan the validated quoted tokens
   // separately so that escaped spellings of the same key cannot mask a field.
@@ -156,19 +158,26 @@ function auditProject(project, repository) {
   const size = git(repo,['cat-file','-s',entry[1]]).toString().trim();
   requireValue(size === String(project.sourceBytes), 'README size mismatch. Check the local object store.');
   const raw = git(repo,['cat-file','blob',entry[1]]);
+  sourceRanges(project,raw);
+}
+
+function sourceRanges(project, raw) {
   const blob = createHash('sha1').update('blob ' + raw.length + '\0').update(raw).digest('hex');
-  requireValue(raw.length === project.sourceBytes && blob === entry[1] && sha256(raw) === project.sourceDigest,
+  requireValue(raw.length === project.sourceBytes && blob === project.gitBlob && sha256(raw) === project.sourceDigest,
     'README byte identity mismatch. Recover the original commit and blob.');
   const lines = utf8Text(raw,'README must be UTF-8 text with LF or CRLF lines.').split(/\r?\n/u);
   if (lines.at(-1) === '') lines.pop();
   let total = 0;
+  const ranges = new Map();
   for (const range of project.passages) {
     requireValue(range.end <= lines.length, 'Cited range is outside the pinned README. Recover the original handoff.');
     const excerpt = Buffer.from(lines.slice(range.start - 1,range.end).join('\n'),'utf8');
     total += excerpt.length;
     requireValue(excerpt.length > 0 && excerpt.length <= 16384 && total <= 65536 && sha256(excerpt) === range.sha256,
       'Passage bytes differ from the manifest. Check the original handoff and pinned source.');
+    ranges.set(coordinate(range),{sha256:range.sha256,bytes:excerpt.length});
   }
+  return ranges;
 }
 
 // The correction verifier travels as a single file. Validate edition-v1
@@ -191,7 +200,7 @@ function correctionEndpoint(file, pin, sidecar) {
   const raw = readBounded(sidecar,MiB);
   requireValue(sha256(raw) === data.editionDigest,'Edition digest mismatch. Use the original sidecar for this handoff.');
   // Edition-v1 accepts a UTF-8 BOM, and the pin covers those exact bytes.
-  const edition = parseJson(raw,true);
+  const edition = parseJson(raw,'edition');
   requireValue(exact(edition,['schemaVersion','kind','asOf','inventoryDate','records'])
     && edition.schemaVersion === 1 && edition.kind === 'public-evidence-edition' && validDate(edition.asOf)
     && recent(edition.inventoryDate,edition.asOf,45) && Array.isArray(edition.records)
@@ -290,26 +299,147 @@ function writeCorrection(args) {
   return {mode:'correction',noticeDigest:sha256(bytes),noticeBytes:bytes.length,sourceAudit:'not-run'};
 }
 
-function applyCorrection(args) {
-  requireValue(args.length === 10,usage);
-  const [notice,pin,oldBundle,oldPin,oldEdition,oldReader,newBundle,newPin,newEdition,destination] = args;
+function pinnedNotice(notice, pin) {
   requireValue(hash(pin),'Supply the independently retained correction notice SHA-256.');
   const bytes = readBounded(notice,8*MiB);
   requireValue(sha256(bytes) === pin,'Correction notice digest mismatch. Recover the retained notice and pin.');
+  return bytes;
+}
+
+function matchNotice(bytes, before, after) {
+  requireValue(bytes.equals(correctionBytes(before,after)),
+    'Correction differs from the independently reconstructed change notice. Check the ordered deliveries and original notice.');
+}
+
+function applyCorrection(args) {
+  requireValue(args.length === 10,usage);
+  const [notice,pin,oldBundle,oldPin,oldEdition,oldReader,newBundle,newPin,newEdition,destination] = args;
+  const bytes = pinnedNotice(notice,pin);
   const before = correctionEndpoint(oldBundle,oldPin,oldEdition);
   requireValue(readBounded(oldReader,MiB).equals(before.html),'Prior reader mismatch. Recover the exact before reader.');
   const after = correctionEndpoint(newBundle,newPin,newEdition);
   // The receiver never interprets assertions made by a notice. Even a notice
   // with a matching supplied hash must equal the canonical independent replay.
-  requireValue(bytes.equals(correctionBytes(before,after)),
-    'Correction differs from the independently reconstructed change notice. Check the ordered deliveries and original notice.');
+  matchNotice(bytes,before,after);
   restore(destination,after.html);
   return {mode:'apply-correction',noticeDigest:pin,readerDigest:after.identity.readerDigest,readerBytes:after.html.length,
     restored:true,sourceAudit:'not-run'};
 }
 
+const coordinate = r => r.start + ':' + r.end;
+
+// sourceRanges() verified the manifest's normalized passage hashes from the
+// supplied bytes. Require every packet reference to come from exactly that
+// set, including when a passage is reused by different parts.
+function reviewedPacket(path, endpoint, row, ranges) {
+  const {project,record} = row;
+  const bytes = readBounded(path,MiB);
+  requireValue(sha256(bytes) === project.packetDigest,'Packet digest mismatch. Recover the packet belonging to this delivery.');
+  const packet = parseJson(bytes,'packet');
+  requireValue(exact(packet,['schemaVersion','kind','project','editionDigest','revision','source','claims'])
+    && packet.schemaVersion === 1 && packet.kind === 'edition-passage-review'
+    && packet.project === project.id && packet.revision === project.revision && packet.editionDigest === endpoint.identity.editionDigest
+    && exact(packet.source,['gitBlob','sha256','bytes']) && packet.source.gitBlob === project.gitBlob
+    && packet.source.sha256 === project.sourceDigest && packet.source.bytes === project.sourceBytes
+    && Array.isArray(packet.claims) && packet.claims.length === record.claims.length,
+  'Packet header differs from the handoff or edition. Supply its original packet.');
+  let totalBytes = 0;
+  const used = new Set();
+  const parts = [];
+  for (const [i,claim] of record.claims.entries()) {
+    const review = packet.claims[i];
+    const texts = claim.text.split(/(?<=[.!?;])\s+/u);
+    requireValue(exact(review,['kind','parts']) && review.kind === claim.kind && Array.isArray(review.parts)
+      && review.parts.length === texts.length,'Packet claims or part counts differ from the edition.');
+    for (const [index,part] of review.parts.entries()) {
+      requireValue(exact(part,['assessment','citations']) && ['supported','partial','uncited'].includes(part.assessment)
+        && Array.isArray(part.citations) && part.citations.length <= 8
+        && (part.assessment === 'uncited' ? !part.citations.length : part.citations.length > 0),
+      'Invalid assessment or citations for a claim part.');
+      // A published catalog summary passed the publication gate.
+      requireValue(claim.kind !== 'summary' || part.assessment === 'supported','A published summary part requires supporting evidence.');
+      const seen = new Set();
+      const citations = [];
+      for (const ref of part.citations) {
+        requireValue(exact(ref,['relation','start','end','sha256']) && ['supports','context','limits'].includes(ref.relation)
+          && Number.isSafeInteger(ref.start) && Number.isSafeInteger(ref.end),'Invalid typed citation.');
+        const key = coordinate(ref);
+        const range = ranges.get(key);
+        requireValue(range && ref.sha256 === range.sha256 && !seen.has(key),'Packet citation differs from the verified range or repeats it within a part.');
+        seen.add(key);
+        used.add(key);
+        totalBytes += range.bytes;
+        requireValue(totalBytes <= 65536,'Packet citations exceed the per-project review limit.');
+        citations.push({relation:ref.relation,start:ref.start,end:ref.end,sha256:ref.sha256});
+      }
+      requireValue(part.assessment !== 'supported' || citations.some(c=>c.relation === 'supports'),
+        'Supported parts require a supporting citation.');
+      parts.push({kind:claim.kind,index,claimPartDigest:sha256(texts[index]),assessment:part.assessment,citations});
+    }
+  }
+  requireValue(used.size === ranges.size,'Packet does not account for every range in its handoff.');
+  return parts;
+}
+
+const typedKey = r => r.relation + ':' + coordinate(r) + ':' + r.sha256;
+function comparePart(before, after) {
+  requireValue(before.kind === after.kind && before.index === after.index && before.claimPartDigest === after.claimPartDigest,
+    'The edition claim parts do not match.');
+  const oldKeys = new Set(before.citations.map(typedKey));
+  const newKeys = new Set(after.citations.map(typedKey));
+  const difference = (refs,other) => refs.filter(r=>!other.has(typedKey(r))).sort((a,b)=>a.start-b.start || a.end-b.end);
+  // Compare only retained typed citations when deciding whether their order
+  // changed. Added or removed references cannot imply a reordering.
+  const oldRetained = [...oldKeys].filter(key=>newKeys.has(key));
+  const newRetained = [...newKeys].filter(key=>oldKeys.has(key));
+  return {kind:before.kind,index:before.index,claimPartDigest:before.claimPartDigest,
+    assessment:{before:before.assessment,after:after.assessment},
+    withdrawn:difference(before.citations,newKeys),added:difference(after.citations,oldKeys),
+    citationOrderChanged:oldRetained.some((key,i)=>key !== newRetained[i])};
+}
+
+function packetReview(args, verify) {
+  requireValue(args.length === (verify ? 14 : 13),usage);
+  const [notice,pin,id,oldBundle,oldPin,oldEdition,oldPacket,newBundle,newPin,newEdition,newPacket,source,path,reportPin] = args;
+  requireValue(safeId(id),'Choose a project listed as packet-only in the correction.');
+  const reviewedNotice = pinnedNotice(notice,pin);
+  const before = correctionEndpoint(oldBundle,oldPin,oldEdition);
+  const after = correctionEndpoint(newBundle,newPin,newEdition);
+  matchNotice(reviewedNotice,before,after);
+  const oldRow = before.rows.get(id.toLowerCase()), newRow = after.rows.get(id.toLowerCase());
+  requireValue(oldRow && newRow && projectChange(oldRow,newRow)?.change === 'packet-only',
+    'This project has no packet-only change in the verified correction.');
+  // Eligibility includes exact project, revision, blob, SHA-256, byte count
+  // and range-set equality. Verify these shared source bytes once.
+  const ranges = sourceRanges(oldRow.project,readBounded(source,MiB));
+  const oldParts = reviewedPacket(oldPacket,before,oldRow,ranges);
+  const newParts = reviewedPacket(newPacket,after,newRow,ranges);
+  const parts = oldParts.map((part,i)=>comparePart(part,newParts[i]));
+  const editionRebound = before.identity.editionDigest !== after.identity.editionDigest;
+  const judgmentChanged = parts.some(p=>p.assessment.before !== p.assessment.after || p.withdrawn.length || p.added.length);
+  const classification = judgmentChanged ? 'judgment-changed' : parts.some(p=>p.citationOrderChanged) ? 'citation-order-only'
+    : editionRebound ? 'edition-rebound' : 'encoding-only';
+  const delivery = (endpoint,row) => ({bundleDigest:endpoint.identity.bundleDigest,editionDigest:endpoint.identity.editionDigest,
+    packetDigest:row.project.packetDigest});
+  const report = {schemaVersion:1,kind:'publication-packet-review',noticeDigest:pin,project:newRow.project.id,
+    source:sourceIdentity(newRow.project),sourceBytesVerified:true,gitHistoryAudited:false,
+    before:delivery(before,oldRow),after:delivery(after,newRow),classification,editionRebound,parts};
+  const bytes = Buffer.from(JSON.stringify(report,null,2)+'\n');
+  requireValue(bytes.length <= 8*MiB,'Packet review exceeds the 8 MiB limit.');
+  const result = {classification,reportDigest:sha256(bytes),reportBytes:bytes.length,sourceBytesVerified:true,gitHistoryAudited:false};
+  if (verify) {
+    requireValue(hash(reportPin),'Supply the independently retained packet review SHA-256.');
+    const saved = readBounded(path,8*MiB);
+    requireValue(sha256(saved) === reportPin && bytes.equals(saved),'Saved packet review differs from its pin or replay. Recover the reviewed inputs.');
+    return {mode:'verify-packet-review',...result,verified:true};
+  }
+  restore(path,bytes);
+  return {mode:'review-packets',...result};
+}
+
 function run([mode,...args]) {
   if (!mode || mode === '--help') return usage;
+  if (mode === 'review-packets' || mode === 'verify-packet-review') return packetReview(args,mode === 'verify-packet-review');
   if (mode === 'correction') return writeCorrection(args);
   if (mode === 'apply-correction') return applyCorrection(args);
   const arity = {inspect:2,restore:3,verify:3};

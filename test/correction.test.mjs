@@ -32,7 +32,7 @@ const withdrawn = 'cold-read';
 const added = 'agent-team-os';
 const ids = [stable,revised,withdrawn,added];
 
-async function publish(dir,name,{updated=false,alternatePacket=false,bom=false}={}) {
+async function publish(dir,name,{updated=false,alternatePacket=false,bom=false,packetReview}={}) {
   const p = join(dir,name);
   mkdirSync(p);
   const selected = updated ? [added,stable,revised] : [withdrawn,stable,revised];
@@ -43,7 +43,7 @@ async function publish(dir,name,{updated=false,alternatePacket=false,bom=false}=
     return {id,category:'publishing',tasks:['review-evidence'],reviewedOn:changed?'2026-11-30':'2026-11-28',source,
       claims:[
         {kind:'summary',basis:'catalog-summary',text:changed?'Synthetic corrected wording.':'Synthetic original wording.',source},
-        {kind:'boundary',basis:'maintainer-assessment',text:'Synthetic coverage limitation.',source},
+        {kind:'boundary',basis:'maintainer-assessment',text:packetReview && id===stable ? 'Repeated synthetic qualification. Repeated synthetic qualification.' : 'Synthetic coverage limitation.',source},
       ]};
   });
   const ledger={asOf:updated?'2026-11-30':'2026-11-29',inventoryDate:'2026-11-27',records};
@@ -63,6 +63,16 @@ async function publish(dir,name,{updated=false,alternatePacket=false,bom=false}=
     const range={relation:'supports',start:2,end:2};
     const plan=[{kind:'summary',parts:[{assessment:'supported',citations:[range]}]},
       {kind:'boundary',parts:[{assessment:'uncited',citations:[]}]}];
+    if (packetReview && record.id===stable) {
+      const line=(relation,start)=>({relation,start,end:start});
+      const oldCitations=[line('limits',2),line('context',1)];
+      const amended=packetReview==='amended';
+      const first=amended ? [line('context',1),line('supports',2)] :
+        packetReview==='reordered' ? oldCitations.toReversed() : oldCitations;
+      plan[1].parts=[{assessment:'partial',citations:first},amended
+        ? {assessment:'supported',citations:[line('supports',2)]}
+        : {assessment:'uncited',citations:[]}];
+    }
     const packet=await makePassages(edition,fixed[1],record.id,bytes,await blobId(bytes,hash),hash(bytes),plan,hash);
     // A valid alternate serialization has its own retained byte digest.
     const packetText = alternatePacket && record.id===stable ? JSON.stringify(packet)+'\n' : encode(packet);
@@ -194,4 +204,146 @@ test('a changed packet alone does not become a claim edit or a new source assess
   const dest=join(receiver,'packet-reader.html');
   ok(cli('apply-correction',notice,noticeDigest,...before.ref,before.reader,...after.ref,dest));
   assert.deepEqual(readFileSync(dest),readFileSync(after.reader));
+});
+
+// Supply a detached recipient with a pinned correction, both editions and packets,
+// and exactly one local README. All handoffs below came from the strict publisher.
+function reviewInputs(cli, dir, name, before, after, id=stable) {
+  const notice=join(dir,name+'-notice.json');
+  const {noticeDigest}=ok(cli('correction',...before.ref,...after.ref,notice));
+  const artifact=(version,suffix)=>join(version.bundle,'..',id+suffix);
+  const oldPacket=artifact(before,'.packet.json'), newPacket=artifact(after,'.packet.json');
+  const readme=artifact(before,'.source.md');
+  return {notice,noticeDigest,oldPacket,newPacket,readme,
+    args:[notice,noticeDigest,id,...before.ref,oldPacket,...after.ref,newPacket,readme]};
+}
+
+test('verified packet reviews distinguish per-part changes, citation order, edition rebinding and packet encoding',async t=>{
+  const {dir,receiver,cli}=workspace(t);
+  const old=await publish(dir,'original',{packetReview:'baseline'});
+  const cases=[
+    ['judgments',{packetReview:'amended'},'judgment-changed'],
+    ['order',{packetReview:'reordered'},'citation-order-only'],
+    ['encoding',{alternatePacket:true},'encoding-only'],
+    ['edition',{updated:true},'edition-rebound'],
+  ];
+  for (const [name,options,classification] of cases) {
+    const next=await publish(dir,name,{packetReview:'baseline',...options});
+    const {args,noticeDigest}=reviewInputs(cli,dir,name,old,next);
+    const output=join(receiver,name+'.json');
+    const result=ok(cli('review-packets',...args,output));
+    const bytes=readFileSync(output);
+    const report=JSON.parse(bytes);
+    assert.equal(result.reportDigest,hash(bytes));
+    assert.equal(result.classification,classification);
+    assert.equal(report.classification,classification);
+    assert.equal(report.sourceBytesVerified,true);
+    assert.equal(report.gitHistoryAudited,false);
+    assert.equal(report.project,stable);
+    assert.equal(report.noticeDigest,noticeDigest);
+    assert.equal(report.editionRebound,name==='edition');
+    assert.equal(report.source.sourceDigest,hash(readFileSync(args.at(-1))));
+    assert.deepEqual(report.parts.map(p=>[p.kind,p.index]),[['summary',0],['boundary',0],['boundary',1]]);
+    const [summary,first,second]=report.parts;
+    assert.equal(first.claimPartDigest,second.claimPartDigest);
+    assert.deepEqual(summary.withdrawn,[]);
+    assert.deepEqual(summary.added,[]);
+    const line2=hash(Buffer.from('Original fixture evidence.'));
+    if (name==='judgments') {
+      assert.deepEqual(first.assessment,{before:'partial',after:'partial'});
+      assert.deepEqual(second.assessment,{before:'uncited',after:'supported'});
+      assert.deepEqual(first.withdrawn,[{relation:'limits',start:2,end:2,sha256:line2}]);
+      assert.deepEqual(first.added,[{relation:'supports',start:2,end:2,sha256:line2}]);
+      assert.deepEqual(second.added,[{relation:'supports',start:2,end:2,sha256:line2}]);
+    } else {
+      assert.ok(report.parts.every(p=>p.assessment.before===p.assessment.after && p.added.length===0 && p.withdrawn.length===0));
+      assert.equal(first.citationOrderChanged,name==='order');
+    }
+    assert.doesNotMatch(bytes.toString(),/PRIVATE-CANARY|Private source for fixture|Original fixture evidence|Repeated synthetic qualification|Synthetic original wording/);
+    const verified=ok(command(join(root,'scripts/recipient.mjs'),['verify-packet-review',...args,output,result.reportDigest],dir));
+    assert.equal(verified.verified,true);
+    assert.equal(verified.reportDigest,result.reportDigest);
+    rejected(cli('review-packets',...args,output));
+    assert.deepEqual(readFileSync(output),bytes);
+  }
+});
+
+test('stale notice, mismatched sidecars, substituted reports and false passage identities fail closed',async t=>{
+  const {dir,receiver,cli}=workspace(t);
+  const before=await publish(dir,'before',{packetReview:'baseline'});
+  const after=await publish(dir,'after',{packetReview:'amended'});
+  const input=reviewInputs(cli,dir,'semantic',before,after);
+  const {args,notice,oldPacket,newPacket,readme}=input;
+  const output=join(receiver,'review.json');
+  function refuses(altered) {
+    rejected(cli('review-packets',...altered,output));
+    assert.equal(existsSync(output),false);
+  }
+  function substitute(index,value) {
+    const altered=[...args];
+    altered[index]=value;
+    return altered;
+  }
+  refuses(substitute(1,'0'.repeat(64)));
+  refuses(substitute(4,'0'.repeat(64)));
+  refuses(substitute(6,newPacket));
+  refuses(substitute(10,oldPacket));
+  refuses(substitute(2,'operator-labs'));
+  const modifiedSource=join(dir,'PRIVATE-CANARY-source.md');
+  writeFileSync(modifiedSource,Buffer.concat([readFileSync(readme),Buffer.from('extra\n')]));
+  refuses(substitute(11,modifiedSource));
+  const forgedNotice=join(dir,'false-notice.json');
+  const lie=read(notice);
+  lie.projects[0].change='updated';
+  writeFileSync(forgedNotice,encode(lie));
+  const amended=[...args];
+  amended[0]=forgedNotice;
+  amended[1]=hash(readFileSync(forgedNotice));
+  refuses(amended);
+
+  // These handoffs have consistent packet pins and still have exactly the
+  // same aggregate ranges. Local README bytes independently contradict a
+  // cited digest even after the edited files and their notice are re-pinned.
+  function rebind(version,filename,replaceDigest) {
+    const bundle=read(version.bundle), packet=read(join(version.bundle,'..',stable+'.packet.json'));
+    const project=bundle.projects.find(p=>p.id===stable);
+    replaceDigest(project,packet);
+    const packetFile=join(dir,filename+'.json');
+    writeFileSync(packetFile,encode(packet));
+    project.packetDigest=hash(readFileSync(packetFile));
+    const bundleFile=join(dir,filename+'-handoff.json');
+    writeFileSync(bundleFile,encode(bundle));
+    return {ref:[bundleFile,hash(readFileSync(bundleFile)),version.archive],packetFile};
+  }
+  function badPair(label,edit) {
+    const old=rebind(before,label+'-old',edit);
+    const next=rebind(after,label+'-new',edit);
+    const bogusNotice=join(dir,label+'-notice.json');
+    const {noticeDigest}=ok(cli('correction',...old.ref,...next.ref,bogusNotice));
+    refuses([bogusNotice,noticeDigest,stable,...old.ref,old.packetFile,...next.ref,next.packetFile,readme]);
+  }
+  badPair('false-digest',(project,packet)=>{
+    project.passages.find(p=>p.start===1).sha256='a'.repeat(64);
+    for(const claim of packet.claims) for(const part of claim.parts) for(const cite of part.citations) {
+      if (cite.start===1) cite.sha256='a'.repeat(64);
+    }
+  });
+  badPair('truncated-manifest',project=>{project.passages=project.passages.filter(p=>p.start!==1);});
+
+  const outside=await publish(dir,'other-edition',{updated:true,packetReview:'baseline'});
+  const changed=reviewInputs(cli,dir,'changed-project',before,outside,revised);
+  refuses(changed.args);
+
+  const {reportDigest}=ok(cli('review-packets',...args,output));
+  const original=readFileSync(output);
+  const forged=join(dir,'PRIVATE-CANARY-forged-report.json');
+  const report=JSON.parse(original);
+  report.parts[2].assessment.after='uncited';
+  writeFileSync(forged,encode(report));
+  rejected(cli('verify-packet-review',...args,forged,hash(readFileSync(forged))));
+  rejected(cli('verify-packet-review',...args,output,'f'.repeat(64)));
+  assert.equal(ok(cli('verify-packet-review',...args,output,reportDigest)).verified,true);
+  const recovered=join(receiver,'recovered.json');
+  ok(cli('review-packets',...args,recovered));
+  assert.deepEqual(readFileSync(recovered),original);
 });
