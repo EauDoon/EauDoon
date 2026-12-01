@@ -11,6 +11,10 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-01
+
+- Add [offline catch-up across accepted corrections](docs/CATCH-UP.md). A returning recipient can inspect each verified step, including temporary project changes, and restore a target reader atomically from a saved predecessor.
+
 ## [2.6.0] - 2026-12-01
 
 - Add [verified packet comparison](docs/PACKET-CHANGES.md) for a project marked packet-only in a correction notice. Recipients can inspect changes to individual claim assessments and citation relationships, verify them against original README bytes, and independently replay a saved report.
@@ -391,7 +395,8 @@ pre-versioning history.
   release-version the projects listed in `catalog.json`; those projects track
   their own changes in their own repositories.
 
-[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v2.6.0...HEAD
+[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.7.0
 [2.6.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.6.0
 [2.5.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.5.0
 [2.4.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.4.0
