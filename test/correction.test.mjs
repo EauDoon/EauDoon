@@ -347,3 +347,106 @@ test('stale notice, mismatched sidecars, substituted reports and false passage i
   ok(cli('review-packets',...args,recovered));
   assert.deepEqual(readFileSync(recovered),original);
 });
+
+test('a returning recipient can recover the whole accepted correction path, including temporary withdrawals',async t=>{
+  const {dir,receiver,cli}=workspace(t);
+  const a=await publish(dir,'stage-a');
+  const b=await publish(dir,'stage-b',{updated:true});
+  const c=await publish(dir,'stage-c',{alternatePacket:true});
+  const d=await publish(dir,'stage-d',{bom:true});
+  const e=await publish(dir,'stage-e',{bom:true,alternatePacket:true});
+  function notice(from,to,label) {
+    const path=join(dir,label+'.json');
+    const {noticeDigest}=ok(cli('correction',...from.ref,...to.ref,path));
+    return ['--notice',path,noticeDigest];
+  }
+  const ab=notice(a,b,'ab'),bc=notice(b,c,'bc'),ac=notice(a,c,'ac'),ba=notice(b,a,'ba');
+  const de=notice(d,e,'de'),ed=notice(e,d,'ed');
+  const delivery=version=>['--delivery',...version.ref];
+  const [da,db,dc,dd,ee]=[a,b,c,d,e].map(delivery);
+  const shuffled=[...bc,...dc,...da,...ab,...db];
+  const from=a.bundleDigest,to=c.bundleDigest;
+  const route=join(receiver,'route.json'),clean=join(receiver,'fresh.html');
+  const startBytes=readFileSync(a.reader);
+  const {routeDigest}=ok(cli('trace-corrections',from,to,route,...shuffled));
+  const itinerary=read(route);
+  assert.equal(routeDigest,hash(readFileSync(route)));
+  assert.equal(itinerary.from,from);
+  assert.equal(itinerary.to,to);
+  assert.deepEqual(itinerary.hops.map(h=>[h.before.bundleDigest,h.after.bundleDigest,h.noticeDigest]),[
+    [from,b.bundleDigest,ab[2]],[b.bundleDigest,to,bc[2]],
+  ]);
+  for (const [i,edge] of [ab,bc].entries()) {
+    const expected=read(edge[1]).projects.map(p=>({id:p.id,change:p.change,claimKinds:p.claims.map(c=>c.kind)}));
+    assert.deepEqual(itinerary.hops[i].projects,expected);
+  }
+  assert.deepEqual(itinerary.hops.map(h=>h.projects.find(p=>p.id===withdrawn).change),['withdrawn','added']);
+  assert.equal(read(ac[1]).projects.some(p=>p.id===withdrawn),false);
+  assert.doesNotMatch(readFileSync(route,'utf8'),/PRIVATE-CANARY|Synthetic original|Synthetic corrected|source\.md/);
+
+  const publisher=join(root,'scripts/recipient.mjs');
+  const replay=join(dir,'independent-route.json');
+  ok(command(publisher,['trace-corrections',from,to,replay,...da,...db,...dc,...ab,...bc],dir));
+  assert.deepEqual(readFileSync(replay),readFileSync(route));
+  rejected(cli('trace-corrections',from,to,route,...shuffled));
+  assert.equal(hash(readFileSync(route)),routeDigest);
+
+  const groupsRejected=(groups,first=from,last=to)=>{
+    const unused=join(receiver,'invalid-route.json');
+    rejected(cli('trace-corrections',first,last,unused,...groups));
+    assert.equal(existsSync(unused),false);
+  };
+  groupsRejected([...da,...db,...dc,...ab]);                    // Missing B to C.
+  groupsRejected([...da,...db,...dc,...ab,...ac]);              // Fork at A.
+  groupsRejected([...da,...db,...dc,...ac,...bc]);              // Join at C.
+  groupsRejected([...da,...db,...ab,...ba],from,b.bundleDigest);
+  groupsRejected([...shuffled,...dd,...ee,...de,...ed]);        // Disconnected cycle.
+  groupsRejected([...shuffled,...dd]);                           // Unused delivery.
+  groupsRejected([...shuffled,...ab]);                           // Duplicate notice.
+  groupsRejected([...shuffled,...da]);                           // Duplicate delivery.
+  groupsRejected(shuffled,to,from);
+  groupsRejected(shuffled,from,from);
+  groupsRejected(shuffled,from,d.bundleDigest);
+  // Unique notice pins hit the count bound before file contents are opened.
+  const unavailable=join(receiver,'PRIVATE-CANARY-unavailable');
+  const tooMany=Array.from({length:17},(_,i)=>['--notice',unavailable,hash(String(i))]).flat();
+  const oversized=cli('trace-corrections',from,to,join(receiver,'invalid-route.json'),...da,...db,...tooMany);
+  rejected(oversized);
+  assert.match(oversized.stderr,/16 distinct pinned notices/);
+  const padded=join(dir,'large.json');
+  writeFileSync(padded,Buffer.alloc(8*1024*1024,32));
+  const largeDeliveries=[a,b,c,d,e].flatMap(v=>['--delivery',padded,v.bundleDigest,v.archive]);
+  const overBudget=cli('trace-corrections',from,to,join(receiver,'invalid-route.json'),...largeDeliveries,...ab,...bc,...de,...ed);
+  rejected(overBudget);
+  assert.match(overBudget.stderr,/cumulative 32 MiB/);
+  assert.equal(existsSync(join(receiver,'invalid-route.json')),false);
+  const falseStep=read(bc[1]);
+  falseStep.projects=falseStep.projects.filter(p=>p.id!==withdrawn);
+  const altered=join(dir,'PRIVATE-CANARY-notice.json');
+  writeFileSync(altered,encode(falseStep));
+  groupsRejected([...da,...db,...dc,...ab,'--notice',altered,hash(readFileSync(altered))]);
+
+  const catchUp=(file,pin,start,output,groups=shuffled)=>
+    cli('catch-up',from,to,file,pin,start,output,...groups);
+  rejected(catchUp(route,'0'.repeat(64),a.reader,clean));
+  rejected(catchUp(route,routeDigest,b.reader,clean));
+  // A fresh, genuine shortcut cannot silently replace an already accepted itinerary.
+  rejected(catchUp(route,routeDigest,a.reader,clean,[...da,...dc,...ac]));
+  const misleading=join(receiver,'misleading.json');
+  const falseRoute=structuredClone(itinerary);
+  falseRoute.hops[0].projects=[];
+  writeFileSync(misleading,encode(falseRoute));
+  rejected(catchUp(misleading,hash(readFileSync(misleading)),a.reader,clean));
+  assert.equal(existsSync(clean),false);
+  const middle=join(dir,'legacy-middle.html');
+  const final=join(dir,'legacy-final.html');
+  ok(cli('apply-correction',ab[1],ab[2],...a.ref,a.reader,...b.ref,middle));
+  ok(cli('apply-correction',bc[1],bc[2],...b.ref,middle,...c.ref,final));
+  ok(command(publisher,['catch-up',from,to,route,routeDigest,a.reader,clean,...shuffled],dir));
+  assert.deepEqual(readFileSync(clean),readFileSync(final));
+  assert.deepEqual(readFileSync(clean),readFileSync(c.reader));
+  ok(cli('verify',...c.ref.slice(0,2),clean));
+  rejected(catchUp(route,routeDigest,a.reader,clean));
+  assert.deepEqual(readFileSync(clean),readFileSync(c.reader));
+  assert.deepEqual(readFileSync(a.reader),startBytes);
+});

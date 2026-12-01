@@ -33,3 +33,5 @@ The first command reconstructs the notice from the pinned inputs and compares it
 A wrong sidecar, edited notice, reversed handoff pair or changed starting reader stops the operation. Recover the originally reviewed inputs, or [restore the predecessor](RECIPIENT.md#receive-the-reader) to a fresh filename, then try again. An existing destination requires a different filename. To verify the historical source Git objects for the replacement, use [the source audit](RECIPIENT.md#check-the-historical-source).
 
 The shipped November 30 publication has a single real detached handoff. The correction tests create synthetic editions and process them through strict publication to exercise changed deliveries. Run `node --test test/correction.test.mjs` from a source checkout to reproduce that workflow. No personal statement in the November 30 publication was revised to create the example.
+
+If you have several accepted notices, [trace the complete correction route and recover the target reader](CATCH-UP.md).
