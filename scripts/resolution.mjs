@@ -1,0 +1,86 @@
+import { isDeepStrictEqual } from 'node:util';
+import { readBoundedBytes, loadCatalog, errorMessage } from '../lib/catalog.mjs';
+import { parseJsonBytes } from '../lib/json-input.mjs';
+import { bytesDigest, verifyEdition, evidenceLedger, propose, decide, buildEdition } from '../lib/editions.mjs';
+import { saveNew } from '../lib/write-artifact.mjs';
+
+const usage = `Usage: node scripts/resolution.mjs COMMAND
+  start DRAFT DRAFT-SHA NEW-REVIEW
+  decide DRAFT DRAFT-SHA REVIEW REVIEW-SHA PROJECT summary|boundary approve|hold NEW-REVIEW
+  export DRAFT DRAFT-SHA REVIEW REVIEW-SHA edition|proposal NEW-FILE
+Retain each output digest. Review every claim before exporting an edition or proposal.`;
+
+const exact = (value, keys) => value !== null && typeof value === 'object' && !Array.isArray(value)
+  && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+const pin = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
+
+function pinnedJson(path, digest) {
+  const bytes = readBoundedBytes(path);
+  if (!pin(digest) || bytesDigest(bytes) !== digest) throw new Error('File differs from the retained digest');
+  return parseJsonBytes(bytes);
+}
+
+function readDraft(path, digest) {
+  const draft = pinnedJson(path, digest);
+  if (!exact(draft, ['schemaVersion', 'kind', 'forkDigest', 'planDigest', 'inventoryDigest', 'ledger'])
+    || draft.schemaVersion !== 1 || draft.kind !== 'fork-resolution-draft'
+    || !pin(draft.forkDigest) || !pin(draft.planDigest) || !pin(draft.inventoryDigest)
+    || !exact(draft.ledger, ['asOf', 'inventoryDate', 'records'])) throw new Error('Invalid resolution draft');
+
+  const ledger = draft.ledger;
+  const edition = {schemaVersion: 1, kind: 'public-evidence-edition', ...ledger};
+  const bytes = Buffer.from(JSON.stringify(edition));
+  verifyEdition(edition, bytes, bytesDigest(bytes));
+  const inventory = pinnedJson(new URL('../public-inventory.json', import.meta.url), draft.inventoryDigest);
+  const eligible = evidenceLedger(loadCatalog(), inventory, ledger.asOf);
+  const publicIds = new Set(eligible.records.map(record => record.id));
+  if (eligible.inventoryDate !== ledger.inventoryDate || ledger.records.some(record => !publicIds.has(record.id))) {
+    throw new Error('Draft does not match the current eligible public inventory');
+  }
+  return ledger;
+}
+
+function readReview(path, digest, draftDigest, ledger) {
+  const review = pinnedJson(path, digest);
+  if (!exact(review, ['schemaVersion', 'kind', 'draftDigest', 'proposal'])
+    || review.schemaVersion !== 1 || review.kind !== 'fork-resolution-review'
+    || review.draftDigest !== draftDigest) throw new Error('Review does not bind this draft');
+
+  // Reconstruct the full review. Only the per-claim operator decisions may differ.
+  const expected = propose(ledger);
+  for (const [index, row] of expected.reviews.entries()) {
+    for (const [part, claim] of row.claims.entries()) {
+      const decision = review.proposal?.reviews?.[index]?.claims?.[part]?.decision;
+      if (!['pending', 'hold', 'approve'].includes(decision)) throw new Error('Incomplete claim decisions');
+      claim.decision = decision;
+    }
+  }
+  if (!isDeepStrictEqual(review.proposal, expected)) throw new Error('Review coverage or evidence differs from this draft');
+  return expected;
+}
+
+function run([mode, ...args]) {
+  if (!mode || mode === '--help') return usage;
+  const counts = {start: 3, decide: 8, export: 6};
+  if (!Object.hasOwn(counts, mode) || args.length !== counts[mode]) throw new Error(usage);
+  const [draftPath, draftDigest, reviewPath, reviewDigest] = args;
+  const ledger = readDraft(draftPath, draftDigest);
+  let proposal = mode === 'start' ? propose(ledger) : readReview(reviewPath, reviewDigest, draftDigest, ledger);
+  if (mode === 'decide') proposal = decide(ledger, proposal, args[4], args[5], args[6]);
+  let output = {schemaVersion: 1, kind: 'fork-resolution-review', draftDigest, proposal};
+  if (mode === 'export') {
+    if (!['edition', 'proposal'].includes(args[4])) throw new Error('Select edition or proposal to export');
+    const edition = buildEdition(ledger, proposal);
+    output = args[4] === 'edition' ? edition : proposal;
+  }
+  const written = saveNew(args.at(-1), JSON.stringify(output, null, 2) + '\n');
+  return {mode, draftDigest, ...written, projects: ledger.records.length};
+}
+
+try {
+  const result = run(process.argv.slice(2));
+  console.log(typeof result === 'string' ? result : JSON.stringify(result, null, 2));
+} catch (error) {
+  console.error('resolution: ' + errorMessage(error));
+  process.exitCode = 1;
+}

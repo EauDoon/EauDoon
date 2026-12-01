@@ -19,6 +19,8 @@ const usage = `Usage: node recipient.mjs COMMAND
   catch-up FROM-PIN TO-PIN ROUTE ROUTE-PIN SAVED-START.html NEW-TARGET.html GROUPS
   compare-fork BASE-PIN LEFT-PIN RIGHT-PIN NEW-REPORT GROUPS
   choose-fork BASE-PIN LEFT-PIN RIGHT-PIN CHOSEN-PIN REPORT REPORT-PIN SAVED-BASE.html NEW.html GROUPS
+  plan-fork BASE-PIN LEFT-PIN RIGHT-PIN REPORT REPORT-PIN NEW-PLAN GROUPS
+  draft-fork BASE-PIN LEFT-PIN RIGHT-PIN REPORT REPORT-PIN PLAN PLAN-PIN AS-OF NEW-DRAFT GROUPS
 GROUPS repeat --delivery BUNDLE PIN EDITION and --notice NOTICE PIN in any order.
 Fork commands take exactly three deliveries and two notices from their common base.
 PIN is the separately retained SHA-256 of the entire bundle.
@@ -618,22 +620,11 @@ function siblingNotice(archive, base, child) {
   return digest;
 }
 
-function forkCommand(args, choose) {
+function replayFork(args, groupStart) {
   const [basePin,leftPin,rightPin] = args;
-  const groupStart = choose ? 8 : 4;
   requireValue(args.length === groupStart + 18 && [basePin,leftPin,rightPin].every(hash)
     && new Set([basePin,leftPin,rightPin]).size === 3,
   'Supply three distinct retained delivery pins, three --delivery groups and two --notice groups.');
-  const reportFile = args[choose ? 4 : 3];
-  const choice = args[3], reportPin = args[5], savedBase = args[6], destination = args[7];
-  let saved;
-  if (choose) {
-    requireValue(choice === leftPin || choice === rightPin,'Choose one named successor by its exact handoff digest.');
-    requireValue(hash(reportPin),'Supply the separately retained fork report SHA-256.');
-    saved = readBounded(reportFile,8*MiB);
-    requireValue(sha256(saved) === reportPin,'Fork report digest mismatch. Recover the original report and pin.');
-  }
-
   const archive = readCorrectionArchive(args.slice(groupStart));
   requireValue(archive.deliveries.size === 3 && archive.notices.size === 2
     && [basePin,leftPin,rightPin].every(pin=>archive.deliveries.has(pin)),
@@ -652,21 +643,125 @@ function forkCommand(args, choose) {
     leftNoticeDigest,rightNoticeDigest,projects};
   const bytes = Buffer.from(JSON.stringify(report,null,2)+'\n');
   requireValue(bytes.length <= 8*MiB,'Fork report exceeds the 8 MiB limit.');
-  const result = {reportDigest:sha256(bytes),reportBytes:bytes.length,projects:projects.length,sourceAudit:'not-run'};
+  return {base,left,right,ids,bytes,digest:sha256(bytes),changedProjects:projects.length};
+}
+
+function matchForkReport(fork, file, pin) {
+  requireValue(hash(pin),'Supply the separately retained fork report SHA-256.');
+  const saved = readBounded(file,8*MiB);
+  requireValue(sha256(saved) === pin,'Fork report digest mismatch. Recover the original report and pin.');
+  requireValue(saved.equals(fork.bytes),'Fork report differs from replay. Recover the original reviewed report and ordered delivery pins.');
+}
+
+function forkCommand(args, choose) {
+  const fork = replayFork(args,choose ? 8 : 4);
+  const result = {reportDigest:fork.digest,reportBytes:fork.bytes.length,projects:fork.changedProjects,sourceAudit:'not-run'};
   if (!choose) {
-    restore(reportFile,bytes);
+    restore(args[3],fork.bytes);
     return {mode:'compare-fork',...result};
   }
 
-  requireValue(saved.equals(bytes),'Fork report differs from replay. Recover the original reviewed report and ordered delivery pins.');
-  requireValue(readBounded(savedBase,MiB).equals(base.html),'Saved base reader differs. Restore the exact base delivery and retry.');
-  const chosen = deliveries.get(choice);
-  restore(destination,chosen.html);
+  const choice = args[3];
+  requireValue(choice === args[1] || choice === args[2],'Choose one named successor by its exact handoff digest.');
+  matchForkReport(fork,args[4],args[5]);
+  requireValue(readBounded(args[6],MiB).equals(fork.base.html),'Saved base reader differs. Restore the exact base delivery and retry.');
+  const chosen = choice === args[1] ? fork.left : fork.right;
+  restore(args[7],chosen.html);
   return {mode:'choose-fork',...result,chosenDigest:choice,restored:true,readerDigest:chosen.identity.readerDigest,readerBytes:chosen.html.length};
+}
+
+const sideName = value => value === 'left' || value === 'right';
+const overrideFields = ['summary','boundary','category','tasks'];
+
+function resolutions(plan, fork) {
+  requireValue(exact(plan,['schemaVersion','kind','forkDigest','projects']) && plan.schemaVersion === 1
+    && plan.kind === 'fork-resolution-plan' && plan.forkDigest === fork.digest && Array.isArray(plan.projects)
+    && plan.projects.length === fork.ids.length,'Invalid resolution plan. Use the worksheet for this verified fork.');
+  const decisions = new Map();
+  const ids = new Set(fork.ids);
+  for (const decision of plan.projects) {
+    requireValue(exact(decision,['id','record','overrides']) && ids.has(decision.id) && !decisions.has(decision.id)
+      && sideName(decision.record),'Select left or right exactly once for every ID on the worksheet.');
+    const overrides = decision.overrides;
+    requireValue(overrides !== null && typeof overrides === 'object' && !Array.isArray(overrides)
+      && Object.entries(overrides).every(([field,side])=>overrideFields.includes(field) && sideName(side)),
+    'Use only summary, boundary, category or tasks overrides and name one sibling per field.');
+    decisions.set(decision.id,decision);
+  }
+  return decisions;
+}
+
+function resolvedRecord(decision, fork, asOf) {
+  const {id,record:side,overrides} = decision;
+  const selected = fork[side].rows.get(id);
+  if (!selected) {
+    requireValue(Object.keys(overrides).length === 0,'The selected side omits the project. Remove its overrides or select the present side.');
+    return null;
+  }
+  const {record,project} = selected;
+  requireValue(recent(record.reviewedOn,asOf,90),'A selected record has a future or expired audit. Review the dates or choose another eligible record.');
+  const source = {revision:record.source.revision,url:record.source.url};
+  const result = {id:record.id,category:record.category,tasks:record.tasks,source,reviewedOn:record.reviewedOn,
+    claims:record.claims.map(({kind,basis,text})=>({kind,basis,text,source}))};
+  for (const [field,donorSide] of Object.entries(overrides)) {
+    const donor = fork[donorSide].rows.get(id);
+    requireValue(donor,'The named override donor omits this project. Choose a present donor.');
+    if (field === 'category' || field === 'tasks') {
+      result[field] = donor.record[field];
+    } else {
+      // Keep the selected record's audit and exact pinned repository spelling.
+      // A second copy of the README at another revision is a different source.
+      requireValue(record.id === donor.record.id && source.url === donor.record.source.url
+        && project.revision === donor.project.revision && project.gitBlob === donor.project.gitBlob
+        && project.sourceDigest === donor.project.sourceDigest && project.sourceBytes === donor.project.sourceBytes,
+      'Claim wording has a different pinned source or repository identity. Keep the whole record from one side.');
+      const index = field === 'summary' ? 0 : 1;
+      result.claims[index].text = donor.record.claims[index].text;
+    }
+  }
+  return result;
+}
+
+function forkResolution(args, draft) {
+  const fork = replayFork(args,draft ? 9 : 6);
+  matchForkReport(fork,args[3],args[4]);
+  const forkDigest = fork.digest;
+  if (!draft) {
+    const projects = fork.ids.map(id=>({id,record:'pending',overrides:{}}));
+    const plan = {schemaVersion:1,kind:'fork-resolution-plan',forkDigest,projects};
+    const bytes = Buffer.from(JSON.stringify(plan,null,2)+'\n');
+    requireValue(bytes.length <= MiB,'Resolution worksheet exceeds the 1 MiB limit.');
+    restore(args[5],bytes);
+    return {mode:'plan-fork',forkDigest,planDigest:sha256(bytes),planBytes:bytes.length,projects:projects.length};
+  }
+
+  const planDigest = args[6], asOf = args[7];
+  requireValue(hash(planDigest),'Supply the separately retained SHA-256 of the completed worksheet.');
+  const planBytes = readBounded(args[5],MiB);
+  requireValue(sha256(planBytes) === planDigest,'Worksheet digest mismatch. Recover the completed plan and its pin.');
+  const decisions = resolutions(parseJson(planBytes,'worksheet'),fork);
+  const {inventoryDigest,inventoryDate} = fork.left.identity;
+  requireValue(inventoryDigest === fork.right.identity.inventoryDigest && inventoryDate === fork.right.identity.inventoryDate,
+    'Successors have different inventory baselines. Prepare successors from the same dated inventory.');
+  requireValue(validDate(asOf) && asOf >= fork.left.identity.editionDate && asOf >= fork.right.identity.editionDate
+    && recent(inventoryDate,asOf,45),
+  'Choose a valid AS-OF on or after both successor editions and within 45 days of their inventory.');
+  const records = [];
+  for (const id of fork.ids) {
+    const record = resolvedRecord(decisions.get(id),fork,asOf);
+    if (record) records.push(record);
+  }
+  requireValue(records.length >= 1 && records.length <= 1000,'A draft needs between one and 1000 selected records.');
+  const document = {schemaVersion:1,kind:'fork-resolution-draft',forkDigest,planDigest,inventoryDigest,ledger:{asOf,inventoryDate,records}};
+  const bytes = Buffer.from(JSON.stringify(document,null,2)+'\n');
+  requireValue(bytes.length <= MiB,'Resolution draft exceeds the 1 MiB limit of the publication workflow.');
+  restore(args[8],bytes);
+  return {mode:'draft-fork',forkDigest,planDigest,draftDigest:sha256(bytes),draftBytes:bytes.length,projects:records.length};
 }
 
 function run([mode,...args]) {
   if (!mode || mode === '--help') return usage;
+  if (mode === 'plan-fork' || mode === 'draft-fork') return forkResolution(args,mode === 'draft-fork');
   if (mode === 'compare-fork' || mode === 'choose-fork') return forkCommand(args,mode === 'choose-fork');
   if (mode === 'trace-corrections' || mode === 'catch-up') return routeCommand(args,mode === 'catch-up');
   if (mode === 'review-packets' || mode === 'verify-packet-review') return packetReview(args,mode === 'verify-packet-review');

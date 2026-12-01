@@ -558,3 +558,177 @@ test('review competing corrections against their common parent and restore eithe
   rejected(cli('trace-corrections',base.bundleDigest,right.bundleDigest,join(receiver,'linear.json'),...groups));
   assert.equal(hash(readFileSync(base.reader)),base.readerDigest);
 });
+
+test('resolve a verified fork, require new claim decisions, and restore the independently published third reader',async t=>{
+  const {dir,receiver,cli}=workspace(t);
+  const at=name=>join(receiver,name);
+  function save(name,document) {
+    const file=at(name);
+    writeFileSync(file,encode(document));
+    return [file,hash(readFileSync(file))];
+  }
+  const parent=await publish(dir,'base',{editRecords:forkRecords('base')});
+  const amber=await publish(dir,'amber',{editRecords:forkRecords('left')});
+  const blue=await publish(dir,'blue',{editRecords:records=>{
+    const result=forkRecords('right')(records);
+    result.find(p=>p.id===revised).claims[1].text='Synthetic blue scope only.';
+    // Even with identical bytes a different commit is a different source.
+    const addedRecord=result.find(p=>p.id===added);
+    const revision='f'.repeat(40);
+    const source={revision,url:'https://github.com/EauDoon/'+added+'/blob/'+revision+'/README.md'};
+    addedRecord.source=source;
+    for(const claim of addedRecord.claims) claim.source=source;
+    return result;
+  }});
+  const pins=[parent.bundleDigest,amber.bundleDigest,blue.bundleDigest];
+  const groups=[];
+  for (const [label,delivery] of [['amber',amber],['blue',blue]]) {
+    const file=at(label+'-notice.json');
+    const notice=ok(cli('correction',...parent.ref,...delivery.ref,file));
+    groups.push('--notice',file,notice.noticeDigest);
+  }
+  for (const delivery of [blue,parent,amber]) groups.push('--delivery',...delivery.ref);
+  const forkFile=at('fork.json');
+  const forkPin=ok(cli('compare-fork',...pins,forkFile,...groups)).reportDigest;
+  const pendingFile=at('worksheet.json');
+  const worksheet=ok(cli('plan-fork',...pins,forkFile,forkPin,pendingFile,...groups));
+  assert.equal(worksheet.planDigest,hash(readFileSync(pendingFile)));
+  const pending=read(pendingFile);
+  assert.ok(pending.projects.length>=6 && pending.projects.every(p=>p.record==='pending'));
+  const plan=structuredClone(pending);
+  for(const row of plan.projects) {
+    row.record=row.id===added || row.id===revised ? 'right' : 'left';
+    if(row.id===revised) row.overrides={summary:'left'};
+    if(row.id==='decision-labs') row.overrides={category:'right'};
+  }
+  const planRef=save('decisions.json',plan);
+  const draftPath=at('draft.json'), asOf='2026-11-30';
+  function draft(file,pin,report=forkFile,reportPin=forkPin,output=draftPath,date=asOf) {
+    return cli('draft-fork',...pins,report,reportPin,file,pin,date,output,...groups);
+  }
+  rejected(draft(pendingFile,worksheet.planDigest));
+  rejected(draft(planRef[0],'0'.repeat(64)));
+  rejected(draft(...save('missing.json',{...plan,projects:plan.projects.slice(1)})));
+  const wrongSource=structuredClone(plan);
+  wrongSource.projects.find(p=>p.id===added).overrides={boundary:'left'};
+  rejected(draft(...save('wrong-source.json',wrongSource)));
+  const forgedFork=read(forkFile);
+  forgedFork.projects.find(p=>p.id===revised).fields=[];
+  const forgedRef=save('false-fork.json',forgedFork);
+  rejected(cli('plan-fork',...pins,...forgedRef,at('false-plan.json'),...groups));
+  rejected(draft(...planRef,...forgedRef));
+  assert.equal(existsSync(draftPath),false);
+  assert.equal(existsSync(at('false-plan.json')),false);
+
+  const draftPin=ok(draft(...planRef)).draftDigest;
+  assert.equal(draftPin,hash(readFileSync(draftPath)));
+  const installed=join(root,'scripts/recipient.mjs');
+  const installedPlan=ok(command(installed,['plan-fork',...pins,forkFile,forkPin,at('installed-plan.json'),...groups],dir));
+  const installedDraft=ok(command(installed,['draft-fork',...pins,forkFile,forkPin,...planRef,asOf,at('installed-draft.json'),...groups],dir));
+  assert.equal(installedPlan.planDigest,worksheet.planDigest);
+  assert.equal(installedDraft.draftDigest,draftPin);
+  rejected(draft(...planRef));
+  const resolved=read(draftPath);
+  assert.equal(resolved.forkDigest,forkPin);
+  assert.equal(resolved.planDigest,planRef[1]);
+  const rows=new Map(resolved.ledger.records.map(p=>[p.id,p]));
+  assert.deepEqual([...rows.keys()].sort(),[added,'decision-labs',stable,revised].sort());
+  assert.deepEqual(rows.get(revised).claims.map(c=>c.text),['Synthetic amber revision.','Synthetic blue scope only.']);
+  assert.deepEqual([rows.get('decision-labs').reviewedOn,rows.get('decision-labs').category],['2026-11-29','discovery']);
+  assert.equal(rows.get(added).source.revision,'f'.repeat(40));
+  assert.doesNotMatch(readFileSync(draftPath,'utf8'),/PRIVATE-CANARY/);
+
+  const resolver=join(root,'scripts/resolution.mjs');
+  // A re-pinned draft can be structurally valid yet use a project spelling
+  // outside the strict publisher's dated inventory. Refuse before review.
+  const mismatched=structuredClone(resolved);
+  const renamed=mismatched.ledger.records.find(record=>record.id===revised);
+  renamed.id=revised.toUpperCase();
+  renamed.source.url=renamed.source.url.replace('/'+revised+'/', '/'+renamed.id+'/');
+  for(const claim of renamed.claims) claim.source=renamed.source;
+  const invalidRef=save('unpublishable-draft.json',mismatched);
+  rejected(command(resolver,['start',...invalidRef,at('bad-review.json')],dir));
+  assert.equal(existsSync(at('bad-review.json')),false);
+  const run=(mode,...args)=>command(resolver,[mode,draftPath,draftPin,...args],dir);
+  const reviewFile=at('review-0.json');
+  const start=ok(run('start',reviewFile));
+  const initialReview=read(reviewFile);
+  assert.equal(start.digest,hash(readFileSync(reviewFile)));
+  assert.deepEqual(initialReview.proposal.reviews.map(p=>p.id).sort(),[...rows.keys()].sort());
+  for(const review of initialReview.proposal.reviews) {
+    assert.deepEqual(review.claims.map(c=>[c.kind,c.decision]),[['summary','pending'],['boundary','pending']]);
+  }
+  const editionFile=at('resolved-edition.json'), proposalFile=at('resolved-proposal.json');
+  let reviewRef=[reviewFile,start.digest], ordinal=0;
+  function decide(id,kind,decision) {
+    const next=at('review-'+(++ordinal)+'.json');
+    const written=ok(run('decide',...reviewRef,id,kind,decision,next));
+    assert.equal(written.digest,hash(readFileSync(next)));
+    reviewRef=[next,written.digest];
+  }
+  for(const id of rows.keys()) {
+    for(const kind of ['summary','boundary']) decide(id,kind,id===revised && kind==='summary' ? 'hold' : 'approve');
+  }
+  rejected(run('export',...reviewRef,'edition',editionFile));
+  rejected(run('export',...reviewRef,'proposal',proposalFile));
+  assert.equal(existsSync(editionFile),false);
+  assert.equal(existsSync(proposalFile),false);
+  const otherDraft=at('later-draft.json');
+  const later=ok(draft(...planRef,forkFile,forkPin,otherDraft,'2026-12-01'));
+  rejected(command(resolver,['decide',otherDraft,later.draftDigest,...reviewRef,revised,'summary','approve',at('stale.json')],dir));
+  rejected(run('decide',reviewRef[0],start.digest,revised,'summary','approve',at('stale.json')));
+  assert.equal(existsSync(at('stale.json')),false);
+  decide(revised,'summary','approve');
+  const allApproved=read(reviewRef[0]);
+  for(const corrupt of [
+    proposal=>{proposal.reviews.pop();},
+    proposal=>{proposal.reviews[0].claims.shift();},
+    proposal=>{proposal.reviews[0].claims[0].evidenceDigest='a'.repeat(64);},
+  ]) {
+    const incomplete=structuredClone(allApproved);
+    corrupt(incomplete.proposal);
+    const misleading=save('misleading-review.json',incomplete);
+    rejected(run('export',...misleading,'edition',editionFile));
+    assert.equal(existsSync(editionFile),false);
+  }
+  const editionPin=ok(run('export',...reviewRef,'edition',editionFile)).digest;
+  const proposalPin=ok(run('export',...reviewRef,'proposal',proposalFile)).digest;
+  const edition=read(editionFile), proposal=read(proposalFile);
+  assert.equal(editionPin,hash(readFileSync(editionFile)));
+  assert.equal(proposalPin,hash(readFileSync(proposalFile)));
+  assert.deepEqual(edition.records,resolved.ledger.records);
+  assert.ok(proposal.reviews.every(r=>r.claims.every(c=>c.decision==='approve')));
+  for(const sibling of [amber,blue]) assert.notEqual(editionPin,hash(readFileSync(sibling.archive)));
+
+  const fixed=[editionFile,editionPin,proposalFile,proposalPin];
+  const evidence=[], inherited=[];
+  for(const record of edition.records) {
+    const branch=plan.projects.find(p=>p.id===record.id).record==='right' ? 'blue' : 'amber';
+    const sourceFile=join(dir,branch,record.id+'.source.md'),bytes=readFileSync(sourceFile);
+    const original=join(dir,branch,record.id+'.packet.json');
+    inherited.push(original,hash(readFileSync(original)),sourceFile);
+    const packet=await makePassages(edition,editionPin,record.id,bytes,await blobId(bytes,hash),hash(bytes),
+      [{kind:'summary',parts:[{assessment:'supported',citations:[{relation:'supports',start:2,end:2}]}]},
+        {kind:'boundary',parts:[{assessment:'uncited',citations:[]}]}],hash);
+    const packetRef=save(record.id+'-fresh-packet.json',packet);
+    evidence.push(...packetRef,sourceFile);
+  }
+  const publisher=join(root,'scripts/publication.mjs');
+  const bundle=at('third-handoff.json');
+  assert.equal(command(publisher,['handoff',...fixed,bundle,...inherited],dir).status,1);
+  assert.equal(existsSync(bundle),false);
+  const handoff=ok(command(publisher,['handoff',...fixed,bundle,...evidence],dir));
+  assert.ok(!pins.includes(handoff.bundleDigest));
+  const reader=at('third-reader.html');
+  ok(cli('restore',bundle,handoff.bundleDigest,reader));
+  assert.equal(ok(cli('verify',bundle,handoff.bundleDigest,reader)).readerVerified,true);
+  assert.equal(hash(readFileSync(reader)),handoff.readerDigest);
+  assert.ok(![amber.readerDigest,blue.readerDigest].includes(handoff.readerDigest));
+  assert.match(readFileSync(reader,'utf8'),/Synthetic amber revision/);
+  assert.match(readFileSync(reader,'utf8'),/Synthetic blue scope only/);
+  assert.doesNotMatch(readFileSync(reader,'utf8'),/PRIVATE-CANARY/);
+  assert.equal(hash(readFileSync(parent.reader)),parent.readerDigest);
+  const incumbent=at('incumbent.html');
+  ok(cli('restore',parent.bundle,parent.bundleDigest,incumbent));
+  assert.deepEqual(readFileSync(incumbent),readFileSync(parent.reader));
+});
