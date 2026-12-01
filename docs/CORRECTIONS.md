@@ -13,7 +13,7 @@ node recipient.mjs correction \
   change.json
 ```
 
-Open the new JSON file as text. It contains the identities of both deliveries in the specified order. Look up a project ID under `projects` to see any additions, withdrawals, wording changes to the catalog summary or maintainer boundary, metadata changes, source changes, and added or withdrawn citation ranges. A packet can change while the visible wording, source and range set stay the same. A packet fingerprint also changes when the packet is bound to another edition or its JSON is formatted differently. Compare both packets to determine whether any assessment or citation relationship changed. The handoffs carry packet fingerprints only.
+Open the new JSON file as text. It contains the identities of both deliveries in the specified order. Look up a project ID under `projects` to see any additions, withdrawals, wording changes to the catalog summary or maintainer boundary, metadata changes, source changes, and added or withdrawn citation ranges. A packet can change while the visible wording, source and range set stay the same. A packet fingerprint also changes when the packet is bound to another edition or its JSON is formatted differently. [Compare both original packets and the shared README](PACKET-CHANGES.md) to determine whether any assessment or citation relationship changed. The handoffs carry packet fingerprints only.
 
 The person choosing the correction should retain the SHA-256 of the exact notice they reviewed. Give the recipient that pin through a trusted channel. The notice records the chosen direction. Edition dates and file order alone cannot establish which delivery the publisher intended to supersede.
 
