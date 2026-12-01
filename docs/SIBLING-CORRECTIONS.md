@@ -35,7 +35,7 @@ node recipient.mjs choose-fork "$BASE_PIN" "$LEFT_PIN" "$RIGHT_PIN" "$CHOSEN_PIN
   --notice base-to-right.json "$RIGHT_NOTICE_PIN"
 ```
 
-The recipient independently reconstructs the report, checks the saved base reader byte for byte, and restores the exact reader from the selected handoff. Keeping fields from both proposals would require a separately reviewed and published edition. The labels left and right carry no priority, recency or authorship judgment.
+The recipient independently reconstructs the report, checks the saved base reader byte for byte, and restores the exact reader from the selected handoff. To keep fields from both successors, [compose and review a third edition](RECONCILIATION.md). The labels left and right carry no priority, recency or authorship judgment.
 
 If a notice came from another base, recover the notice that links the displayed predecessor to the intended successor. For a changed report, compare again from the independently pinned inputs and review the fresh result before choosing. A saved reader mismatch can be resolved by [restoring the base from its handoff](RECIPIENT.md#receive-the-reader). An existing output requires a different filename. Git provenance and the interpretation of supporting passages can be checked separately.
 

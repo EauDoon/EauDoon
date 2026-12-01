@@ -11,6 +11,10 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-01
+
+- Compose a third edition from two sibling corrections. The operator can resolve individual fields, review every selected claim, and prepare passage packets for ordinary strict publication. See [reconciling two corrections](docs/RECONCILIATION.md).
+
 ## [2.8.0] - 2026-12-01
 
 - Add [sibling correction review](docs/SIBLING-CORRECTIONS.md). Recipients can compare two notices from a common predecessor, see conflicts and agreements field by field, and restore their selected successor from a verified report.
@@ -399,7 +403,8 @@ pre-versioning history.
   release-version the projects listed in `catalog.json`; those projects track
   their own changes in their own repositories.
 
-[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v2.8.0...HEAD
+[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v2.9.0...HEAD
+[2.9.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.9.0
 [2.8.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.8.0
 [2.7.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.7.0
 [2.6.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.6.0
