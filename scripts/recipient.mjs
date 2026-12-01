@@ -17,7 +17,10 @@ const usage = `Usage: node recipient.mjs COMMAND
   verify-packet-review NOTICE NOTICE-PIN PROJECT OLD-BUNDLE OLD-PIN OLD-EDITION OLD-PACKET NEW-BUNDLE NEW-PIN NEW-EDITION NEW-PACKET README REPORT REPORT-PIN
   trace-corrections FROM-PIN TO-PIN NEW-ROUTE GROUPS
   catch-up FROM-PIN TO-PIN ROUTE ROUTE-PIN SAVED-START.html NEW-TARGET.html GROUPS
-GROUPS repeat --delivery BUNDLE PIN EDITION and --notice NOTICE PIN for a complete route.
+  compare-fork BASE-PIN LEFT-PIN RIGHT-PIN NEW-REPORT GROUPS
+  choose-fork BASE-PIN LEFT-PIN RIGHT-PIN CHOSEN-PIN REPORT REPORT-PIN SAVED-BASE.html NEW.html GROUPS
+GROUPS repeat --delivery BUNDLE PIN EDITION and --notice NOTICE PIN in any order.
+Fork commands take exactly three deliveries and two notices from their common base.
 PIN is the separately retained SHA-256 of the entire bundle.
 audit requires a complete local Git repository for every listed project.`;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -238,14 +241,17 @@ function editionEndpoint({data,html}, pin, raw) {
   return {identity,rows,html};
 }
 
+function sortedRanges(ranges) {
+  return [...ranges].sort((a,b)=>a.start-b.start || a.end-b.end)
+    .map(({start,end,sha256})=>({start,end,sha256}));
+}
+
 function rangeChanges(previous, next) {
   // Compare the triples as a set. In particular, fresh hashes at the same
   // coordinates withdraw the former evidence and add the replacement.
   const key = r=>r.start+':'+r.end+':'+r.sha256;
   const before = new Set(previous.map(key)), after = new Set(next.map(key));
-  const difference = (ranges, others) => ranges.filter(r=>!others.has(key(r)))
-    .sort((a,b)=>a.start-b.start || a.end-b.end)
-    .map(({start,end,sha256})=>({start,end,sha256}));
+  const difference = (ranges, others) => sortedRanges(ranges.filter(r=>!others.has(key(r))));
   return {withdrawn:difference(previous,after),added:difference(next,before)};
 }
 
@@ -453,10 +459,10 @@ function packetReview(args, verify) {
   return {mode:'review-packets',...result};
 }
 
-// A route accepts explicit local files only. Stage bounded bytes once so a
+// Correction archives accept explicit local files only. Stage bounded bytes once so a
 // file cannot change between the aggregate size check and notice replay.
 const maxHops = 16;
-function readRouteArchive(args) {
+function readCorrectionArchive(args) {
   const deliveries = new Map(), notices = new Map();
   for (let i = 0; i < args.length;) {
     const flag = args[i++];
@@ -484,12 +490,17 @@ function readRouteArchive(args) {
   return {deliveries,notices};
 }
 
-function orderedRoute(archive, from, to) {
+function verifiedDeliveries(archive) {
   const deliveries = new Map();
   for (const [pin,item] of archive.deliveries) {
     const handoff = unpackBytes(item.bundleBytes,pin);
     deliveries.set(pin,editionEndpoint(handoff,pin,item.editionBytes));
   }
+  return deliveries;
+}
+
+function orderedRoute(archive, from, to) {
+  const deliveries = verifiedDeliveries(archive);
   requireValue(deliveries.has(from) && deliveries.has(to),'Supply the named start and target handoffs.');
   const successors = new Map(), hasPredecessor = new Set();
   for (const [pin,item] of archive.notices) {
@@ -542,7 +553,7 @@ function routeCommand(args, catchUp) {
     saved = readBounded(routeFile,MiB);
     requireValue(sha256(saved) === routePin,'Saved route digest mismatch. Recover the reviewed route and pin.');
   }
-  const archive = readRouteArchive(args.slice(groupStart));
+  const archive = readCorrectionArchive(args.slice(groupStart));
   const {route,start,target} = orderedRoute(archive,from,to);
   const bytes = Buffer.from(JSON.stringify(route,null,2)+'\n');
   requireValue(bytes.length <= MiB,'Generated route exceeds the 1 MiB report limit.');
@@ -557,8 +568,106 @@ function routeCommand(args, catchUp) {
   return {mode:'catch-up',...result,restored:true,readerDigest:sha256(target),readerBytes:target.length};
 }
 
+function forkValues(row) {
+  const record = row?.record, project = row?.project;
+  return {
+    presence: Boolean(row),
+    id: record?.id ?? null,
+    summary: record?.claims[0].text ?? null,
+    boundary: record?.claims[1].text ?? null,
+    category: record?.category ?? null,
+    tasks: record?.tasks ?? null,
+    reviewedOn: record?.reviewedOn ?? null,
+    source: sourceIdentity(project),
+    passages: project ? sortedRanges(project.passages) : null
+  };
+}
+
+function forkProject(id, baseRow, leftRow, rightRow) {
+  const base = forkValues(baseRow), left = forkValues(leftRow), right = forkValues(rightRow);
+  const fields = [];
+  for (const field of Object.keys(base)) {
+    const original = JSON.stringify(base[field]);
+    const leftValue = JSON.stringify(left[field]), rightValue = JSON.stringify(right[field]);
+    if (leftValue === original && rightValue === original) continue;
+    let state;
+    if (leftValue === original) state = 'right-only';
+    else if (rightValue === original) state = 'left-only';
+    else state = leftValue === rightValue ? 'agreed' : 'conflict';
+    fields.push({field,state,base:base[field],left:left[field],right:right[field]});
+  }
+  // Different packet bytes can merely rebind a packet to its edition. Treat
+  // packet identity separately even if both successors changed their pins.
+  const packets = {base:baseRow?.project.packetDigest ?? null,left:leftRow?.project.packetDigest ?? null,
+    right:rightRow?.project.packetDigest ?? null,assessmentCompared:false};
+  if (!fields.length && packets.base === packets.left && packets.base === packets.right) return null;
+  const flags = [];
+  const conflict = fields.some(f=>f.state === 'conflict');
+  if (conflict && base.presence && left.presence !== right.presence) flags.push('withdrawal-vs-edit');
+  if (conflict && !base.presence && left.presence && right.presence) flags.push('divergent-addition');
+  return {id,flags,fields,packets};
+}
+
+function siblingNotice(archive, base, child) {
+  // Both endpoints are named independently. Reconstruct their required
+  // notice and locate it by its digest, without trusting any notice header.
+  const expected = correctionBytes(correctionDocument(base,child));
+  const digest = sha256(expected);
+  requireValue(archive.notices.get(digest)?.bytes.equals(expected),
+    'Missing or incorrect sibling notice. Supply the exact base-to-child notices and their retained pins.');
+  return digest;
+}
+
+function forkCommand(args, choose) {
+  const [basePin,leftPin,rightPin] = args;
+  const groupStart = choose ? 8 : 4;
+  requireValue(args.length === groupStart + 18 && [basePin,leftPin,rightPin].every(hash)
+    && new Set([basePin,leftPin,rightPin]).size === 3,
+  'Supply three distinct retained delivery pins, three --delivery groups and two --notice groups.');
+  const reportFile = args[choose ? 4 : 3];
+  const choice = args[3], reportPin = args[5], savedBase = args[6], destination = args[7];
+  let saved;
+  if (choose) {
+    requireValue(choice === leftPin || choice === rightPin,'Choose one named successor by its exact handoff digest.');
+    requireValue(hash(reportPin),'Supply the separately retained fork report SHA-256.');
+    saved = readBounded(reportFile,8*MiB);
+    requireValue(sha256(saved) === reportPin,'Fork report digest mismatch. Recover the original report and pin.');
+  }
+
+  const archive = readCorrectionArchive(args.slice(groupStart));
+  requireValue(archive.deliveries.size === 3 && archive.notices.size === 2
+    && [basePin,leftPin,rightPin].every(pin=>archive.deliveries.has(pin)),
+  'Supply exactly the named base and successor deliveries and both sibling notices.');
+  const deliveries = verifiedDeliveries(archive);
+  const base = deliveries.get(basePin), left = deliveries.get(leftPin), right = deliveries.get(rightPin);
+  const leftNoticeDigest = siblingNotice(archive,base,left);
+  const rightNoticeDigest = siblingNotice(archive,base,right);
+  const projects = [];
+  const ids = [...new Set([...base.rows.keys(),...left.rows.keys(),...right.rows.keys()])].sort();
+  for (const id of ids) {
+    const change = forkProject(id,base.rows.get(id),left.rows.get(id),right.rows.get(id));
+    if (change) projects.push(change);
+  }
+  const report = {schemaVersion:1,kind:'publication-correction-fork',base:base.identity,left:left.identity,right:right.identity,
+    leftNoticeDigest,rightNoticeDigest,projects};
+  const bytes = Buffer.from(JSON.stringify(report,null,2)+'\n');
+  requireValue(bytes.length <= 8*MiB,'Fork report exceeds the 8 MiB limit.');
+  const result = {reportDigest:sha256(bytes),reportBytes:bytes.length,projects:projects.length,sourceAudit:'not-run'};
+  if (!choose) {
+    restore(reportFile,bytes);
+    return {mode:'compare-fork',...result};
+  }
+
+  requireValue(saved.equals(bytes),'Fork report differs from replay. Recover the original reviewed report and ordered delivery pins.');
+  requireValue(readBounded(savedBase,MiB).equals(base.html),'Saved base reader differs. Restore the exact base delivery and retry.');
+  const chosen = deliveries.get(choice);
+  restore(destination,chosen.html);
+  return {mode:'choose-fork',...result,chosenDigest:choice,restored:true,readerDigest:chosen.identity.readerDigest,readerBytes:chosen.html.length};
+}
+
 function run([mode,...args]) {
   if (!mode || mode === '--help') return usage;
+  if (mode === 'compare-fork' || mode === 'choose-fork') return forkCommand(args,mode === 'choose-fork');
   if (mode === 'trace-corrections' || mode === 'catch-up') return routeCommand(args,mode === 'catch-up');
   if (mode === 'review-packets' || mode === 'verify-packet-review') return packetReview(args,mode === 'verify-packet-review');
   if (mode === 'correction') return writeCorrection(args);

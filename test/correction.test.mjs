@@ -32,11 +32,11 @@ const withdrawn = 'cold-read';
 const added = 'agent-team-os';
 const ids = [stable,revised,withdrawn,added];
 
-async function publish(dir,name,{updated=false,alternatePacket=false,bom=false,packetReview}={}) {
+async function publish(dir,name,{updated=false,alternatePacket=false,bom=false,packetReview,editRecords}={}) {
   const p = join(dir,name);
   mkdirSync(p);
   const selected = updated ? [added,stable,revised] : [withdrawn,stable,revised];
-  const records = selected.map(id => {
+  const initialRecords = selected.map(id => {
     const changed = updated && id === revised;
     const revision = (changed?'e':('abcd'[ids.indexOf(id)])).repeat(40);
     const source={revision,url:`https://github.com/EauDoon/${id}/blob/${revision}/README.md`};
@@ -46,6 +46,7 @@ async function publish(dir,name,{updated=false,alternatePacket=false,bom=false,p
         {kind:'boundary',basis:'maintainer-assessment',text:packetReview && id===stable ? 'Repeated synthetic qualification. Repeated synthetic qualification.' : 'Synthetic coverage limitation.',source},
       ]};
   });
+  const records=editRecords ? editRecords(initialRecords) : initialRecords;
   const ledger={asOf:updated?'2026-11-30':'2026-11-29',inventoryDate:'2026-11-27',records};
   let proposal=propose(ledger);
   for(const record of records) {
@@ -449,4 +450,111 @@ test('a returning recipient can recover the whole accepted correction path, incl
   rejected(catchUp(route,routeDigest,a.reader,clean));
   assert.deepEqual(readFileSync(clean),readFileSync(c.reader));
   assert.deepEqual(readFileSync(a.reader),startBytes);
+});
+
+function forkRecords(side) {
+  return records=>{
+    function extra(id) {
+      const record=structuredClone(records.find(r=>r.id===stable));
+      record.id=id;
+      const source={revision:record.source.revision,url:'https://github.com/EauDoon/'+id+'/blob/'+record.source.revision+'/README.md'};
+      record.source=source;
+      for(const claim of record.claims) claim.source=source;
+      return record;
+    }
+    const unchanged=extra('stable-desk'), independent=extra('decision-labs');
+    const base=[...records,unchanged,independent];
+    if(side==='base') return base;
+    const left=side==='left';
+    const subject=base.find(r=>r.id===revised);
+    subject.claims[0].text=left ? 'Synthetic amber revision.' : 'Synthetic blue revision.';
+    subject.claims[1].text='Synthetic shared boundary revision.';
+    if(left) independent.reviewedOn='2026-11-29';
+    else {
+      independent.category='discovery';
+      base.find(r=>r.id===withdrawn).claims[0].text='Synthetic retained and amended.';
+    }
+    const newlyAdded=extra(added);
+    newlyAdded.claims[1].text=left ? 'Synthetic narrow boundary.' : 'Synthetic broad boundary.';
+    base.push(newlyAdded);
+    return left ? base.filter(r=>r.id!==withdrawn && r.id!==unchanged.id) : base;
+  };
+}
+
+test('review competing corrections against their common parent and restore either complete successor',async t=>{
+  const {dir,receiver,cli}=workspace(t);
+  const base=await publish(dir,'parent',{editRecords:forkRecords('base')});
+  const left=await publish(dir,'amber',{editRecords:forkRecords('left')});
+  const right=await publish(dir,'blue',{editRecords:forkRecords('right')});
+  const notice=(from,to,label)=>{
+    const path=join(dir,label+'.json');
+    return ['--notice',path,ok(cli('correction',...from.ref,...to.ref,path)).noticeDigest];
+  };
+  const l=notice(base,left,'left'),r=notice(base,right,'right'),other=notice(left,right,'linear');
+  const pins=[base.bundleDigest,left.bundleDigest,right.bundleDigest];
+  const d=stage=>['--delivery',...stage.ref];
+  const groups=[...r,...d(right),...d(base),...l,...d(left)];
+  const path=join(receiver,'review.json');
+  const {reportDigest}=ok(cli('compare-fork',...pins,path,...groups));
+  const bytes=readFileSync(path),report=read(path);
+  assert.equal(hash(bytes),reportDigest);
+  assert.doesNotMatch(bytes.toString(),/PRIVATE-CANARY|Private source for fixture/);
+  assert.deepEqual([report.base.bundleDigest,report.left.bundleDigest,report.right.bundleDigest],pins);
+  assert.deepEqual([report.leftNoticeDigest,report.rightNoticeDigest],[l[2],r[2]]);
+  const row=id=>report.projects.find(p=>p.id===id);
+  const field=(id,name)=>row(id).fields.find(f=>f.field===name);
+  assert.deepEqual(field(revised,'summary'),{field:'summary',state:'conflict',base:'Synthetic original wording.',
+    left:'Synthetic amber revision.',right:'Synthetic blue revision.'});
+  assert.equal(field(revised,'boundary').state,'agreed');
+  assert.equal(field('decision-labs','category').state,'right-only');
+  assert.equal(field('decision-labs','reviewedOn').state,'left-only');
+  assert.deepEqual(row('decision-labs').flags,[]);
+  assert.ok(row(withdrawn).flags.includes('withdrawal-vs-edit'));
+  assert.deepEqual(row('stable-desk').flags,[]);
+  assert.equal(field('stable-desk','presence').state,'left-only');
+  assert.ok(row(added).flags.includes('divergent-addition'));
+  assert.equal(field(added,'boundary').state,'conflict');
+  assert.deepEqual(row(stable).fields,[]);
+  assert.deepEqual(row(stable).flags,[]);
+  assert.equal(row(stable).packets.assessmentCompared,false);
+  assert.notEqual(row(stable).packets.left,row(stable).packets.right);
+  const installed=join(root,'scripts/recipient.mjs');
+  const copy=join(dir,'independent.json');
+  ok(command(installed,['compare-fork',...pins,copy,...d(base),...d(left),...d(right),...l,...r],dir));
+  assert.deepEqual(readFileSync(copy),bytes);
+  const badReport=join(receiver,'invalid-report.json');
+  const compare=(artifacts,which=pins)=>cli('compare-fork',...which,badReport,...artifacts);
+  rejected(compare([...d(base),...d(left),...d(right),...l,...other]));
+  rejected(compare([...d(base),...d(left),...d(right),...l,...l]));
+  rejected(compare([...groups,...other]));
+  rejected(compare(groups,[base.bundleDigest,left.bundleDigest,left.bundleDigest]));
+  const altered=read(l[1]);altered.projects=altered.projects.filter(p=>p.id!==revised);
+  const falseNotice=join(dir,'PRIVATE-CANARY-omitted-notice.json');
+  writeFileSync(falseNotice,encode(altered));
+  rejected(compare([...d(base),...d(left),...d(right),...r,'--notice',falseNotice,hash(readFileSync(falseNotice))]));
+  assert.equal(existsSync(badReport),false);
+  const failed=join(receiver,'unwritten.html');
+  const choose=(pin,file=path,digest=reportDigest,saved=base.reader,out=failed)=>
+    cli('choose-fork',...pins,pin,file,digest,saved,out,...groups);
+  rejected(choose(base.bundleDigest));
+  rejected(choose('0'.repeat(64)));
+  rejected(choose(left.bundleDigest,path,'0'.repeat(64)));
+  rejected(choose(left.bundleDigest,path,reportDigest,right.reader));
+  const lie=structuredClone(report);lie.projects.find(p=>p.id===revised).fields=[];
+  writeFileSync(badReport,encode(lie));
+  rejected(choose(right.bundleDigest,badReport,hash(readFileSync(badReport))));
+  assert.equal(existsSync(failed),false);
+  for(const [target,edge,label] of [[left,l,'left'],[right,r,'right']]) {
+    const destination=join(receiver,label+'-chosen.html'),legacy=join(dir,label+'-legacy.html');
+    const choice=ok(command(installed,['choose-fork',...pins,target.bundleDigest,path,reportDigest,base.reader,destination,...groups],dir));
+    assert.equal(choice.readerDigest,target.readerDigest);
+    ok(cli('apply-correction',edge[1],edge[2],...base.ref,base.reader,...target.ref,legacy));
+    assert.deepEqual(readFileSync(destination),readFileSync(legacy));
+    assert.deepEqual(readFileSync(destination),readFileSync(target.reader));
+    rejected(choose(target.bundleDigest,path,reportDigest,base.reader,destination));
+    assert.deepEqual(readFileSync(destination),readFileSync(target.reader));
+  }
+  // The linear catch-up command keeps rejecting both siblings together.
+  rejected(cli('trace-corrections',base.bundleDigest,right.bundleDigest,join(receiver,'linear.json'),...groups));
+  assert.equal(hash(readFileSync(base.reader)),base.readerDigest);
 });
