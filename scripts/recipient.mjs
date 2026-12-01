@@ -15,6 +15,9 @@ const usage = `Usage: node recipient.mjs COMMAND
   apply-correction NOTICE NOTICE-PIN BEFORE OLD-PIN OLD-EDITION OLD.html AFTER NEW-PIN NEW-EDITION NEW.html
   review-packets NOTICE NOTICE-PIN PROJECT OLD-BUNDLE OLD-PIN OLD-EDITION OLD-PACKET NEW-BUNDLE NEW-PIN NEW-EDITION NEW-PACKET README NEW-REPORT
   verify-packet-review NOTICE NOTICE-PIN PROJECT OLD-BUNDLE OLD-PIN OLD-EDITION OLD-PACKET NEW-BUNDLE NEW-PIN NEW-EDITION NEW-PACKET README REPORT REPORT-PIN
+  trace-corrections FROM-PIN TO-PIN NEW-ROUTE GROUPS
+  catch-up FROM-PIN TO-PIN ROUTE ROUTE-PIN SAVED-START.html NEW-TARGET.html GROUPS
+GROUPS repeat --delivery BUNDLE PIN EDITION and --notice NOTICE PIN for a complete route.
 PIN is the separately retained SHA-256 of the entire bundle.
 audit requires a complete local Git repository for every listed project.`;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -32,11 +35,15 @@ function exact(object, keys) {
     && Object.keys(object).length === keys.length && keys.every(key => Object.hasOwn(object, key));
 }
 
-function readBounded(path, limit) {
+function readBounded(path, limit, budget) {
   const fd = openSync(path, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));
   try {
     const info = fstatSync(fd);
     requireValue(info.isFile() && info.size > 0 && info.size <= limit, 'Choose a nonempty regular file within the documented size limit.');
+    if (budget) {
+      requireValue(info.size <= budget.remaining,'Supplied archive files exceed the cumulative 32 MiB limit.');
+      budget.remaining -= info.size;
+    }
     const buffer = Buffer.allocUnsafe(info.size + 1);
     let length = 0;
     while (length < buffer.length) {
@@ -89,7 +96,9 @@ function utf8Text(bytes, message) {
 
 function unpack(path, pin) {
   requireValue(hash(pin), 'Supply the separately retained 64-character bundle SHA-256.');
-  const bytes = readBounded(path, 8 * MiB);
+  return unpackBytes(readBounded(path,8*MiB),pin);
+}
+function unpackBytes(bytes, pin) {
   requireValue(sha256(bytes) === pin, 'Bundle digest mismatch. Check the original bundle and independently retained pin.');
   const data = parseJson(bytes);
   requireValue(exact(data,['schemaVersion','kind','editionDigest','proposalDigest','inventoryDigest','reader','projects'])
@@ -197,7 +206,9 @@ function matchesSource(source, project) {
 
 function correctionEndpoint(file, pin, sidecar) {
   const {data,html} = unpack(file,pin);
-  const raw = readBounded(sidecar,MiB);
+  return editionEndpoint({data,html},pin,readBounded(sidecar,MiB));
+}
+function editionEndpoint({data,html}, pin, raw) {
   requireValue(sha256(raw) === data.editionDigest,'Edition digest mismatch. Use the original sidecar for this handoff.');
   // Edition-v1 accepts a UTF-8 BOM, and the pin covers those exact bytes.
   const edition = parseJson(raw,'edition');
@@ -274,7 +285,7 @@ function projectChange(previous, next) {
   return {id,change,claims,metadata,source,passages,packet};
 }
 
-function correctionBytes(before, after) {
+function correctionDocument(before, after) {
   requireValue(before.identity.bundleDigest !== after.identity.bundleDigest && before.identity.readerDigest !== after.identity.readerDigest,
     'The two deliveries contain the same handoff or reader. Choose distinct readers.');
   const ids = [...new Set([...before.rows.keys(),...after.rows.keys()])].sort();
@@ -283,7 +294,10 @@ function correctionBytes(before, after) {
     const change = projectChange(before.rows.get(id),after.rows.get(id));
     if (change) projects.push(change);
   }
-  const notice = {schemaVersion:1,kind:'publication-correction',before:before.identity,after:after.identity,projects};
+  return {schemaVersion:1,kind:'publication-correction',before:before.identity,after:after.identity,projects};
+}
+
+function correctionBytes(notice) {
   const bytes = Buffer.from(JSON.stringify(notice,null,2)+'\n');
   requireValue(bytes.length <= 8*MiB,'Correction notice exceeds the 8 MiB limit.');
   return bytes;
@@ -294,7 +308,7 @@ function writeCorrection(args) {
   const [oldBundle,oldPin,oldEdition,newBundle,newPin,newEdition,destination] = args;
   const before = correctionEndpoint(oldBundle,oldPin,oldEdition);
   const after = correctionEndpoint(newBundle,newPin,newEdition);
-  const bytes = correctionBytes(before,after);
+  const bytes = correctionBytes(correctionDocument(before,after));
   restore(destination,bytes);
   return {mode:'correction',noticeDigest:sha256(bytes),noticeBytes:bytes.length,sourceAudit:'not-run'};
 }
@@ -307,8 +321,10 @@ function pinnedNotice(notice, pin) {
 }
 
 function matchNotice(bytes, before, after) {
-  requireValue(bytes.equals(correctionBytes(before,after)),
+  const notice = correctionDocument(before,after);
+  requireValue(bytes.equals(correctionBytes(notice)),
     'Correction differs from the independently reconstructed change notice. Check the ordered deliveries and original notice.');
+  return notice;
 }
 
 function applyCorrection(args) {
@@ -437,8 +453,113 @@ function packetReview(args, verify) {
   return {mode:'review-packets',...result};
 }
 
+// A route accepts explicit local files only. Stage bounded bytes once so a
+// file cannot change between the aggregate size check and notice replay.
+const maxHops = 16;
+function readRouteArchive(args) {
+  const deliveries = new Map(), notices = new Map();
+  for (let i = 0; i < args.length;) {
+    const flag = args[i++];
+    requireValue(flag === '--delivery' || flag === '--notice',usage);
+    const file = args[i++], pin = args[i++];
+    requireValue(file && hash(pin),'Each archive group needs an explicit file and retained SHA-256.');
+    if (flag === '--delivery') {
+      const edition = args[i++];
+      requireValue(edition && !deliveries.has(pin) && deliveries.size < maxHops + 1,
+        'Supply up to 17 distinct handoffs, each with its edition sidecar.');
+      deliveries.set(pin,{file,edition});
+    } else {
+      requireValue(!notices.has(pin) && notices.size < maxHops,'Supply one to 16 distinct pinned notices.');
+      notices.set(pin,{file});
+    }
+  }
+  requireValue(notices.size >= 1 && deliveries.size === notices.size + 1,
+    'A complete route requires one more delivery than notice and at least one notice.');
+  const budget = {remaining:32*MiB};
+  for (const delivery of deliveries.values()) {
+    delivery.bundleBytes = readBounded(delivery.file,8*MiB,budget);
+    delivery.editionBytes = readBounded(delivery.edition,MiB,budget);
+  }
+  for (const notice of notices.values()) notice.bytes = readBounded(notice.file,8*MiB,budget);
+  return {deliveries,notices};
+}
+
+function orderedRoute(archive, from, to) {
+  const deliveries = new Map();
+  for (const [pin,item] of archive.deliveries) {
+    const handoff = unpackBytes(item.bundleBytes,pin);
+    deliveries.set(pin,editionEndpoint(handoff,pin,item.editionBytes));
+  }
+  requireValue(deliveries.has(from) && deliveries.has(to),'Supply the named start and target handoffs.');
+  const successors = new Map(), hasPredecessor = new Set();
+  for (const [pin,item] of archive.notices) {
+    requireValue(sha256(item.bytes) === pin,'Notice digest mismatch. Recover the original notice and pin.');
+    // Only routing hints are needed from the untrusted notice. Both fixed-size
+    // delivery identities precede projects in canonical 2.5 notices. The full
+    // bytes are independently reconstructed below before using any change.
+    const header = item.bytes.subarray(0,2048).toString('utf8');
+    const start = /\n  "before": \{\n    "bundleDigest": "([a-f0-9]{64})",/.exec(header)?.[1];
+    const end = /\n  "after": \{\n    "bundleDigest": "([a-f0-9]{64})",/.exec(header)?.[1];
+    requireValue(deliveries.has(start) && deliveries.has(end) && start !== end,
+      'Notice endpoints must identify distinct supplied deliveries.');
+    requireValue(!successors.has(start) && !hasPredecessor.has(end),
+      'The supplied notices fork or join. Supply one unambiguous route.');
+    successors.set(start,{end,pin,bytes:item.bytes});
+    hasPredecessor.add(end);
+  }
+  requireValue(!hasPredecessor.has(from) && !successors.has(to),'Start and target must be the ends of the supplied route.');
+  const visited = new Set([from]), hops = [];
+  let current = from;
+  const identity = ({bundleDigest,readerDigest,editionDigest}) => ({bundleDigest,readerDigest,editionDigest});
+  while (current !== to) {
+    const edge = successors.get(current);
+    requireValue(edge && !visited.has(edge.end),'The supplied route has a gap or cycle.');
+    const before = deliveries.get(current), after = deliveries.get(edge.end);
+    // Header values select candidate endpoints only. Copy transition metadata
+    // only once the entire notice equals the independent canonical replay.
+    const notice = matchNotice(edge.bytes,before,after);
+    hops.push({before:identity(before.identity),after:identity(after.identity),noticeDigest:edge.pin,
+      projects:notice.projects.map(p=>({id:p.id,change:p.change,claimKinds:p.claims.map(c=>c.kind)}))});
+    current = edge.end;
+    visited.add(current);
+  }
+  requireValue(hops.length === archive.notices.size && visited.size === deliveries.size,
+    'Unrelated deliveries or disconnected notices remain. Supply only the complete route.');
+  return {route:{schemaVersion:1,kind:'publication-correction-route',from,to,hops},
+    start:deliveries.get(from).html,target:deliveries.get(to).html};
+}
+
+function routeCommand(args, catchUp) {
+  const [from,to,routeFile,routePin,savedReader,destination] = args;
+  const groupStart = catchUp ? 6 : 3;
+  requireValue(args.length > groupStart && hash(from) && hash(to) && from !== to,
+    'Supply distinct retained start and target handoff digests and the complete archive.');
+  // The saved route and starting reader are distinct from the archive and
+  // limited to one MiB each. Neither can supply a path or authorize a hop.
+  let saved;
+  if (catchUp) {
+    requireValue(hash(routePin),'Supply the independently retained route SHA-256.');
+    saved = readBounded(routeFile,MiB);
+    requireValue(sha256(saved) === routePin,'Saved route digest mismatch. Recover the reviewed route and pin.');
+  }
+  const archive = readRouteArchive(args.slice(groupStart));
+  const {route,start,target} = orderedRoute(archive,from,to);
+  const bytes = Buffer.from(JSON.stringify(route,null,2)+'\n');
+  requireValue(bytes.length <= MiB,'Generated route exceeds the 1 MiB report limit.');
+  const result = {routeDigest:sha256(bytes),routeBytes:bytes.length,hops:route.hops.length,sourceAudit:'not-run'};
+  if (!catchUp) {
+    restore(routeFile,bytes);
+    return {mode:'trace-corrections',...result};
+  }
+  requireValue(saved.equals(bytes),'Route differs from independent replay. Recover the original inputs and saved route.');
+  requireValue(readBounded(savedReader,MiB).equals(start),'Starting reader mismatch. Recover the exact accepted reader.');
+  restore(destination,target);
+  return {mode:'catch-up',...result,restored:true,readerDigest:sha256(target),readerBytes:target.length};
+}
+
 function run([mode,...args]) {
   if (!mode || mode === '--help') return usage;
+  if (mode === 'trace-corrections' || mode === 'catch-up') return routeCommand(args,mode === 'catch-up');
   if (mode === 'review-packets' || mode === 'verify-packet-review') return packetReview(args,mode === 'verify-packet-review');
   if (mode === 'correction') return writeCorrection(args);
   if (mode === 'apply-correction') return applyCorrection(args);
