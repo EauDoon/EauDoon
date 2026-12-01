@@ -11,6 +11,10 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-01
+
+- Add a [recipient correction workflow](docs/CORRECTIONS.md). It compares two independently pinned handoffs with their original editions, identifies changed claims and evidence, and applies an accepted notice to a verified predecessor reader.
+
 ## [2.4.0] - 2026-11-30
 
 - Add a [detached recipient handoff](docs/RECIPIENT.md) to strict publication. A recipient can restore the exact HTML from a pinned bundle, verify a saved copy, and check each historical README and cited range against independent local Git objects.
@@ -383,7 +387,8 @@ pre-versioning history.
   release-version the projects listed in `catalog.json`; those projects track
   their own changes in their own repositories.
 
-[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.5.0
 [2.4.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.4.0
 [2.3.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.3.0
 [2.2.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.2.0
