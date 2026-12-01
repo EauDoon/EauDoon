@@ -36,7 +36,7 @@ node recipient.mjs catch-up "$A_PIN" "$C_PIN" route.json "$ROUTE_PIN" \
 node recipient.mjs verify c.json "$C_PIN" recovered-c.html
 ```
 
-Catch-up recomputes the entire itinerary and checks the saved reader against A. It writes C to the new destination only after those checks succeed. Existing files are preserved. A missing link requires the original notice and corresponding delivery. A fork, join, cycle, duplicate or unrelated item requires an explicit choice of the intended chain. Verify the intended pins before resubmitting a smaller collection. If the saved reader differs, [restore it from the accepted starting delivery](RECIPIENT.md#receive-the-reader) to a fresh name.
+Catch-up recomputes the entire itinerary and checks the saved reader against A. It writes C to the new destination only after those checks succeed. Existing files are preserved. A missing link requires the original notice and corresponding delivery. If exactly two notices propose different successors to the same base, [compare the two proposals before choosing](SIBLING-CORRECTIONS.md). A join, cycle, duplicate or unrelated item requires an explicit choice of the intended chain. Verify the intended pins before resubmitting a smaller collection. If the saved reader differs, [restore it from the accepted starting delivery](RECIPIENT.md#receive-the-reader) to a fresh name.
 
 A route supports 1–16 notices and 2–17 deliveries. The handoffs, editions and notices together can total up to 32 MiB. A saved route and the starting HTML are each limited to 1 MiB. Every file must also fit its original format limit. The [historical source audit](RECIPIENT.md#check-the-historical-source) is available separately for any delivery on the route.
 
