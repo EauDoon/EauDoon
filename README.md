@@ -18,8 +18,6 @@
 
 <p align="center"><sub>Experimental software, shown on synthetic worked cases. None of it claims customer adoption, production reliability, or business impact.</sub></p>
 
-The [evidence-backed publication](docs/publication/reader.html) links each summary to supporting source lines and labels partial maintainer assessments. The [original public edition](docs/editions/reader.html) remains available. Download the HTML file to explore it offline. Use the [passage review guide](docs/PASSAGES.md) to check individual claims against your own copy of a pinned source. Maintainers can [prepare an edition](docs/EDITIONS.md), [renew its evidence after a source change](docs/RENEWAL.md), and [verify the distribution copy](docs/PUBLICATION.md). Recipients can [restore the reader and audit its historical sources offline](docs/RECIPIENT.md) and [review a proposed correction](docs/CORRECTIONS.md).
-
 <details>
 <summary><strong>Browse the project index</strong></summary>
 
@@ -64,5 +62,3 @@ Download the [offline project field guide](docs/explorer.html) and open the HTML
 </details>
 
 [Explore the CLI source map](docs/DISCOVERY.md#explore-the-cli-source-map) &nbsp;·&nbsp; [Full project catalog](docs/CATALOG.md) &nbsp;·&nbsp; [Search and setup](docs/DISCOVERY.md) &nbsp;·&nbsp; [Review workflows](docs/WORKFLOWS.md)
-
-<sub>The catalog is a dated source snapshot. Repository licenses and upstream attribution define reuse.</sub>
