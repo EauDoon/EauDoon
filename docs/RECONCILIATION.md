@@ -58,4 +58,16 @@ node scripts/resolution.mjs export draft.json "$DRAFT_PIN" final-review.json "$F
 
 Retain both output digests. [Inspect and capture passage packets](PASSAGES.md#prepare-a-new-packet) against this edition and the original README bytes, one packet per project. Old packets bind their original edition digest. When every factual summary part has a supporting passage, use the [strict publication gate](PUBLICATION.md) to produce a handoff and [restore it on a separate recipient](RECIPIENT.md). Boundary assessments retain their explicit coverage. Establishing repository provenance requires the separate offline Git audit.
 
+## Accept the delivered resolution
+
+Keep the approved proposal digest from the final review and obtain the handoff digest separately. A recipient with the original sibling files can replay the choices and install the reader in one step.
+
+```sh
+node scripts/recipient.mjs accept-resolution "$BASE_PIN" "$LEFT_PIN" "$RIGHT_PIN" \
+  report.json "$REPORT_PIN" choices.json "$PLAN_PIN" "$AS_OF" \
+  third-handoff.json "$HANDOFF_PIN" edition.json "$PROPOSAL_PIN" accepted.html "${deliveries[@]}"
+```
+
+The recipient checks the pinned handoff and sidecar, ordered selected records, dated inventory, original README fingerprints and approved proposal digest before creating the reader. Supply a fresh destination. Changing the worksheet requires a new review of the choices. The handoff pin must come from a trusted publication process. This check does not independently render HTML, identify the approver, or establish that the passages support the claims.
+
 The checked-in public edition and archived handoff keep their original formats. The reconciliation regression constructs synthetic sibling publications and a third reader locally. Run `node --test test/correction.test.mjs` to reproduce it.
