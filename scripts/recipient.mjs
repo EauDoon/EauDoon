@@ -2,6 +2,7 @@
 // inspect, verify and restore do not invoke Git or interpret the embedded HTML.
 import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { isDeepStrictEqual } from 'node:util';
 import { closeSync, constants, fstatSync, fsyncSync, linkSync, openSync, readSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
@@ -21,6 +22,7 @@ const usage = `Usage: node recipient.mjs COMMAND
   choose-fork BASE-PIN LEFT-PIN RIGHT-PIN CHOSEN-PIN REPORT REPORT-PIN SAVED-BASE.html NEW.html GROUPS
   plan-fork BASE-PIN LEFT-PIN RIGHT-PIN REPORT REPORT-PIN NEW-PLAN GROUPS
   draft-fork BASE-PIN LEFT-PIN RIGHT-PIN REPORT REPORT-PIN PLAN PLAN-PIN AS-OF NEW-DRAFT GROUPS
+  accept-resolution BASE-PIN LEFT-PIN RIGHT-PIN REPORT REPORT-PIN PLAN PLAN-PIN AS-OF BUNDLE BUNDLE-PIN EDITION APPROVED-PROPOSAL-PIN NEW.html GROUPS
 GROUPS repeat --delivery BUNDLE PIN EDITION and --notice NOTICE PIN in any order.
 Fork commands take exactly three deliveries and two notices from their common base.
 PIN is the separately retained SHA-256 of the entire bundle.
@@ -722,11 +724,12 @@ function resolvedRecord(decision, fork, asOf) {
   return result;
 }
 
-function forkResolution(args, draft) {
-  const fork = replayFork(args,draft ? 9 : 6);
+function forkResolution(args, mode) {
+  const accepting = mode === 'accept-resolution';
+  const fork = replayFork(args,accepting ? 13 : mode === 'draft-fork' ? 9 : 6);
   matchForkReport(fork,args[3],args[4]);
   const forkDigest = fork.digest;
-  if (!draft) {
+  if (mode === 'plan-fork') {
     const projects = fork.ids.map(id=>({id,record:'pending',overrides:{}}));
     const plan = {schemaVersion:1,kind:'fork-resolution-plan',forkDigest,projects};
     const bytes = Buffer.from(JSON.stringify(plan,null,2)+'\n');
@@ -752,6 +755,25 @@ function forkResolution(args, draft) {
     if (record) records.push(record);
   }
   requireValue(records.length >= 1 && records.length <= 1000,'A draft needs between one and 1000 selected records.');
+  if (accepting) {
+    const [bundle,pin,edition,proposalPin,destination] = args.slice(8,13);
+    const delivered = correctionEndpoint(bundle,pin,edition);
+    const {identity,rows,html} = delivered;
+    requireValue(identity.proposalDigest === proposalPin && identity.inventoryDigest === inventoryDigest
+      && identity.editionDate === asOf && identity.inventoryDate === inventoryDate,
+    'Delivered review, inventory or dates differ from the accepted resolution.');
+    requireValue(isDeepStrictEqual(records,[...rows.values()].map(row=>row.record)),
+      'The delivered edition differs from the selected project records or their order.');
+    for (const record of records) {
+      const id = record.id.toLowerCase();
+      const original = fork[decisions.get(id).record].rows.get(id).project;
+      const received = rows.get(id).project;
+      requireValue(original.gitBlob === received.gitBlob && original.sourceDigest === received.sourceDigest
+        && original.sourceBytes === received.sourceBytes,'The delivered README identity differs from the selected source.');
+    }
+    restore(destination,html);
+    return {mode,forkDigest,planDigest,...identity,projects:records.length,restored:true,sourceAudit:'not-run'};
+  }
   const document = {schemaVersion:1,kind:'fork-resolution-draft',forkDigest,planDigest,inventoryDigest,ledger:{asOf,inventoryDate,records}};
   const bytes = Buffer.from(JSON.stringify(document,null,2)+'\n');
   requireValue(bytes.length <= MiB,'Resolution draft exceeds the 1 MiB limit of the publication workflow.');
@@ -761,7 +783,7 @@ function forkResolution(args, draft) {
 
 function run([mode,...args]) {
   if (!mode || mode === '--help') return usage;
-  if (mode === 'plan-fork' || mode === 'draft-fork') return forkResolution(args,mode === 'draft-fork');
+  if (['plan-fork','draft-fork','accept-resolution'].includes(mode)) return forkResolution(args,mode);
   if (mode === 'compare-fork' || mode === 'choose-fork') return forkCommand(args,mode === 'choose-fork');
   if (mode === 'trace-corrections' || mode === 'catch-up') return routeCommand(args,mode === 'catch-up');
   if (mode === 'review-packets' || mode === 'verify-packet-review') return packetReview(args,mode === 'verify-packet-review');
