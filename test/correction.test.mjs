@@ -728,6 +728,38 @@ test('resolve a verified fork, require new claim decisions, and restore the inde
   assert.match(readFileSync(reader,'utf8'),/Synthetic blue scope only/);
   assert.doesNotMatch(readFileSync(reader,'utf8'),/PRIVATE-CANARY/);
   assert.equal(hash(readFileSync(parent.reader)),parent.readerDigest);
+  const output=at('accepted-resolution.html');
+  function accept(plan,delivery,proposalDigest=proposalPin,date=asOf) {
+    return cli('accept-resolution',...pins,forkFile,forkPin,...plan,date,...delivery,proposalDigest,output,...groups);
+  }
+  const third=[bundle,handoff.bundleDigest,editionFile];
+  rejected(accept(planRef,amber.ref));
+  rejected(accept(planRef,third,'0'.repeat(64)));
+  rejected(accept(planRef,third,proposalPin,'2026-12-01'));
+  const differentChoices=structuredClone(plan);
+  differentChoices.projects.find(p=>p.id==='decision-labs').overrides={};
+  rejected(accept(save('different-choices.json',differentChoices),third));
+  assert.equal(existsSync(output),false);
+  // A strict local publisher can capture a new file without checking out the historical Git tree.
+  // Its valid handoff must still match the README retained with the selected sibling.
+  const alteredSource=at('alternate-source.md');
+  const alteredBytes=Buffer.concat([readFileSync(evidence[2]),Buffer.from('\nSynthetic appendix.\n')]);
+  writeFileSync(alteredSource,alteredBytes);
+  const changedPacket=await makePassages(edition,editionPin,edition.records[0].id,alteredBytes,
+    await blobId(alteredBytes,hash),hash(alteredBytes),
+    [{kind:'summary',parts:[{assessment:'supported',citations:[{relation:'supports',start:2,end:2}]}]},
+      {kind:'boundary',parts:[{assessment:'uncited',citations:[]}]}],hash);
+  const changedRef=save('alternate-packet.json',changedPacket);
+  const alteredBundle=at('alternate-handoff.json');
+  const alternate=ok(command(publisher,['handoff',...fixed,alteredBundle,...changedRef,alteredSource,...evidence.slice(3)],dir));
+  ok(cli('restore',alteredBundle,alternate.bundleDigest,at('ordinary-restore.html')));
+  rejected(accept(planRef,[alteredBundle,alternate.bundleDigest,editionFile]));
+  assert.equal(existsSync(output),false);
+  const accepted=ok(accept(planRef,third));
+  assert.equal(accepted.readerDigest,handoff.readerDigest);
+  assert.deepEqual(readFileSync(output),readFileSync(reader));
+  rejected(accept(planRef,third));
+  assert.deepEqual(readFileSync(output),readFileSync(reader));
   const incumbent=at('incumbent.html');
   ok(cli('restore',parent.bundle,parent.bundleDigest,incumbent));
   assert.deepEqual(readFileSync(incumbent),readFileSync(parent.reader));
