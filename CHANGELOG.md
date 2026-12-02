@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Recipients can replay a fork resolution and install a delivered reader only when its edition, sources and approved proposal match the retained selection.
+
 ## [2.9.0] - 2026-12-01
 
 - Compose a third edition from two sibling corrections. The operator can resolve individual fields, review every selected claim, and prepare passage packets for ordinary strict publication. See [reconciling two corrections](docs/RECONCILIATION.md).
