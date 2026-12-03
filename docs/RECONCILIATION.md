@@ -49,6 +49,17 @@ node scripts/resolution.mjs decide draft.json "$DRAFT_PIN" review-1.json "$REVIE
 
 Inspect both claims and their pinned source for every selected project. Each starts pending, including claims identical in the two parents. At each step, use the last saved review and its printed `digest` as inputs, and choose a new filename. A hold keeps the edition closed. After resolving it, use `decide` for the held claim again. If the wording or source needs to change, revise the selection and start a fresh review for that draft.
 
+### Combine work from two review copies
+
+Two editors may start from the same pinned draft and review different claims. Use each editor's last review file and its separately retained digest to combine their work in a fresh file.
+
+```sh
+node scripts/resolution.mjs combine draft.json "$DRAFT_PIN" \
+  wording-review.json "$WORDING_PIN" boundary-review.json "$BOUNDARY_PIN" combined.json
+```
+
+An approval fills a pending claim. Two pending decisions stay pending. Any hold carries forward, including a hold opposed by an approval. The command prints the counts, every approval/hold disagreement by project and claim, and the output digest. Review each disagreement against the evidence. Use `decide` on the combined review for any subsequent change. Reversing the inputs produces identical bytes. The result records claim dispositions; it does not authenticate reviewers or establish a voting quorum. An earlier review from another draft is refused.
+
 Once all claims are approved, export the two ordinary publication inputs from the same review.
 
 ```sh
