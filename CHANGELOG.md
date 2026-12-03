@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Combine two partial claim reviews of the same fork-resolution draft, carry holds forward, and identify disagreements before publication.
+
 - Recipients can replay a fork resolution and install a delivered reader only when its edition, sources and approved proposal match the retained selection.
 
 ## [2.9.0] - 2026-12-01

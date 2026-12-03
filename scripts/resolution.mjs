@@ -7,6 +7,7 @@ import { saveNew } from '../lib/write-artifact.mjs';
 const usage = `Usage: node scripts/resolution.mjs COMMAND
   start DRAFT DRAFT-SHA NEW-REVIEW
   decide DRAFT DRAFT-SHA REVIEW REVIEW-SHA PROJECT summary|boundary approve|hold NEW-REVIEW
+  combine DRAFT DRAFT-SHA LEFT-REVIEW LEFT-SHA RIGHT-REVIEW RIGHT-SHA NEW-REVIEW
   export DRAFT DRAFT-SHA REVIEW REVIEW-SHA edition|proposal NEW-FILE
 Retain each output digest. Review every claim before exporting an edition or proposal.`;
 
@@ -59,14 +60,35 @@ function readReview(path, digest, draftDigest, ledger) {
   return expected;
 }
 
+// Both proposals have already been reconstructed against the same ordered draft.
+function combineReviews(left, right) {
+  const counts = {pending:0, approve:0, hold:0};
+  const disagreements = [];
+  for (const [i, row] of left.reviews.entries()) {
+    for (const [j, claim] of row.claims.entries()) {
+      const a = claim.decision, b = right.reviews[i].claims[j].decision;
+      if (a !== 'pending' && b !== 'pending' && a !== b) disagreements.push({project:row.id, kind:claim.kind});
+      if (a === 'hold' || b === 'hold') claim.decision = 'hold';
+      else if (b === 'approve') claim.decision = 'approve';
+      counts[claim.decision]++;
+    }
+  }
+  return {counts, disagreements};
+}
+
 function run([mode, ...args]) {
   if (!mode || mode === '--help') return usage;
-  const counts = {start: 3, decide: 8, export: 6};
+  const counts = {start: 3, decide: 8, combine: 7, export: 6};
   if (!Object.hasOwn(counts, mode) || args.length !== counts[mode]) throw new Error(usage);
   const [draftPath, draftDigest, reviewPath, reviewDigest] = args;
   const ledger = readDraft(draftPath, draftDigest);
   let proposal = mode === 'start' ? propose(ledger) : readReview(reviewPath, reviewDigest, draftDigest, ledger);
   if (mode === 'decide') proposal = decide(ledger, proposal, args[4], args[5], args[6]);
+  let combination;
+  if (mode === 'combine') {
+    const right = readReview(args[4], args[5], draftDigest, ledger);
+    combination = combineReviews(proposal, right);
+  }
   let output = {schemaVersion: 1, kind: 'fork-resolution-review', draftDigest, proposal};
   if (mode === 'export') {
     if (!['edition', 'proposal'].includes(args[4])) throw new Error('Select edition or proposal to export');
@@ -74,7 +96,7 @@ function run([mode, ...args]) {
     output = args[4] === 'edition' ? edition : proposal;
   }
   const written = saveNew(args.at(-1), JSON.stringify(output, null, 2) + '\n');
-  return {mode, draftDigest, ...written, projects: ledger.records.length};
+  return {mode, draftDigest, ...written, projects: ledger.records.length, ...combination};
 }
 
 try {
