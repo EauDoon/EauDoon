@@ -666,15 +666,40 @@ test('resolve a verified fork, require new claim decisions, and restore the inde
     assert.equal(written.digest,hash(readFileSync(next)));
     reviewRef=[next,written.digest];
   }
-  for(const id of rows.keys()) {
-    for(const kind of ['summary','boundary']) decide(id,kind,id===revised && kind==='summary' ? 'hold' : 'approve');
-  }
+  // Two desks independently start from the same original draft. One reviews wording,
+  // the other boundaries and one overlapping claim that needs a hold.
+  for(const id of rows.keys()) decide(id,'summary','approve');
+  const left=[...reviewRef];
+  reviewRef=[reviewFile,start.digest];
+  for(const id of rows.keys()) decide(id,'boundary','approve');
+  decide(revised,'summary','hold');
+  const right=[...reviewRef], merged=at('combined-review.json');
+  function combine(a,b,out) { return run('combine',...a,...b,out); }
+  rejected(combine(left,[right[0],left[1]],merged));
+  assert.equal(existsSync(merged),false);
+  const joined=ok(combine(left,right,merged));
+  assert.deepEqual(joined.counts,{pending:0,approve:rows.size*2-1,hold:1});
+  assert.deepEqual(joined.disagreements,[{project:revised,kind:'summary'}]);
+  const reversed=ok(combine(right,left,at('reverse-review.json')));
+  assert.equal(reversed.digest,joined.digest);
+  const partial=ok(combine(left,left,at('partial-review.json')));
+  assert.deepEqual(partial.counts,{pending:rows.size,approve:rows.size,hold:0});
+  assert.equal(partial.digest,left[1]);
+  assert.equal(hash(readFileSync(left[0])),left[1]);
+  assert.equal(hash(readFileSync(right[0])),right[1]);
+  rejected(combine(left,right,merged));
+  reviewRef=[merged,joined.digest];
   rejected(run('export',...reviewRef,'edition',editionFile));
   rejected(run('export',...reviewRef,'proposal',proposalFile));
   assert.equal(existsSync(editionFile),false);
   assert.equal(existsSync(proposalFile),false);
   const otherDraft=at('later-draft.json');
   const later=ok(draft(...planRef,forkFile,forkPin,otherDraft,'2026-12-01'));
+  const otherReview=at('later-review.json');
+  const otherPin=ok(command(resolver,['start',otherDraft,later.draftDigest,otherReview],dir)).digest;
+  const mixed=at('stale-combination.json');
+  rejected(combine(left,[otherReview,otherPin],mixed));
+  assert.equal(existsSync(mixed),false);
   rejected(command(resolver,['decide',otherDraft,later.draftDigest,...reviewRef,revised,'summary','approve',at('stale.json')],dir));
   rejected(run('decide',reviewRef[0],start.digest,revised,'summary','approve',at('stale.json')));
   assert.equal(existsSync(at('stale.json')),false);
