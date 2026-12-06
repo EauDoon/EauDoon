@@ -14,6 +14,16 @@ test('saved query uses alternatives within fields and intersections across field
   for (const input of [{ version: 1, filters: { runtime: ['ruby'] } }, { version: 1, secret: true }, { version: 1, filters: { runtime: ['node', 'node'] } }, { version: 1, text: '\u202Ehidden' }]) assert.throws(() => normalizeQuery(input, c));
 });
 
+test('saved query length counts Unicode code points', () => {
+  const catalog = loadCatalog();
+  const query = text => normalizeQuery({ version: 1, text }, catalog);
+  for (const word of ['a', '𠮷']) {
+    const limit = word.repeat(256);
+    assert.equal(query(limit).text, limit);
+    assert.throws(() => query(limit + word), /256 visible characters/);
+  }
+});
+
 test('facets preserve other constraints and show unavailable replacement choices', () => {
   const c = loadCatalog();
   const q = normalizeQuery({ version: 1, filters: { runtime: ['python'], category: ['publishing'] } }, c);
