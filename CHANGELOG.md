@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Saving a discovery brief now counts each Unicode code point once toward the 256-character text limit.
+
 - Combine two partial claim reviews of the same fork-resolution draft, carry holds forward, and identify disagreements before publication.
 
 - Recipients can replay a fork resolution and install a delivered reader only when its edition, sources and approved proposal match the retained selection.
