@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Publish new saved queries, selection exports, and handoff packets only after all bytes have been written. A failed write can be retried at the same destination.
+
 - Saving a discovery brief now counts each Unicode code point once toward the 256-character text limit.
 
 - Combine two partial claim reviews of the same fork-resolution draft, carry holds forward, and identify disagreements before publication.
