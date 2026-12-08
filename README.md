@@ -6,7 +6,7 @@
 <p align="center"><a href="https://danieloon.ai">danieloon.ai</a> &nbsp;·&nbsp; <a href="https://x.com/EauDoon">@EauDoon</a> &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/danieloon">LinkedIn</a> &nbsp;·&nbsp; <a href="docs/CATALOG.md">Project catalog</a></p>
 
 <p align="center">
-<a href="https://github.com/EauDoon/blitz"><img src="assets/tile-blitz.svg" width="416" alt="Blitz. Minimum Viable Company kit: four evidence gates take one bounded offer through a real test to an accepted result and a feasible next cycle."></a>
+<a href="https://github.com/EauDoon/blitz"><img src="assets/tile-blitz.svg" width="416" alt="Blitz. Minimum Viable Initiative kit: four evidence gates take one bounded offer through a real test to an accepted result and a feasible next cycle."></a>
 <a href="https://github.com/EauDoon/gauntlet-verify"><img src="assets/tile-gauntlet-verify.svg" width="416" alt="Gauntlet Verify. Eval the evals, two modes: blind judges hold a build to a shipped reference, and isolated verifiers label each claim verified, reported, or unverified."></a>
 <a href="https://github.com/EauDoon/cold-read"><img src="assets/tile-cold-read.svg" width="206" alt="Cold Read. An LLM skill that reads finished work blind before it ships: one isolated reader per lens, and any quoted fail blocks it."></a>
 <a href="https://github.com/EauDoon/consequence-rail"><img src="assets/tile-consequence-rail.svg" width="206" alt="Consequence Rail. Recourse-gated execution with recovery preflight and signed settlement receipts."></a>
@@ -16,12 +16,12 @@
 
 <p align="center"><sub>Worked examples: <a href="https://github.com/EauDoon/blitz/blob/main/Blitz/examples/company/service-example.md">Blitz</a> &nbsp;·&nbsp; <a href="https://github.com/EauDoon/decision-labs/blob/main/docs/CASE_STUDY.md">Decision Labs</a> &nbsp;·&nbsp; <a href="https://github.com/EauDoon/agent-team-os/blob/main/examples/routing-scenarios.md">Agent Team OS</a></sub></p>
 
-<p align="center"><sub>Experimental software, shown on synthetic worked cases. None of it claims customer adoption, production reliability, or business impact.</sub></p>
+<p align="center"><sub>Experimental projects with synthetic examples, not evidence of customer adoption, production reliability, or business impact.</sub></p>
 
 <details>
 <summary><strong>Browse the project index</strong></summary>
 
-Download the [offline project field guide](docs/explorer.html) and open the HTML file in your browser. Search and filter the catalog, compare up to six projects, see declared task coverage, and export a source-pinned shortlist. GitHub shows the file as source; use its download button for the interactive view.
+Download the [offline field guide](docs/explorer.html) using GitHub’s download button. Open it in your browser to search, compare projects, or save a shortlist with its sources.
 
 <a href="docs/CATALOG.md">
 <picture>
@@ -32,32 +32,32 @@ Download the [offline project field guide](docs/explorer.html) and open the HTML
 </picture>
 </a>
 
-[Scout (private)](https://github.com/EauDoon/Scout) provides optional investigation and comparison within Thor, alongside Blitz.
+[Scout (private)](https://github.com/EauDoon/Scout) complements Blitz with investigation and comparison.
 
 ### Agent infrastructure
 
-- **[Agent Action Stack](https://github.com/EauDoon/agent-action-stack)** connects policy checks, action recovery, and dispute evidence in a runnable synthetic reference path.
-- **[Consequence Rail](https://github.com/EauDoon/consequence-rail)** provides recourse-gated execution, recovery preflight, and signed settlement receipts.
-- **[Constitutional Agent Testbench](https://github.com/EauDoon/constitutional-agent-testbench)** checks structured agent responses against policy rules with deterministic precedence traces.
-- **[MandateBound](https://github.com/EauDoon/mandatebound)** is experimental evidence review for agentic commerce; its synthetic example distinguishes a complete case, missing evidence, and tampering.
-- **[cold-read](https://github.com/EauDoon/cold-read)** is an LLM skill that reads finished work blind before it ships: the rubric comes first, one isolated reader per lens, and any quoted fail blocks it.
-- **[Hermes Parallel Follow-ups](https://github.com/EauDoon/hermes-parallel-followups)** carries reversible patches for a documented source revision, with bounded concurrency and cancellation tests.
+- [Agent Action Stack](https://github.com/EauDoon/agent-action-stack): follow a synthetic action from policy checks to recovery and dispute evidence.
+- [Consequence Rail](https://github.com/EauDoon/consequence-rail): check recovery options before execution; verify signed settlement receipts.
+- [Constitutional Agent Testbench](https://github.com/EauDoon/constitutional-agent-testbench): see which policy rule decides a structured response.
+- [MandateBound](https://github.com/EauDoon/mandatebound): distinguish missing evidence from tampering in a synthetic purchase dispute.
+- [Cold Read](https://github.com/EauDoon/cold-read): get independent reviews of a finished deliverable against a fixed rubric.
+- [Hermes Parallel Follow-ups](https://github.com/EauDoon/hermes-parallel-followups): keep queued messages separate on one supported Hermes revision.
 
 ### Decision methods
 
-- **[Unconventional Moves](https://github.com/EauDoon/unconventional-moves)** is a decision skill for comparing practical approaches and planning reversible experiments.
-- **[Crypto Research Desk](https://github.com/EauDoon/crypto-research-desk)** combines research-only workflows with a browser workbench for evidence packets and independent risk review.
+- [Unconventional Moves](https://github.com/EauDoon/unconventional-moves): compare options and pick a reversible experiment.
+- [Crypto Research Desk](https://github.com/EauDoon/crypto-research-desk): prepare evidence for an independent risk review; research only.
 
 ### Experiments and examples
 
-- **[Operator Labs](https://github.com/EauDoon/operator-labs)** contains two offline Python tools for synthetic payment-route comparison and OTLP privacy-regression checks.
-- **[llms-txt-personal-site](https://github.com/EauDoon/llms-txt-personal-site)** is a static-site template with Markdown, llms.txt, JSON-LD, and reproducible build checks.
-- **[connect.md](https://github.com/EauDoon/connect.md)** supports local Markdown profile and resume drafting, preview, session recovery, and exports. Optional network services require separate deployment.
-- **[Stable Desk](https://github.com/EauDoon/stable-desk)** is a browser-local stablecoin research workbench with a synthetic baseline and human-reviewed decisions. Exported files are its backups; hosted source identity is unverified. All rights reserved: the source is public for reading only and no reuse permission is granted.
+- [Operator Labs](https://github.com/EauDoon/operator-labs): compare synthetic payment routes and check telemetry privacy offline.
+- [llms-txt-personal-site](https://github.com/EauDoon/llms-txt-personal-site): build a static site with Markdown, llms.txt and JSON-LD.
+- [connect.md](https://github.com/EauDoon/connect.md): draft, preview and export Markdown profiles locally. Network services require separate deployment.
+- **[Stable Desk](https://github.com/EauDoon/stable-desk)**: browser-local stablecoin research with synthetic examples and human review. Back up by exporting; hosted source identity is unverified. All rights reserved: the source is public for reading only and no reuse permission is granted.
 
 ### Fork contribution
 
-**[Reflection Engine](https://github.com/EauDoon/reflection-engine)** adds a bounded prompt and offline source-preparation and review tools to [Kevin Rose's original](https://github.com/kropdx/reflection-engine). The original prompt and attribution are preserved. Other assessed forks are labeled separately in the catalog.
+[Reflection Engine](https://github.com/EauDoon/reflection-engine) adds offline source preparation and review to [Kevin Rose’s original](https://github.com/kropdx/reflection-engine), preserving the prompt and attribution.
 
 </details>
 
