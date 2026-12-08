@@ -53,7 +53,7 @@ Download the [offline field guide](docs/explorer.html) using GitHub’s download
 - [Operator Labs](https://github.com/EauDoon/operator-labs): compare synthetic payment routes and check telemetry privacy offline.
 - [llms-txt-personal-site](https://github.com/EauDoon/llms-txt-personal-site): build a static site with Markdown, llms.txt and JSON-LD.
 - [connect.md](https://github.com/EauDoon/connect.md): draft, preview and export Markdown profiles locally. Network services require separate deployment.
-- [Stable Desk](https://github.com/EauDoon/stable-desk): browser-local stablecoin research with synthetic examples and human review. Back up by exporting; hosted source identity is unverified. All rights reserved; public for reading, not reuse.
+- **[Stable Desk](https://github.com/EauDoon/stable-desk)**: browser-local stablecoin research with synthetic examples and human review. Back up by exporting; hosted source identity is unverified. All rights reserved: the source is public for reading only and no reuse permission is granted.
 
 ### Fork contribution
 
