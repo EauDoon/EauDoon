@@ -19,7 +19,8 @@ const helpText = () => `Offline public project discovery ${packageVersion()} (No
   node cli.mjs shortlist <task-id...> [filters] [--json]
 List/search filters: --category VALUE --runtime VALUE --privacy VALUE --task VALUE --fork yes|no
 Filters intersect. Invalid values print the available choices.
-Search matches each term as a case-insensitive substring. Hints suggest close terms and filters.
+Search matches ordinary words as case-insensitive substrings. Hints suggest close terms and filters.
+Search, show, compare and related accept owner/name, repository URLs and exact assessed README links.
 No installs, network calls, telemetry or project execution.`;
 
 const usage = {

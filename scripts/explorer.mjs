@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { loadCatalog, readJson } from '../lib/catalog.mjs';
+import { matchesProjectLink } from '../lib/discover.mjs';
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8').replaceAll('\r\n', '\n');
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -9,7 +10,8 @@ export function renderExplorer(catalog, inventory, template) {
   const projects = catalog.projects.filter(p => !unavailable.has(p.id.toLowerCase()));
   const rows = projects.map(p => '<li><a href="' + esc(p.source.url) + '">' + esc(p.id) + '</a>: ' + esc(p.summary) + '</li>').join('\n');
   const data = JSON.stringify({ assessedOn: catalog.assessedOn, assessment: catalog.assessment, projects }).replaceAll('<', '\\u003c');
-  return template.replace('<!--DATA-->', () => data).replace('<!--LIST-->', () => rows).replace('<!--DATE-->', catalog.assessedOn);
+  return template.replace('/*MATCH_PROJECT_LINK*/', () => matchesProjectLink.toString().replaceAll('\r\n', '\n'))
+    .replace('<!--DATA-->', () => data).replace('<!--LIST-->', () => rows).replace('<!--DATE-->', catalog.assessedOn);
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   try {

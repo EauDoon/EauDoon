@@ -99,3 +99,18 @@ test('plan --alternatives is optional, discoverable, and refuses unknown or repe
   assert.equal(run(...args, '--wrong').status, 1);
   assert.equal(run(...args, '--alternatives', '--alternatives').status, 1);
 }));
+
+test('a saved README link replays with its exact pin, filters and exclusions', () => workspace(file => {
+  const entry = loadCatalog().projects.find(p => p.id === 'stable-desk');
+  const query = file('link.json');
+  parsed('save-query', query, entry.source.url, '--fork', 'no');
+  const result = parsed('query', query);
+  assert.equal(result.query.text, entry.source.url);
+  assert.deepEqual(result.projects, [entry]);
+  assert.equal(parsed('facets', query).total, 1);
+  const excluded = file('excluded.json', { ...result.query, exclude: [entry.id] });
+  assert.deepEqual(parsed('query', excluded).projects, []);
+  const packet = file('packet.json');
+  const { digest } = parsed('handoff', query, packet);
+  assert.equal(parsed('verify-handoff', packet, digest).projectCount, 1);
+}));
