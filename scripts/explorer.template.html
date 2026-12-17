@@ -7,7 +7,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,san
 <header><p class="kicker">EAUDOON / PROJECT CATALOG</p><h1>Project field guide</h1><p>Find a project by what you want to do. Compare its stated boundaries before you open the source.</p>
 <div class="meta">Static catalog assessed <!--DATE-->. No analytics or network requests. Source links open GitHub only when followed.</div></header>
 <div id="app" hidden><h2>Find a starting point</h2>
-<div class="grid"><label>Keywords<input id="q" type="search" maxlength="200" placeholder="Task, name, or purpose"></label>
+<div class="grid"><label>Keywords<input id="q" type="search" maxlength="200" placeholder="Task, name, or GitHub link"></label>
 <label><span id="category-label">Category</span><select id="category" aria-labelledby="category-label"></select></label><label><span id="runtime-label">Runtime</span><select id="runtime" aria-labelledby="runtime-label"></select></label>
 <label><span id="privacy-label">Data handling</span><select id="privacy" aria-labelledby="privacy-label"></select></label><label><span id="task-label">Declared task</span><select id="task" aria-labelledby="task-label"></select></label>
 <label><span id="ownership-label">Ownership</span><select id="ownership" aria-labelledby="ownership-label"><option value="">All</option><option value="owned">Owned</option><option value="fork">Fork</option></select></label>
@@ -51,10 +51,12 @@ function shortlist(){
  const list=el('ol');for(const p of picked) {const li=el('li');li.append(link('Read '+p.id+' at '+p.source.revision.slice(0,8),p.source.url),document.createTextNode(' · last audit: '+(p.lastAudited||'not recorded')));list.append(li)}
  $('itinerary').append(el('h3','Pinned reading order'),list);
 }
+/*MATCH_PROJECT_LINK*/
 function render(){
  shortlist();const tokens=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const found=projects.filter(p=>{const a=age(p),cat=$('category').value,rt=$('runtime').value,priv=$('privacy').value,t=$('task').value,own=$('ownership').value,range=$('age').value;
- return tokens.every(t=>[p.id,p.summary,p.category,...p.tasks].join(' ').toLowerCase().includes(t))&&(!cat||p.category===cat)&&(!rt||p.runtimes.includes(rt))&&(!priv||priv===p.privacy)&&(!t||p.tasks.includes(t))&&(!own||own===(p.fork?'fork':'owned'))&&(!range||range===(a===null?'unknown':a<=30?'recent':'older'));});
+ const text=[p.id,p.summary,p.category,...p.tasks].join(' ').toLowerCase();
+ return tokens.every(word=>text.includes(word)||matchesProjectLink(p,word))&&(!cat||p.category===cat)&&(!rt||p.runtimes.includes(rt))&&(!priv||priv===p.privacy)&&(!t||p.tasks.includes(t))&&(!own||own===(p.fork?'fork':'owned'))&&(!range||range===(a===null?'unknown':a<=30?'recent':'older'));});
  const order=$('order').value;found.sort((a,b)=>(order==='recent'?(b.lastAudited||'').localeCompare(a.lastAudited||''):order==='tasks'?b.tasks.length-a.tasks.length:0)||a.id.localeCompare(b.id,'en'));
  $('count').textContent=found.length+' of '+projects.length+' assessed projects match.';$('cards').replaceChildren();
  for(const p of found){

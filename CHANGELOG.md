@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Find a project offline by pasting its repository URL, owner/name or pinned README link into the CLI or explorer. Saved searches keep the supplied link and existing filters.
+
 - Publish new saved queries, selection exports, and handoff packets only after all bytes have been written. A failed write can be retried at the same destination.
 
 - Saving a discovery brief now counts each Unicode code point once toward the 256-character text limit.
