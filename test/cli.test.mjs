@@ -173,3 +173,33 @@ test('related projects share declared tasks, retain source pins and exclude them
   assert.equal(run('related', 'missing-project').status, 1);
   assert.equal(run('related').status, 1);
 });
+
+test('copied GitHub links select one assessed entry and intersect with search terms', () => {
+  const projects = loadCatalog().projects;
+  for (const project of projects) {
+    for (const word of [project.repository, project.repository + '/', project.repository + '#readme',
+      'EAUDOON/' + project.id, project.source.url]) {
+      assert.deepEqual(search(projects, word), [project], word);
+    }
+  }
+  const entry = projects.find(p => p.id === 'connect.md');
+  assert.deepEqual(JSON.parse(run('search', entry.repository, entry.tasks[0], '--json').stdout).projects, [entry]);
+  assert.deepEqual(JSON.parse(run('search', entry.repository, 'no-such-keyword', '--json').stdout).projects, []);
+  assert.deepEqual(JSON.parse(run('search', entry.repository, '--fork', 'yes', '--json').stdout).projects, []);
+  assert.equal(run('show', entry.source.url, '--json').stdout, run('show', entry.id, '--json').stdout);
+  assert.equal(run('related', 'EauDoon/connect.md').stdout, run('related', entry.id).stdout);
+  assert.equal(run('compare', entry.id, entry.repository).status, 1);
+  assert.equal(run('compare', entry.repository, 'EauDoon/stable-desk').stdout, run('compare', entry.id, 'stable-desk').stdout);
+});
+
+test('partial paths, unrelated owners and stale README revisions cannot select a project', () => {
+  const projects = loadCatalog().projects;
+  const entry = projects.find(p => p.id === 'connect.md');
+  const otherPin = entry.source.url.replace(entry.source.revision, '0'.repeat(40));
+  for (const word of ['Other/connect.md', 'EauDoon/connect', entry.repository + '/issues', otherPin]) {
+    assert.deepEqual(search(projects, word), []);
+    assert.equal(run('show', word).status, 1);
+  }
+  assert.deepEqual(search(projects, 'connect'), projects.filter(p => [p.id, p.summary, p.category, ...p.tasks]
+    .some(field => field.toLowerCase().includes('connect'))));
+});

@@ -5,6 +5,8 @@ Browse the [catalog](CATALOG.md) on GitHub, or clone this public profile reposit
 ```text
 node cli.mjs list
 node cli.mjs search synthetic payment
+node cli.mjs search https://github.com/EauDoon/stable-desk
+node cli.mjs compare EauDoon/connect.md stable-desk
 node cli.mjs list --runtime python --privacy local-after-setup
 node cli.mjs show operator-labs
 node cli.mjs compare consequence-rail mandatebound
@@ -14,7 +16,11 @@ node cli.mjs shortlist replay-evidence gate-actions
 
 `show` prints prerequisites categories, authority limits, the entry's last audit date, the assessed README and current setup instructions; `compare` adds a `lastAudited` row. Follow those repository-specific instructions after reviewing their requirements. The discovery CLI never clones, installs, launches or executes a catalog entry.
 
-List, search and shortlist accept `--category`, `--runtime`, `--privacy`, and `--fork yes|no`. List and search also accept `--task`. Filters intersect. Each option can appear once. An invalid value prints the available choices. Search requires every supplied word to appear in the project's id, summary, category or task tags. Matching uses case-insensitive substrings. For example, `vidence` matches `evidence`. Hints leave the results unchanged.
+Paste a repository link into the offline [explorer](explorer.html) or use it in `search`, `show`, `compare` and `related`. The catalog recognizes `EauDoon/name`, the full repository URL (also with a trailing slash or `#readme`) and the assessed README link. The owner and project name must match in full, ignoring case. A README link must also match the revision in the selected catalog. To look up a different revision, use its catalog snapshot or search by repository name.
+
+A link in a search still intersects with every other term and filter. Saved queries preserve the supplied link and honor exclusions. All matching happens offline.
+
+List, search and shortlist accept `--category`, `--runtime`, `--privacy`, and `--fork yes|no`. List and search also accept `--task`. Filters intersect. Each option can appear once. An invalid value prints the available choices. For ordinary keywords, search requires every supplied word to appear in the project's id, summary, category or task tags. Matching uses case-insensitive substrings. For example, `vidence` matches `evidence`. Hints leave the results unchanged.
 
 When a word of four or more characters finds no project, search suggests up to three close catalog terms (one edit away up to five characters, two from six, where swapping two adjacent letters counts as one edit), each with the number of projects it would find, so `search payments` suggests `payment`. When a word names a runtime, category, privacy or task value whose option you did not supply, and that filter would change the result count, search names the option instead, because runtimes and the other filter values are not searched text. The count replaces the word with that filter, and the hint says how to follow it: `search python` points to `list --runtime python` (search needs at least one word, so list carries your other filters), and `search python synthetic` points to replacing `python` with `--runtime python`. Every count keeps all your other words and filters, including words past the 20th. Hints follow the results under `Hints (results are unchanged):`, and `--json` adds a `hints` array only when there are hints, where each filter hint's `command` (`list` or `search`) says how to reach its count. Only plain words (letters, digits, `.`, `+` and `-`, at most 40 characters) are echoed, and only the first 20 distinct words are considered. Exit codes are unchanged.
 
