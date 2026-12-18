@@ -26,6 +26,8 @@ When a word of four or more characters finds no project, search suggests up to t
 
 Shortlist accepts known task ids from `tasks`. It lists projects that cover at least one requested task, ordered by coverage and then id. Each result states matched and missing tasks. This is a transparent catalog lookup, not a quality ranking, integration compatibility test or deployment recommendation.
 
+Run `node cli.mjs compare --query QUERY.json` to compare every match of a saved search in catalog ID order. Exclusions still apply. A comparison needs two to six matches. Outside that range the command reports the count and exits with code 1 without picking a subset. Use either a query or explicit project IDs.
+
 Add `--json` to discovery commands for structured output. List, search, show, compare and shortlist include the assessment date. Errors go to stderr and return exit code 1. No matches is a successful empty result with exit code 0. `validate` checks the local catalog, prints the number of owned and fork entries, and takes no options. `node cli.mjs --version` prints the CLI version from `package.json` and needs no catalog; include it in bug reports.
 
 ## Find projects with a shared task

@@ -114,3 +114,18 @@ test('a saved README link replays with its exact pin, filters and exclusions', (
   const { digest } = parsed('handoff', query, packet);
   assert.equal(parsed('verify-handoff', packet, digest).projectCount, 1);
 }));
+
+test('compare uses the entire saved selection or refuses it', () => workspace(file => {
+  const query = file('publishing.json', { version: 1, filters: { category: ['publishing'] } });
+  const ids = ['connect.md', 'llms-txt-personal-site'];
+  assert.equal(run('compare', '--query', query).stdout, run('compare', ...ids).stdout);
+  assert.deepEqual(parsed('compare', '--json', '--query', query), parsed('compare', ...ids, '--json'));
+  const one = file('one.json', { ...JSON.parse(readFileSync(query)), exclude: ['connect.md'] });
+  for (const args of [['--query', one], ['--query', file('all.json', {version: 1})],
+    ['--query', file('none.json', {version: 1, text: 'no-fixture-here'})],
+    ['--query', query, ...ids], ['--query'], ['--query', '--json'], ['--query', query, '--query', one]]) {
+    const result = run('compare', ...args);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+  }
+}));

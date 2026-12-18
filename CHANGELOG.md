@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Compare all two to six matches from a saved query in one command. The comparison honors exclusions and reports the count when the selection is too small or too large.
+
 - Create saved searches with several values per filter and explicit project exclusions from the CLI. No manual JSON editing is needed.
 
 - Find a project offline by pasting its repository URL, owner/name or pinned README link into the CLI or explorer. Saved searches keep the supplied link and existing filters.
