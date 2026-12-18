@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Create saved searches with several values per filter and explicit project exclusions from the CLI. No manual JSON editing is needed.
+
 - Find a project offline by pasting its repository URL, owner/name or pinned README link into the CLI or explorer. Saved searches keep the supplied link and existing filters.
 
 - Publish new saved queries, selection exports, and handoff packets only after all bytes have been written. A failed write can be retried at the same destination.
