@@ -151,7 +151,7 @@ test('diagnose adds text suggestions without changing any existing field', () =>
   assert.deepEqual(rest.nearMisses.map(p => p.failedConstraints), catalog.projects.map(() => ['text']));
   assert.deepEqual(rest.singleConstraintRelaxations.map(({ omittedConstraint, matchCount, additionalProjects }) => [omittedConstraint, matchCount, additionalProjects.length]),
     [['text', catalog.projects.length, catalog.projects.length]]);
-  assert.deepEqual(Object.keys(result), ['assessedOn', 'query', 'matchingIds', 'excludedCount', 'nearMissCount', 'nearMisses', 'singleConstraintRelaxations', 'textSuggestions', 'note']);
+  assert.deepEqual(Object.keys(result), ['assessedOn', 'query', 'matchingIds', 'excludedCount', 'nearMissCount', 'nearMisses', 'singleConstraintRelaxations', 'minimalRelaxations', 'textSuggestions', 'note']);
   // Exclusions and filters bound both the vocabulary and the counts.
   assert.deepEqual(textSuggestions(catalog, normalizeQuery({ version: 1, text: 'paymnt', exclude: ['operator-labs'] }, catalog)), []);
   assert.deepEqual(textSuggestions(catalog, normalizeQuery({ version: 1, text: 'paymnt', filters: { runtime: ['browser'] } }, catalog)), []);

@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- For empty searches, `diagnose` shows the smallest combinations of filters or text to reconsider, including cases where dropping any single constraint still gives no results.
+
 - Compare all two to six matches from a saved query in one command. The comparison honors exclusions and reports the count when the selection is too small or too large.
 
 - Create saved searches with several values per filter and explicit project exclusions from the CLI. No manual JSON editing is needed.
