@@ -30,7 +30,7 @@ const usage = {
   impact: 'BEFORE.json AFTER.json QUERY.json', receipt: '', 'verify-receipt': 'RECEIPT.json [EXPECTED-DIGEST]',
   export: 'QUERY.json FORMAT NEW-OUTPUT', plan: 'QUERY.json TASKS.json MAX-PROJECTS [--alternatives]', page: 'QUERY.json SIZE [CURSOR]',
   related: 'PROJECT-ID', facets: 'QUERY.json', query: 'QUERY.json', inventory: 'PUBLIC-INVENTORY.json',
-  'save-query': 'NEW-QUERY.json [words...] [filters]',
+  'save-query': 'NEW-QUERY.json [words...] [filters] [--exclude PROJECT]...',
   batch: 'BRIEFS.json',
   coverage: 'QUERY.json TASKS.json',
   resilience: 'QUERY.json TASKS.json',

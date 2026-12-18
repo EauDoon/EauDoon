@@ -20,7 +20,15 @@ The checked-in [public-inventory.json](../public-inventory.json) and candidates 
 
 ## Save a discovery brief
 
-`node cli.mjs save-query NEW-QUERY.json synthetic payment --runtime python` saves the same search and single-value filters used interactively as a normalized brief. Omit words and filters to save an unconstrained brief. It validates before writing, never replaces a file, and returns the saved query for review. Edit the JSON to add multi-value filters or explicit exclusions. The saved brief works with query, facets, page, plan, export and handoff.
+`node cli.mjs save-query NEW-QUERY.json synthetic payment --runtime python` saves the same search and single-value filters used interactively as a normalized brief. Omit words and filters to save an unconstrained brief. It validates before writing, never replaces a file, and returns the saved query for review. The saved brief works with query, facets, page, plan, export and handoff.
+
+To include Python or browser projects, keep only non-forks and omit two known projects, run the following command.
+
+```sh
+node cli.mjs save-query review.json --runtime python --runtime browser --fork no --exclude stable-desk --exclude EauDoon/crypto-research-desk
+```
+
+Repeat a filter to allow any of its values. Different filters still intersect. Repeat `--exclude` once per project, using an ID or link accepted by `show`. The command resolves each exclusion against the selected catalog and stores its ID. Unknown projects, duplicate IDs and duplicate filter values stop the save before writing. Interactive `list` and `search` still take one value per filter.
 
 `node cli.mjs query docs/examples/local-evidence.query.json` runs a reusable query. Copy [the example](examples/local-evidence.query.json) outside the repository to adapt it. A query requires `version: 1`; optional `text`, `filters` and `exclude` default to empty. Text uses the same all-words search and accepts up to 256 Unicode code points.
 

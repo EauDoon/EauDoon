@@ -101,6 +101,26 @@ test('save-query carries an interactive search into reusable workflows without o
   assert.equal(run('save-query', invalid, '--json').status, 1);
 }));
 
+test('save-query combines alternatives and resolves exclusions before writing', () => workspace(file => {
+  const target = file('review.json');
+  const args = ['--runtime', 'python', '--runtime', 'browser', '--fork', 'no',
+    '--exclude', 'stable-desk', '--exclude', 'EauDoon/crypto-research-desk'];
+  const saved = parsed('save-query', target, ...args).query;
+  assert.deepEqual(saved, { version: 1, text: '', filters: { runtime: ['browser', 'python'], fork: ['no'] },
+    exclude: ['crypto-research-desk', 'stable-desk'] });
+  const expected = loadCatalog().projects.filter(p => !p.fork && !saved.exclude.includes(p.id)
+    && p.runtimes.some(value => ['browser', 'python'].includes(value)));
+  assert.deepEqual(parsed('query', target).projects.map(p => p.id).sort(), expected.map(p => p.id).sort());
+  const invalid = file('invalid.json');
+  for (const more of [['--runtime', 'python'], ['--exclude'], ['--exclude', 'not-listed-here'],
+    ['--exclude', 'https://github.com/EauDoon/stable-desk']]) {
+    assert.equal(run('save-query', invalid, ...args, ...more).status, 1);
+    assert.throws(() => readFileSync(invalid));
+  }
+  assert.equal(run('list', '--runtime', 'python', '--runtime', 'browser').status, 1);
+  assert.equal(run('search', 'local', '--exclude', 'stable-desk').status, 1);
+}));
+
 test('batch evaluates named briefs atomically and exposes empty results', () => workspace(file => {
   const request = { version: 1, queries: [{ id: 'payments', query: { version: 1, text: 'synthetic payment' } }, { id: 'empty', query: { version: 1, text: 'no-matching-value' } }] };
   const input = file('batch.json', request); const result = parsed('batch', input);
