@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Find the fewest projects that match every nonempty brief with `batch --minimum`. The report keeps unmatched briefs visible and links to the selected sources.
+
 - Review each project once across several discovery briefs with `batch --by-project`. See which briefs matched, which were empty and where to read each project’s pinned source.
 
 - Explain why a required-task plan is empty. See the minimum number of projects needed or the required tasks missing from the saved selection.
