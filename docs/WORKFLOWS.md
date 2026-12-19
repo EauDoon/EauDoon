@@ -60,6 +60,8 @@ Run `node cli.mjs shortlist replay-evidence gate-actions --query docs/examples/l
 
 `node cli.mjs plan QUERY.json docs/examples/evidence.tasks.json 3` searches combinations of up to three matching projects for the [requested task set](examples/evidence.tasks.json). It prefers the most declared task coverage, then fewer projects, then stable id order. Missing tasks stay explicit. Unlike `shortlist`, it considers coverage across a group rather than ranking projects individually.
 
+To build on a project you already reviewed, use `--include PROJECT` once per project. For example, `node cli.mjs plan docs/examples/local-evidence.query.json docs/examples/evidence.tasks.json 2 --include mandatebound --require gate-actions` chooses a second project that covers gate-actions. Included projects consume budget and stay in every alternative. Each must match the brief and cover a requested task. Repeating an ID, even via a repository link, fails. If requirements cannot fit, the reported minimum includes these reserved places.
+
 Use `--require TASK` for each task the group must cover. For example, `node cli.mjs plan docs/examples/local-evidence.query.json docs/examples/evidence.tasks.json 2 --require validate-policy --alternatives` keeps only groups that cover `validate-policy`. Other projects in the group may supply different tasks. The command reports `requiredTasks` and `requirementsMet`. If no group fits the brief and project limit, it returns false for `requirementsMet`, no projects or alternatives, and all requested tasks as missing. Each required task must appear in the task file and can be required only once.
 
 When no group qualifies, check `requirementGap` before changing the brief. For example, run `node cli.mjs plan docs/examples/local-evidence.query.json docs/examples/evidence.tasks.json 1 --require gate-actions --require validate-policy`. The two tasks need separate projects, so `minimumProjects` is 2. If that fits your budget, rerun with 2. A minimum above 4 exceeds the planner’s limit. The minimum covers only the required tasks.
@@ -130,3 +132,7 @@ tasks as missing, not as redundant. The existing limit of 100 selected projects
 and 1 to 10 distinct known tasks applies. The command is read-only and offline.
 Overlapping tags are not evidence that projects are interchangeable or that a
 working integration has failover support.
+
+To see which tasks would lose all their sources together, run
+`node cli.mjs resilience docs/examples/local-evidence.query.json docs/examples/evidence.tasks.json --without agent-action-stack --without consequence-rail`.
+The ordinary results stay intact. Under `scenario`, check `remaining` for each task’s surviving project IDs and `newlySingleSource` for tasks down to one source, such as replay-evidence here. The scenario separates new gaps from all gaps. Repeat `--without` for each distinct project in the brief. Both this option and `plan --include` accept the same IDs and links as `show`.
