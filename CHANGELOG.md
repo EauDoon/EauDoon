@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Find alternatives and uncovered tasks within a saved brief using `related --query`. Use `freshness --query` to see which selected entries need review and open their pinned sources.
+
 - Review all saved briefs across two snapshots with `impact --batch`. Check which tasks lost or gained sources within one brief with `impact --tasks`.
 
 - Keep previously reviewed projects in every candidate plan with `--include`. Model the loss of several sources together with `resilience --without`.

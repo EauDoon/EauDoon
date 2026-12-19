@@ -52,6 +52,10 @@ Use `node cli.mjs batch BRIEFS.json --by-project` to review each matching projec
 
 `node cli.mjs page QUERY.json 5` returns up to five projects in stable id order, total count and `next`/`previous` cursors. Pass the returned cursor as the third argument to move pages. Sizes from 1 to 100 are accepted. A cursor is tied to the exact catalog content, normalized brief and page size; changing any of those requires starting again. Cursors are navigation hints, not signatures or authorization tokens. No result state is stored on disk.
 
+## Find alternatives within a brief
+
+Use `node cli.mjs related consequence-rail --query docs/examples/local-evidence.query.json` to see which other projects in your selection declare the same tasks. The project you name stays outside the alternatives, even when your brief includes it. You can also name a project you excluded. Check `completeMatches` for individual projects that share all its tasks. Check `uncoveredTasks` for tasks absent even across all alternatives combined. In this example other projects declare replay-evidence, but none declares gate-actions. Read the pinned sources before deciding whether one project could replace another.
+
 ## Find complementary projects
 
 Run `node cli.mjs shortlist replay-evidence gate-actions --query docs/examples/local-evidence.query.json` to rank individual projects within a saved brief. The brief applies its text, filter alternatives and exclusions. Use either a brief or interactive filters. Add `--json` to see the normalized brief alongside the matches. Tasks come from the full catalog, so a task missing from every selected project can still appear as a gap. Projects covering none of the requested tasks stay off the shortlist.
@@ -83,6 +87,8 @@ Use `ndjson` to consume an export one JSON record per line. The first record has
 ## Record the assessed catalog
 
 `node cli.mjs freshness 2026-09-11 30` compares the catalog's declared assessment date with an explicit UTC calendar date and a maximum age from 0 to 36500 days. The threshold is inclusive. Output reports `within-threshold`, `stale`, or `future-assessment`, elapsed days and catalog digest. All three are successful reports with exit code 0; consumers choose their own acceptance policy. A `projects` array, in catalog id order, gives each entry's `lastAudited` date, its age in days and a status against the same date and inclusive threshold, or `unrecorded` with null age when the entry has no audit date. Entries can be last audited before the catalog assessment, so check the entries you intend to use. Entry ages describe when each catalog entry was last reviewed, not project maintenance. No local clock, network check or per-project maintenance claim is involved. Reusing the same snapshot and arguments reproduces the result.
+
+For a focused review, use `node cli.mjs freshness 2026-12-01 7 --query docs/examples/local-evidence.query.json`. The top-level status and digest still describe the whole catalog. The project rows now follow the saved brief. Open the pinned sources in `reviewQueue` for entries older than seven days, missing a date or dated in the future. Only stale entries have a numeric `daysOverdue`. Entries exactly seven days old stay off the queue. Check `projects` to tell an empty selection from an up-to-date one.
 
 `node cli.mjs receipt` prints a semantic SHA-256 receipt with the assessment date and every pinned source revision. Save its JSON and retain the digest separately if you need a substitution check. `node cli.mjs verify-receipt RECEIPT.json EXPECTED-DIGEST` verifies it against this checkout and the independently retained digest. Omitting the digest checks only consistency with this checkout and explicitly reports `independentlyPinned: false`.
 
