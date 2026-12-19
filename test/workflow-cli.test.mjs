@@ -155,3 +155,29 @@ test('shortlist ranks within a saved brief and keeps catalog-wide task gaps', ()
   }
   assert.deepEqual(readFileSync(query), original);
 }));
+
+test('plan honors group requirements even when a higher-scoring group omits them', () => workspace(file => {
+  const query = file('brief.json', { version: 1 });
+  const tasks = file('tasks.json', { tasks: ['forecast-cash', 'frame-offers', 'record-decisions',
+    'gate-actions', 'replay-evidence', 'publish-profile'] });
+  const args = ['plan', query, tasks, '2'];
+  const plain = parsed(...args);
+  assert.deepEqual(plain.missingTasks, ['publish-profile']);
+  assert.ok(!Object.hasOwn(plain, 'requirementsMet'));
+  const result = parsed(...args, '--alternatives', '--require', 'publish-profile');
+  assert.equal(result.requirementsMet, true);
+  assert.deepEqual(result.requiredTasks, ['publish-profile']);
+  assert.deepEqual(result.projects.map(p => p.id), ['blitz', 'llms-txt-personal-site']);
+  assert.deepEqual(result.missingTasks, ['gate-actions', 'replay-evidence']);
+  const required = ['--require', 'gate-actions', '--require', 'publish-profile'];
+  const pair = parsed(...args, ...required);
+  assert.deepEqual(pair.projects.map(p => p.id), ['consequence-rail', 'llms-txt-personal-site']);
+  const impossible = parsed('plan', query, tasks, '1', ...required, '--alternatives');
+  assert.deepEqual([impossible.requirementsMet, impossible.projects, impossible.alternatives], [false, [], []]);
+  assert.deepEqual(impossible.missingTasks, JSON.parse(readFileSync(tasks)).tasks);
+  for (const flags of [['--require'], ['--require', 'verify-claims'], [...required, '--require', 'gate-actions']]) {
+    const invalid = run(...args, ...flags);
+    assert.equal(invalid.status, 1);
+    assert.equal(invalid.stdout, '');
+  }
+}));
