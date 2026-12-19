@@ -56,3 +56,20 @@ test('ties and exclusions apply to every group with required coverage', () => {
   assert.deepEqual(plan(['a']).projects, []);
   assert.equal(plan(['a']).requirementsMet, false);
 });
+
+test('minimum group size handles overlapping coverage and requirements beyond the planner limit', () => {
+  const catalog = loadCatalog();
+  const project = catalog.projects[0];
+  const tasks = [...'abcdefghij'];
+  const diagnose = (groups, required, limit) => {
+    catalog.projects = groups.map((group, index) => ({ ...project, id: 'p' + index, tasks: [...group] }));
+    return coveragePlan(catalog, normalizeQuery({ version: 1 }, catalog), { tasks }, limit, { required });
+  };
+  // Picking the widest matching project first needs three. Two complementary ones suffice.
+  const overlap = diagnose(['abcd', 'abe', 'cdf', 'ghij'], [...'abcdef'], 1);
+  assert.deepEqual(overlap.requirementGap, { minimumProjects: 2, unavailableTasks: [] });
+  const beyond = diagnose(tasks, tasks, 4);
+  assert.deepEqual(beyond.requirementGap, { minimumProjects: 10, unavailableTasks: [] });
+  assert.deepEqual(beyond.projects, []);
+  assert.equal(beyond.combinationsExamined, 385);
+});

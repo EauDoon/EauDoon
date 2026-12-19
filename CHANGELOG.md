@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Explain why a required-task plan is empty. See the minimum number of projects needed or the required tasks missing from the saved selection.
+
 - Use `plan --require TASK` to keep essential tasks in the selected group and every tied alternative.
 
 - Rank individual projects with `shortlist --query` using a saved brief, including its text, alternative filter values and excluded projects.
