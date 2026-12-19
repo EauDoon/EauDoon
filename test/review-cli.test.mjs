@@ -375,3 +375,47 @@ test('task impact distinguishes last-source loss, recovery, reduced choices and 
   assert.equal(run(...args, '--tasks', file('bad.json', { tasks: ['unknown'] })).status, 1);
   assert.equal(run(...args, '--tasks').status, 1);
 }));
+
+test('related alternatives respect exclusions even when the named project is excluded', () => workspace(file => {
+  const anchor = 'EauDoon/consequence-rail';
+  const brief = file('brief.json', { version: 1, filters: { task: ['replay-evidence'] }, exclude: ['AGENT-action-stack', 'consequence-rail'] });
+  const result = parsed('related', anchor, '--query', brief);
+  assert.deepEqual(result.matches.map(row => row.id), ['mandatebound']);
+  assert.deepEqual(result.uncoveredTasks, ['gate-actions']);
+  assert.deepEqual(result.completeMatches, []);
+  const empty = parsed('related', anchor, '--query', file('none.json', { version: 1, text: 'unmatched-example' }));
+  assert.deepEqual(empty.uncoveredTasks, ['gate-actions', 'replay-evidence']);
+  const catalog = loadCatalog();
+  catalog.projects.find(p => p.id === 'mandatebound').tasks = ['gate-actions', 'replay-evidence'];
+  const complete = parsed('--catalog', file('snapshot.json', catalog), 'related', anchor, '--query', brief);
+  assert.deepEqual(complete.completeMatches, ['mandatebound']);
+  assert.deepEqual(complete.uncoveredTasks, []);
+  assert.equal(run('related', anchor, '--query').status, 1);
+  assert.equal(run('related', anchor, '--query', file('bad.json', {})).status, 1);
+}));
+
+test('brief freshness separates a current catalog from overdue, future and undated sources', () => workspace(file => {
+  const catalog = loadCatalog();
+  catalog.projects = catalog.projects.slice(0, 5);
+  catalog.assessedOn = '2024-03-01';
+  const [late, edge, missing, future, excluded] = catalog.projects;
+  late.lastAudited = '2024-02-22';
+  edge.lastAudited = '2024-02-23';
+  delete missing.lastAudited;
+  future.lastAudited = '2024-03-02';
+  excluded.lastAudited = '2024-02-01';
+  const args = ['--catalog', file('snapshot.json', catalog), 'freshness', '2024-03-01', '7'];
+  const result = parsed(...args, '--query', file('selection.json', { version: 1, exclude: [excluded.id] }));
+  assert.equal(result.catalogDigest, parsed(...args).catalogDigest);
+  assert.equal(result.status, 'within-threshold');
+  assert.equal(result.projects.length, 4);
+  const queue = Object.fromEntries(result.reviewQueue.map(row => [row.id, [row.status, row.daysOverdue, row.source]]));
+  assert.deepEqual(queue, {
+    [late.id]: ['stale', 1, late.source.url],
+    [missing.id]: ['unrecorded', null, missing.source.url],
+    [future.id]: ['future-assessment', null, future.source.url],
+  });
+  const none = parsed(...args, '--query', file('none.json', { version: 1, text: 'unmatched-example' }));
+  assert.deepEqual([none.projects, none.reviewQueue], [[], []]);
+  assert.equal(run(...args, '--query').status, 1);
+}));
