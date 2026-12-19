@@ -45,3 +45,14 @@ test('plan alternatives keep the exact tie count, display cap, project limits an
   const { alternativeCount, alternatives, ...unchanged } = one;
   assert.deepEqual(plain, unchanged);
 });
+
+test('ties and exclusions apply to every group with required coverage', () => {
+  const catalog = loadCatalog();
+  catalog.projects = [['one'], ['two'], ['two'], ['three']].map((tasks, i) =>
+    ({ ...catalog.projects[0], id: 'abcd'[i], tasks }));
+  const plan = exclude => coveragePlan(catalog, normalizeQuery({version: 1, exclude}, catalog),
+    {tasks: ['one', 'two', 'three']}, 2, {required: ['one'], alternatives: true});
+  assert.deepEqual(plan([]).alternatives.map(a => a.projectIds), [['a','c'], ['a','d']]);
+  assert.deepEqual(plan(['a']).projects, []);
+  assert.equal(plan(['a']).requirementsMet, false);
+});
