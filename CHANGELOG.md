@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Keep previously reviewed projects in every candidate plan with `--include`. Model the loss of several sources together with `resilience --without`.
+
 - Find the fewest projects that match every nonempty brief with `batch --minimum`. The report keeps unmatched briefs visible and links to the selected sources.
 
 - Review each project once across several discovery briefs with `batch --by-project`. See which briefs matched, which were empty and where to read each project’s pinned source.

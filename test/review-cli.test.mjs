@@ -296,3 +296,34 @@ test('minimum list avoids a greedy dead end and keeps a match in the twentieth b
   assert.equal(result.projects[1].briefs.at(-1), 'brief-19');
   assert.equal(result.candidateCount, 6);
 }));
+
+test('reserve planning slots before choosing additions and explaining a shortfall', () => workspace(file => {
+  const query = 'docs/examples/local-evidence.query.json';
+  const tasks = 'docs/examples/evidence.tasks.json';
+  const args = ['plan', query, tasks, '2', '--include', 'EauDoon/mandatebound'];
+  const plan = parsed(...args, '--require', 'gate-actions');
+  assert.deepEqual(plan.projects.map(p => p.id), ['consequence-rail', 'mandatebound']);
+  const tied = parsed(...args, '--alternatives');
+  assert.deepEqual(tied.alternatives.map(row => row.projectIds), [['constitutional-agent-testbench', 'mandatebound']]);
+  const empty = parsed(...args, '--require', 'validate-policy', '--require', 'gate-actions');
+  assert.deepEqual(empty.projects, []);
+  assert.deepEqual(empty.requirementGap, { minimumProjects: 3, unavailableTasks: [] });
+  assert.equal(run(...args, '--include', 'MANDATEBOUND').status, 1);
+  const excluded = file('q.json', { version: 1, exclude: ['mandatebound'] });
+  assert.equal(run('plan', excluded, tasks, '1', '--include', 'mandatebound').status, 1);
+}));
+
+test('joint source losses preserve pre-existing gaps and identify the last remaining source', () => workspace(file => {
+  const query = 'docs/examples/local-evidence.query.json';
+  const tasks = file('tasks.json', { tasks: ['gate-actions', 'publish-profile', 'replay-evidence', 'validate-policy'] });
+  const args = ['resilience', query, tasks, '--without', 'agent-action-stack', '--without', 'consequence-rail'];
+  const pair = parsed(...args);
+  assert.deepEqual(pair.scenario.newlySingleSource, [{ task: 'replay-evidence', coveredBy: ['mandatebound'] }]);
+  const all = parsed(...args, '--without', 'mandatebound');
+  assert.deepEqual(all.scenario.newlyMissingTasks, ['gate-actions', 'replay-evidence']);
+  assert.deepEqual(all.scenario.missingTasks, ['gate-actions', 'publish-profile', 'replay-evidence']);
+  assert.deepEqual(all.removals, pair.removals);
+  assert.equal(run(...args, '--without', 'EauDoon/agent-action-stack').status, 1);
+  assert.equal(run(...args, '--without', 'stable-desk').status, 1);
+  assert.equal(run(...args, '--without').status, 1);
+}));
