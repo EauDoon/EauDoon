@@ -213,3 +213,36 @@ test('resilience CLI preserves exclusions, baseline gaps and its help contract',
   assert.equal(run('resilience', query).status, 1);
   assert.equal(run('resilience', query, tasks, 'extra').status, 1);
 }));
+
+test('a project batch combines overlapping briefs and keeps exclusions and empty briefs visible', () => workspace(file => {
+  const brief = (id, task, exclude = []) => ({ id, query: { version: 1, filters: { task: [task] }, exclude } });
+  const queries = [brief('Replay', 'replay-evidence'), brief('Gate', 'gate-actions'),
+    brief('Narrow', 'replay-evidence', ['mandatebound']), brief('Empty', 'gate-actions', ['consequence-rail'])];
+  const input = file('briefs.json', { version: 1, queries });
+  const before = readFileSync(input);
+  const original = parsed('batch', input);
+  const grouped = parsed('batch', input, '--by-project');
+  assert.equal(grouped.projectCount, 3);
+  assert.deepEqual(grouped.projects.map(p => [p.id, p.briefs]), [
+    ['agent-action-stack', ['Replay', 'Narrow']],
+    ['consequence-rail', ['Replay', 'Gate', 'Narrow']],
+    ['mandatebound', ['Replay']],
+  ]);
+  for (const project of grouped.projects) {
+    const entry = loadCatalog().projects.find(p => p.id === project.id);
+    assert.deepEqual(project.source, entry.source);
+    assert.equal(project.boundary, entry.boundary);
+  }
+  assert.deepEqual(grouped.emptyBriefs, ['Empty']);
+  assert.deepEqual(grouped.briefs, original.results.map(({ id, total, queryDigest }) => ({ id, total, queryDigest })));
+  const empty = file('empty.json', { version: 1, queries: queries.slice(-1) });
+  assert.deepEqual(parsed('batch', empty, '--by-project').projects, []);
+  assert.deepEqual(readFileSync(input), before);
+  assert.match(run('batch', '--help').stdout, /--by-project/);
+  const duplicate = file('duplicate.json', { version: 1, queries: [...queries, brief('GATE', 'gate-actions')] });
+  for (const args of [[duplicate, '--by-project'], [input, '--by-project', '--by-project'], [input, '--unknown']]) {
+    const failed = run('batch', ...args);
+    assert.equal(failed.status, 1);
+    assert.equal(failed.stdout, '');
+  }
+}));
