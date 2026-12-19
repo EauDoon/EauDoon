@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Rank individual projects with `shortlist --query` using a saved brief, including its text, alternative filter values and excluded projects.
+
 - For empty searches, `diagnose` shows the smallest combinations of filters or text to reconsider, including cases where dropping any single constraint still gives no results.
 
 - Compare all two to six matches from a saved query in one command. The comparison honors exclusions and reports the count when the selection is too small or too large.

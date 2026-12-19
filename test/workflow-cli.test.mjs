@@ -129,3 +129,29 @@ test('compare uses the entire saved selection or refuses it', () => workspace(fi
     assert.equal(result.stdout, '');
   }
 }));
+
+test('shortlist ranks within a saved brief and keeps catalog-wide task gaps', () => workspace(file => {
+  const query = file('brief.json', {
+    version: 1, text: 'evidence', filters: { runtime: ['python', 'node'], privacy: ['local-after-setup'] },
+    exclude: ['CONSEQUENCE-RAIL'],
+  });
+  const original = readFileSync(query);
+  const tasks = ['replay-evidence', 'gate-actions'];
+  const result = parsed('shortlist', ...tasks, '--query', query, '--json');
+  assert.deepEqual(result.query, parsed('query', query).query);
+  assert.deepEqual(result.matches.map(m => m.project.id), ['agent-action-stack', 'mandatebound']);
+  assert.ok(result.matches.every(m => m.missingTasks.join() === 'gate-actions'));
+  const text = run('shortlist', '--query', query, ...tasks);
+  assert.equal(text.status, 0, text.stderr);
+  assert.match(text.stdout, /Missing: gate-actions/);
+  assert.doesNotMatch(text.stdout, /consequence-rail/);
+  const empty = file('empty.json', { version: 1, text: 'no-example-here' });
+  assert.deepEqual(parsed('shortlist', ...tasks, '--query', empty, '--json').matches, []);
+  for (const args of [['unknown-task', '--query', empty], [...tasks, '--query', query, '--fork', 'no'],
+    [...tasks, '--query'], [...tasks, '--query', query, '--query', query]]) {
+    const failed = run('shortlist', ...args);
+    assert.equal(failed.status, 1);
+    assert.equal(failed.stdout, '');
+  }
+  assert.deepEqual(readFileSync(query), original);
+}));

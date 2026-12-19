@@ -48,6 +48,8 @@ Filters accept arrays: `runtime`, `category`, `privacy`, `task`, and `fork` (`ye
 
 ## Find complementary projects
 
+Run `node cli.mjs shortlist replay-evidence gate-actions --query docs/examples/local-evidence.query.json` to rank individual projects within a saved brief. The brief applies its text, filter alternatives and exclusions. Use either a brief or interactive filters. Add `--json` to see the normalized brief alongside the matches. Tasks come from the full catalog, so a task missing from every selected project can still appear as a gap. Projects covering none of the requested tasks stay off the shortlist.
+
 `node cli.mjs coverage QUERY.json TASKS.json` shows every selected project's declared coverage of your requested tasks before choosing a combination. It accepts the same 1 to 10 known task ids as `plan`, retains requested task order, and lists each task's matching project ids and missing tasks. Selected source links and boundaries remain available for review. At most 100 projects are accepted; empty selections explicitly leave every task uncovered. This matrix does not establish that projects integrate.
 
 `node cli.mjs plan QUERY.json docs/examples/evidence.tasks.json 3` searches combinations of up to three matching projects for the [requested task set](examples/evidence.tasks.json). It prefers the most declared task coverage, then fewer projects, then stable id order. Missing tasks stay explicit. Unlike `shortlist`, it considers coverage across a group rather than ranking projects individually.
