@@ -246,3 +246,53 @@ test('a project batch combines overlapping briefs and keeps exclusions and empty
     assert.equal(failed.stdout, '');
   }
 }));
+
+test('minimum reading list covers every nonempty brief with stable ties and per-brief exclusions', () => workspace(file => {
+  const brief = (id, task, exclude = []) => ({ id, query: { version: 1, filters: { task: [task] }, exclude } });
+  const queries = [brief('Replay', 'replay-evidence'), brief('Review', 'review-evidence'),
+    brief('Empty', 'gate-actions', ['consequence-rail'])];
+  const input = file('briefs.json', { version: 1, queries });
+  const before = readFileSync(input);
+  const all = parsed('batch', input, '--by-project');
+  const result = parsed('batch', input, '--minimum');
+  assert.equal(result.candidateCount, all.projectCount);
+  assert.equal(result.projectCount, 1);
+  assert.deepEqual(result.projects, all.projects.filter(p => p.id === 'mandatebound'));
+  assert.deepEqual(result.briefs, all.briefs);
+  assert.deepEqual(result.emptyBriefs, ['Empty']);
+  assert.deepEqual(readFileSync(input), before);
+  assert.match(run('batch', '--help').stdout, /--minimum/);
+  const narrow = file('narrow.json', { version: 1, queries: [
+    brief('Replay', 'replay-evidence', ['MANDATEBOUND']), queries[1],
+  ] });
+  assert.deepEqual(parsed('batch', narrow, '--minimum').projects.map(p => p.id), ['agent-action-stack', 'agent-team-os']);
+  const empty = file('empty.json', { version: 1, queries: queries.slice(-1) });
+  assert.deepEqual(parsed('batch', empty, '--minimum').projects, []);
+  const duplicate = file('duplicate.json', { version: 1, queries: [...queries, queries[0]] });
+  for (const args of [[input, '--minimum', '--by-project'], [duplicate, '--minimum']]) {
+    const failure = run('batch', ...args);
+    assert.equal(failure.status, 1);
+    assert.equal(failure.stdout, '');
+  }
+}));
+
+test('minimum list avoids a greedy dead end and keeps a match in the twentieth brief', () => workspace(file => {
+  const catalog = loadCatalog();
+  const template = catalog.projects[0];
+  // A matches four tasks, but then E and F need separate sources. B and C cover all six.
+  catalog.projects = ['abcd', 'abe', 'cdf', 'e', 'f', 'abe'].map((tasks, i) => {
+    const id = 'abcdef'[i];
+    const repository = 'https://github.com/EauDoon/' + id;
+    const source = { revision: template.source.revision, url: repository + '/blob/' + template.source.revision + '/README.md' };
+    return { ...template, id, tasks: [...tasks], repository, source };
+  }).reverse();
+  const snapshot = file('catalog.json', catalog);
+  const queries = Array.from({ length: 20 }, (_, i) => ({
+    id: 'brief-' + i, query: { version: 1, filters: { task: [i === 19 ? 'f' : 'abcde'[i % 5]] } },
+  }));
+  const input = file('briefs.json', { version: 1, queries });
+  const result = parsed('--catalog', snapshot, 'batch', input, '--minimum');
+  assert.deepEqual(result.projects.map(p => p.id), ['b', 'c']);
+  assert.equal(result.projects[1].briefs.at(-1), 'brief-19');
+  assert.equal(result.candidateCount, 6);
+}));
