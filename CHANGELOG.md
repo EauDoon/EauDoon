@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Review all saved briefs across two snapshots with `impact --batch`. Check which tasks lost or gained sources within one brief with `impact --tasks`.
+
 - Keep previously reviewed projects in every candidate plan with `--include`. Model the loss of several sources together with `resilience --without`.
 
 - Find the fewest projects that match every nonempty brief with `batch --minimum`. The report keeps unmatched briefs visible and links to the selected sources.
