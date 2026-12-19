@@ -419,3 +419,28 @@ test('brief freshness separates a current catalog from overdue, future and undat
   assert.deepEqual([none.projects, none.reviewQueue], [[], []]);
   assert.equal(run(...args, '--query').status, 1);
 }));
+
+test('word repairs preserve filters and exclusions, including tied multiword omissions', () => workspace(file => {
+  const catalog = loadCatalog();
+  catalog.projects = ['red blue', 'blue green', 'green red', 'red blue green', 'red blue green'].map((summary, i) =>
+    ({ ...catalog.projects[i], summary, runtimes: [i === 4 ? 'python' : 'node'] }));
+  const snapshot = file('snapshot.json', catalog);
+  const brief = { version: 1, text: 'red BLUE red green purple', exclude: [catalog.projects[3].id], filters: { runtime: ['node'] } };
+  const query = file('brief.json', brief);
+  const args = ['--catalog', snapshot];
+  const { wordRepairs, ...original } = parsed(...args, 'diagnose', query, '--words');
+  assert.deepEqual(original, parsed(...args, 'diagnose', query));
+  assert.deepEqual(wordRepairs.map(r => r.text).sort(), ['BLUE green', 'red BLUE', 'red green']);
+  for (const row of wordRepairs) {
+    assert.equal(row.omittedWords.length, 2);
+    const edited = file('edited.json', { ...brief, text: row.text });
+    assert.deepEqual(row.projects, parsed(...args, 'query', edited).projects.map(p => p.id));
+  }
+  for (const text of ['red blue', 'nothere nothereeither']) {
+    assert.deepEqual(parsed(...args, 'diagnose', file('other.json', { ...brief, text }), '--words').wordRepairs, []);
+  }
+  assert.equal(parsed(...args, 'facets', query, '--toggle').facets.runtime.find(r => r.value === 'node').action, 'clear');
+  assert.equal(run(...args, 'facets', query, '--toggle', '--toggle').status, 1);
+  assert.equal(run(...args, 'diagnose', query, '--unknown').status, 1);
+  assert.deepEqual(JSON.parse(readFileSync(query)), brief);
+}));

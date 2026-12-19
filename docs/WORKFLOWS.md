@@ -48,6 +48,8 @@ Use `node cli.mjs batch BRIEFS.json --by-project` to review each matching projec
 
 `node cli.mjs facets QUERY.json` shows query-specific counts for runtimes, categories, privacy labels, task tags and fork status, including zero-count choices. Each count means replacing that field with the named value while preserving all other filters, text and exclusions. A selected flag records the current brief; the command does not change it. Counts describe catalog matches, not compatibility or quality.
 
+When a brief already accepts several values, run `node cli.mjs facets docs/examples/local-evidence.query.json --toggle` before editing. Each count now predicts the total after adding or removing just that choice. A project matching both Node and Python stays in the results when you remove Python. Removing the last choice clears the field. Adding the first choice narrows an unrestricted field. At 20 choices the remaining options show `action: "limit"` and a null count. Other fields, text and exclusions stay in force.
+
 ## Read results a page at a time
 
 `node cli.mjs page QUERY.json 5` returns up to five projects in stable id order, total count and `next`/`previous` cursors. Pass the returned cursor as the third argument to move pages. Sizes from 1 to 100 are accepted. A cursor is tied to the exact catalog content, normalized brief and page size; changing any of those requires starting again. Cursors are navigation hints, not signatures or authorization tokens. No result state is stored on disk.
@@ -115,6 +117,8 @@ A project can stay in the results while losing the only tag you need. Run `node 
 Verification also reconstructs the access labels from the bundled inventory. A packet with `sourceAccess` needs the matching retrieval date and selected statuses. Regenerate older packets that described a private or unlisted source as public and retain the new digest. Selections containing only explicitly public sources keep their existing packet and digest.
 
 ## Understand an empty result
+
+To rescue a multiword search without clearing the entire text, run `node cli.mjs diagnose QUERY.json --words`. Each entry in `wordRepairs` gives a shorter search text, the omitted words and all matching project IDs with your filters and exclusions intact. The report shows every tie for the fewest distinct words removed. Repeated words count once, ignoring case. The list stays empty if the query already matches or if no word can be kept. The command leaves the brief untouched.
 
 When a saved query has no matches, `minimalRelaxations` in the diagnosis groups projects by the fewest constraints you would need to drop to find a match. Each group lists `omittedConstraints` and the complete set of resulting project IDs in `projects`. The calculation includes eligible projects beyond the 50 displayed near misses. If the query already matches or every project is excluded, the list is empty. The original query and exclusions stay intact.
 
