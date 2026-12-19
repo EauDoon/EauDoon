@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Review each project once across several discovery briefs with `batch --by-project`. See which briefs matched, which were empty and where to read each project’s pinned source.
+
 - Explain why a required-task plan is empty. See the minimum number of projects needed or the required tasks missing from the saved selection.
 
 - Use `plan --require TASK` to keep essential tasks in the selected group and every tied alternative.
