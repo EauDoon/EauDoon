@@ -38,6 +38,8 @@ Filters accept arrays: `runtime`, `category`, `privacy`, `task`, and `fork` (`ye
 
 `node cli.mjs batch BRIEFS.json` evaluates 1 to 20 named briefs against one catalog. Input: `{"version":1,"queries":[{"id":"payments","query":{"version":1,"text":"synthetic payment"}}]}`. Ids must be unique case-insensitively. All briefs validate before any result is printed. Output preserves input brief order, each normalized query and digest, stable matching ids, empty-result count and the catalog digest. An empty result is valid and explicit; malformed entries fail the entire request. Nothing is saved or run.
 
+Use `node cli.mjs batch BRIEFS.json --by-project` to review each matching project once. Each project lists its matching brief ids in input order, its pinned source and its stated limits. A project excluded by one brief can still appear under another. Projects are sorted by id. Check `emptyBriefs` for briefs without any matches, and compare the digest and total in `briefs` with the ordinary batch report. `projectCount` counts distinct projects across the batch.
+
 ## See available filter choices
 
 `node cli.mjs facets QUERY.json` shows query-specific counts for runtimes, categories, privacy labels, task tags and fork status, including zero-count choices. Each count means replacing that field with the named value while preserving all other filters, text and exclusions. A selected flag records the current brief; the command does not change it. Counts describe catalog matches, not compatibility or quality.
