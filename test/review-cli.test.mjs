@@ -327,3 +327,51 @@ test('joint source losses preserve pre-existing gaps and identify the last remai
   assert.equal(run(...args, '--without', 'stable-desk').status, 1);
   assert.equal(run(...args, '--without').status, 1);
 }));
+
+function impactFixture(file) {
+  const snapshot = rows => {
+    const catalog = loadCatalog();
+    catalog.projects = Object.entries(rows).map(([id, tasks]) => {
+      const repository = 'https://github.com/EauDoon/' + id;
+      const revision = 'a'.repeat(40);
+      return { ...catalog.projects[0], id, tasks, repository, source: { revision, url: repository + '/blob/' + revision + '/README.md' } };
+    });
+    return catalog;
+  };
+  const before = file('before.json', snapshot({ Alpha: ['ingest', 'review'], Beta: ['review'], Skipped: ['track'] }));
+  const after = file('after.json', snapshot({ alpha: ['review'], Gamma: ['publish'], Skipped: ['track'] }));
+  return { before, after, query: { version: 1, exclude: ['skipped'] } };
+}
+
+test('batch impact keeps disappeared task tags and excluded sources separate', () => workspace(file => {
+  const { before, after, query } = impactFixture(file);
+  const queries = ['review', 'ingest', 'publish', 'track'].map(id => ({ id, query: { ...query, filters: { task: [id] } } }));
+  const batch = file('batch.json', { version: 1, queries });
+  const args = ['impact', before, after, '--batch'];
+  const report = parsed(...args, batch);
+  assert.deepEqual([report.newlyEmpty, report.newlyMatched, report.stillEmpty], [['ingest'], ['publish'], ['track']]);
+  assert.deepEqual(report.results.map(r => r.id), queries.map(q => q.id));
+  assert.deepEqual(report.results[0].retained, ['alpha']);
+  assert.deepEqual(report.results[0].left, ['Beta']);
+  assert.deepEqual(report.results[3].entered, []);
+  const bad = file('bad.json', { version: 1, queries: [...queries, { id: 'REVIEW', query }] });
+  const rejected = run(...args, bad);
+  assert.equal(rejected.status, 1);
+  assert.equal(rejected.stdout, '');
+}));
+
+test('task impact distinguishes last-source loss, recovery, reduced choices and persistent gaps', () => workspace(file => {
+  const { before, after, query } = impactFixture(file);
+  const brief = file('q.json', query);
+  const tasks = file('tasks.json', { tasks: ['review', 'ingest', 'publish', 'track'] });
+  const args = ['impact', before, after, brief];
+  const { coverage, ...ordinary } = parsed(...args, '--tasks', tasks);
+  assert.deepEqual(ordinary, parsed(...args));
+  assert.deepEqual(coverage.rows[0], { task: 'review', before: ['Alpha', 'Beta'], after: ['alpha'] });
+  assert.deepEqual([coverage.newlyMissing, coverage.restored, coverage.newlySingleSource, coverage.stillMissing],
+    [['ingest'], ['publish'], ['review'], ['track']]);
+  const same = parsed('impact', before, before, brief, '--tasks', file('same.json', { tasks: ['review'] }));
+  assert.deepEqual(same.coverage.newlySingleSource, []);
+  assert.equal(run(...args, '--tasks', file('bad.json', { tasks: ['unknown'] })).status, 1);
+  assert.equal(run(...args, '--tasks').status, 1);
+}));

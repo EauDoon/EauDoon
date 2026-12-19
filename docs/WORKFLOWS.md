@@ -94,6 +94,10 @@ The digest ignores object-key and project ordering; other array ordering remains
 
 `node cli.mjs impact BEFORE.json AFTER.json QUERY.json` applies the same brief to two validated catalog snapshots. It reports entering, leaving and retained matches, changed fields within retained matches, metadata changes and both digests. A task present only in the older snapshot remains a constraint, so its disappearing matches are visible. Unknown task tags absent from both snapshots still fail validation. Nothing is promoted or overwritten.
 
+To review up to 20 saved briefs at once, use `node cli.mjs impact BEFORE.json AFTER.json --batch BRIEFS.json` with the same file as `batch`. Start with `newlyEmpty`, `newlyMatched` and `stillEmpty`. Each row in `results` shows project changes for one brief, in input order. A task filter may refer to a tag present in just one snapshot. Every brief must validate before you get a report.
+
+A project can stay in the results while losing the only tag you need. Run `node cli.mjs impact BEFORE.json AFTER.json QUERY.json --tasks TASKS.json` to compare the sources for each of 1 to 10 tasks in the same format as `plan`. Check `coverage` for tasks that lost their last source, gained one from zero, stayed missing or dropped from several sources to one. Inspect the before and after IDs in `rows` to see which sources changed. Both modes preserve exclusions. These counts describe the catalog’s declared tags only.
+
 ## Hand off a selection for review
 
 `node cli.mjs handoff QUERY.json NEW-PACKET.json` creates a self-contained readable packet with the normalized query, complete matching project records, pinned source links, review steps and an explicit no-execution authority boundary. Keep the reported digest separately. The packet must contain 1 to 100 projects and uses the same exclusive-output rules as exports.
