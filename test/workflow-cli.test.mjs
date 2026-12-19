@@ -175,6 +175,13 @@ test('plan honors group requirements even when a higher-scoring group omits them
   const impossible = parsed('plan', query, tasks, '1', ...required, '--alternatives');
   assert.deepEqual([impossible.requirementsMet, impossible.projects, impossible.alternatives], [false, [], []]);
   assert.deepEqual(impossible.missingTasks, JSON.parse(readFileSync(tasks)).tasks);
+  assert.deepEqual(impossible.requirementGap, { unavailableTasks: [], minimumProjects: 2 });
+  assert.ok(!Object.hasOwn(pair, 'requirementGap'));
+  assert.ok(!Object.hasOwn(plain, 'requirementGap'));
+  const excluded = file('excluded.json', { version: 1, exclude: ['consequence-rail'] });
+  const blocked = parsed('plan', excluded, tasks, '4', ...required);
+  assert.deepEqual(blocked.requirementGap, { unavailableTasks: ['gate-actions'], minimumProjects: null });
+  assert.deepEqual(blocked.projects, []);
   for (const flags of [['--require'], ['--require', 'verify-claims'], [...required, '--require', 'gate-actions']]) {
     const invalid = run(...args, ...flags);
     assert.equal(invalid.status, 1);
