@@ -17,7 +17,7 @@ const helpText = () => `Offline public project discovery ${packageVersion()} (No
   node cli.mjs compare <id> <id> [up to 6 ids] [--json]
   node cli.mjs compare --query QUERY.json [--json]
   node cli.mjs tasks [--json]
-  node cli.mjs shortlist <task-id...> [filters] [--json]
+  node cli.mjs shortlist <task-id...> [filters | --query QUERY.json] [--json]
 List/search filters: --category VALUE --runtime VALUE --privacy VALUE --task VALUE --fork yes|no
 Filters intersect. Invalid values print the available choices.
 Search matches ordinary words as case-insensitive substrings. Hints suggest close terms and filters.
@@ -26,7 +26,7 @@ No installs, network calls, telemetry or project execution.`;
 
 const usage = {
   validate: '', list: '[filters] [--json]', search: '<words...> [filters] [--json]',
-  show: '<project-id> [--json]', compare: '(<id> <id> [up to 6 ids] | --query QUERY.json) [--json]', tasks: '[--json]', shortlist: '<task-id...> [filters] [--json]',
+  show: '<project-id> [--json]', compare: '(<id> <id> [up to 6 ids] | --query QUERY.json) [--json]', tasks: '[--json]', shortlist: '<task-id...> [filters | --query QUERY.json] [--json]',
   diagnose: 'QUERY.json', handoff: 'QUERY.json NEW-PACKET.json', 'verify-handoff': 'PACKET.json EXPECTED-DIGEST',
   impact: 'BEFORE.json AFTER.json QUERY.json', receipt: '', 'verify-receipt': 'RECEIPT.json [EXPECTED-DIGEST]',
   export: 'QUERY.json FORMAT NEW-OUTPUT', plan: 'QUERY.json TASKS.json MAX-PROJECTS [--alternatives]', page: 'QUERY.json SIZE [CURSOR]',
@@ -64,7 +64,7 @@ function main() {
   if (command === 'help' || command === '--help') { console.log(helpText() + '\nArtifact workflows (JSON output): ' + Object.keys(workflows).join(', ') + '\nSee docs/WORKFLOWS.md for contracts and examples.'); return; }
   if (!['validate', 'list', 'search', 'show', 'compare', 'tasks', 'shortlist'].includes(command)) throw new Error(`Unknown command.\n${helpText()}`);
   const catalog = loadCatalog(catalogPath);
-  const queryIndex = command === 'compare' ? args.indexOf('--query') : -1;
+  const queryIndex = ['compare', 'shortlist'].includes(command) ? args.indexOf('--query') : -1;
   let queryFile;
   if (queryIndex !== -1) {
     queryFile = args[queryIndex + 1];
@@ -86,9 +86,15 @@ function main() {
   }
   else if (command === 'shortlist') {
     if (options.task) throw new Error('Supply shortlist tasks as positional ids, not --task');
-    const matches = shortlist(catalog.projects, positional, options);
+    if (queryFile && Object.keys(options).some(k => k !== 'json')) throw new Error('Choose either a saved query or shortlist filters');
+    const selection = queryFile ? workflows.query(catalog, [queryFile]) : null;
+    const eligible = selection && new Set(selection.projects.map(project => project.id));
+    // Validate task IDs against the full catalog. A known task missing
+    // from the selected projects is a coverage gap, even in an empty brief.
+    const matches = shortlist(catalog.projects, positional, options)
+      .filter(match => !eligible || eligible.has(match.project.id));
     const note = 'Ordered by declared task coverage, then id. Matching is not a quality score or deployment recommendation.';
-    console.log(options.json ? JSON.stringify({ assessedOn: catalog.assessedOn, note, matches }, null, 2) : `${note}\n\n${matches.length ? matches.map(m => `${m.project.id}\n  Matches: ${m.matchedTasks.join(', ')}\n  Missing: ${m.missingTasks.join(', ') || 'none'}\n  Limit: ${m.project.boundary}`).join('\n\n') : 'No projects match.'}`);
+    console.log(options.json ? JSON.stringify({ assessedOn: catalog.assessedOn, ...(selection && { query: selection.query }), note, matches }, null, 2) : `${note}\n\n${matches.length ? matches.map(m => `${m.project.id}\n  Matches: ${m.matchedTasks.join(', ')}\n  Missing: ${m.missingTasks.join(', ') || 'none'}\n  Limit: ${m.project.boundary}`).join('\n\n') : 'No projects match.'}`);
   }
   else if (command === 'compare') {
     if (Object.keys(options).some(k => k !== 'json')) throw new Error('Compare accepts only --query and --json');
