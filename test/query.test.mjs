@@ -86,3 +86,24 @@ test('facet counts agree with independent replacements without re-reading every 
   }
   assert.ok(reads <= c.projects.length, 'search the catalog at most once across all facet choices');
 });
+
+test('toggle counts agree with separately edited briefs including overlapping choices and clearing', () => {
+  const catalog = loadCatalog();
+  for (const runtime of [[], ['node'], ['node', 'python'], ['browser', 'node', 'python']]) {
+    const q = normalizeQuery({ version: 1, text: 'evidence', exclude: ['agent-team-os'], filters: { runtime, privacy: ['local-after-setup'] } }, catalog);
+    const report = facets(catalog, q, { toggle: true });
+    for (const [key, rows] of Object.entries(report.facets)) {
+      for (const row of rows) {
+        const old = q.filters[key] ?? [];
+        const next = row.selected ? old.filter(v => v !== row.value) : [...old, row.value];
+        const edited = normalizeQuery({ ...q, filters: { ...q.filters, [key]: next } }, catalog);
+        assert.equal(row.count, runQuery(catalog, edited).length, key + ' ' + row.value);
+        assert.equal(row.action, !next.length ? 'clear' : row.selected ? 'remove' : 'add');
+      }
+    }
+  }
+  const task = taskIndex(catalog.projects).slice(0, 20).map(t => t.task);
+  const q = normalizeQuery({ version: 1, filters: { task } }, catalog);
+  const unavailable = facets(catalog, q, { toggle: true }).facets.task.filter(r => !r.selected);
+  assert.ok(unavailable.length && unavailable.every(r => r.action === 'limit' && r.count === null));
+});
