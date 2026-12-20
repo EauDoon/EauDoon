@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Rewrite the profile hero copy in both variants: the headline now reads "Systems thinker building decision systems for business operators." over one line that names the three aims of the work, and three columns (accelerants, skills, frameworks) replace the focus, stack and web rows. Add an intro under the hero that links the nine named projects. Remove the fig. 1 caption from the hero and the experimental projects note below the worked examples. The Inter Regular and JetBrains Mono subsets gain the new characters.
+
 - Review task losses across saved briefs and group overlapping project changes into one queue.
 
 - Explain lost and gained selections and compare a revised query during a catalog update.
