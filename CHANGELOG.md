@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Explain lost and gained selections and compare a revised query during a catalog update.
+
 - Preview the effect of adding or removing a filter choice with `facets --toggle`. Rescue empty searches by omitting the fewest words with `diagnose --words`.
 
 - Find alternatives and uncovered tasks within a saved brief using `related --query`. Use `freshness --query` to see which selected entries need review and open their pinned sources.

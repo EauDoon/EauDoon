@@ -28,7 +28,7 @@ const usage = {
   validate: '', list: '[filters] [--json]', search: '<words...> [filters] [--json]',
   show: '<project-id> [--json]', compare: '(<id> <id> [up to 6 ids] | --query QUERY.json) [--json]', tasks: '[--json]', shortlist: '<task-id...> [filters | --query QUERY.json] [--json]',
   diagnose: 'QUERY.json [--words]', handoff: 'QUERY.json NEW-PACKET.json', 'verify-handoff': 'PACKET.json EXPECTED-DIGEST',
-  impact: 'BEFORE.json AFTER.json (QUERY.json [--tasks TASKS.json] | --batch BRIEFS.json)', receipt: '', 'verify-receipt': 'RECEIPT.json [EXPECTED-DIGEST]',
+  impact: 'BEFORE.json AFTER.json (QUERY.json [--tasks TASKS.json | --explain | --after-query NEXT.json] | --batch BRIEFS.json)', receipt: '', 'verify-receipt': 'RECEIPT.json [EXPECTED-DIGEST]',
   export: 'QUERY.json FORMAT NEW-OUTPUT (json, ndjson, csv, markdown, catalog or task-audit)', plan: 'QUERY.json TASKS.json MAX-PROJECTS [--require TASK]... [--include PROJECT]... [--alternatives] [--budgets] [--guarantees]', page: 'QUERY.json SIZE [CURSOR]',
   related: 'PROJECT-ID [--query QUERY.json]', facets: 'QUERY.json [--toggle]', query: 'QUERY.json', inventory: 'PUBLIC-INVENTORY.json',
   'save-query': 'NEW-QUERY.json [words...] [filters] [--exclude PROJECT]...',

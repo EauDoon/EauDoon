@@ -525,3 +525,28 @@ test('task audit keeps tasks with no selected work and counts overlapping owners
   assert.ok(rows[2].startsWith('"hidden","missing","0","1",""'));
   assert.ok(rows[3].startsWith('"shared","multiple","2","3"'));
 }));
+
+test('impact explains removed records and every failed condition', () => workspace(file => {
+  const catalog = loadCatalog();
+  const [a, b] = catalog.projects.slice(0, 2).map(p => ({ ...p, runtimes: ['node'], tasks: ['read'], summary: 'Oriole' }));
+  const left = file('a.json', { ...catalog, projects: [a, b] });
+  const right = file('b.json', { ...catalog, projects: [{ ...a, runtimes: ['python'], tasks: ['other'], summary: 'Gone' }] });
+  const q = file('q.json', { version: 1, text: 'Oriole', filters: { task: ['read'], runtime: ['node'] } });
+  const result = parsed('impact', left, right, q, '--explain');
+  assert.deepEqual(result.explanations.find(row => row.id === a.id).reasons, ['text', 'runtime', 'task']);
+  assert.deepEqual(result.explanations.find(row => row.id === b.id).reasons, ['absent']);
+}));
+
+test('impact separates simultaneous query and snapshot changes including offsetting matches', () => workspace(file => {
+  const catalog = loadCatalog();
+  const snap = (name, runtimes) => file(name, { ...catalog,
+    projects: runtimes.map((values, i) => ({ ...catalog.projects[i], runtimes: values.split(' ') })) });
+  const old = snap('old.json', ['markdown', 'python', 'markdown', 'python', 'node']);
+  const next = snap('next.json', ['node python', 'python', 'python', 'node python', 'python']);
+  const q = runtime => file(runtime + '.json', { version: 1, filters: { runtime: [runtime] } });
+  const args = ['impact', old, next, q('node'), '--after-query'];
+  const { attribution } = parsed(...args, q('python'));
+  assert.deepEqual(catalog.projects.slice(0, 5).map(p => attribution.find(row => row.id === p.id).effect),
+    ['catalog-only', 'query-only', 'both', 'either', 'offsetting']);
+  assert.equal(run(...args, q('unknown')).status, 1);
+}));
