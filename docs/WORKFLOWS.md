@@ -44,6 +44,10 @@ Compare `candidateCount` (all distinct matches) with `projectCount` (your readin
 
 Use `node cli.mjs batch BRIEFS.json --by-project` to review each matching project once. Each project lists its matching brief ids in input order, its pinned source and its stated limits. A project excluded by one brief can still appear under another. Projects are sorted by id. Check `emptyBriefs` for briefs without any matches, and compare the digest and total in `briefs` with the ordinary batch report. `projectCount` counts distinct projects across the batch.
 
+Use `node cli.mjs batch BRIEFS.json --distinct` for a reading assignment where each project can be used once. The command matches as many briefs as possible. It considers briefs in file order and projects in catalog ID order. A later brief may move an earlier one to a different project without leaving it unmatched. Each assignment keeps its source and limits. Check `unassigned` for briefs that competed for the same projects and `emptyBriefs` for searches that returned nothing.
+
+Use `node cli.mjs batch BRIEFS.json --overlap` to spot redundant searches before distributing the list. Each nonempty intersection lists both brief IDs and the shared projects. A pair can match the same projects, one side can be a strict subset of the other, or the overlap can be partial. Results describe this snapshot only. Empty briefs are listed separately.
+
 ## See available filter choices
 
 `node cli.mjs facets QUERY.json` shows query-specific counts for runtimes, categories, privacy labels, task tags and fork status, including zero-count choices. Each count means replacing that field with the named value while preserving all other filters, text and exclusions. A selected flag records the current brief; the command does not change it. Counts describe catalog matches, not compatibility or quality.

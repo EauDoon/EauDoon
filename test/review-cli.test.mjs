@@ -444,3 +444,28 @@ test('word repairs preserve filters and exclusions, including tied multiword omi
   assert.equal(run(...args, 'diagnose', query, '--unknown').status, 1);
   assert.deepEqual(JSON.parse(readFileSync(query)), brief);
 }));
+
+test('distinct readings move flexible briefs and separate competition from empty results', () => workspace(file => {
+  const [a, b] = ['agent-action-stack', 'agent-team-os'];
+  const row = (id, keep) => ({ id, query: { version: 1, exclude: loadCatalog().projects.filter(p => !keep.includes(p.id)).map(p => p.id) } });
+  const input = file('briefs.json', { version: 1, queries: [row('flex', [a, b]), row('first', [a]), row('late', [a]), row('nil', [])] });
+  const r = parsed('batch', input, '--distinct');
+  assert.deepEqual(r.assignments.map(p => [p.brief, p.id]), [['flex', b], ['first', a]]);
+  assert.deepEqual(r.unassigned, ['late']);
+  assert.deepEqual(r.emptyBriefs, ['nil']);
+  assert.equal(run('batch', input, '--minimum', '--distinct').status, 1);
+}));
+
+test('overlap compares nonempty pairs in order and retains exact shared project ids', () => workspace(file => {
+  const [a, b, c] = ['agent-action-stack', 'agent-team-os', 'blitz'];
+  const queries = [[a], [a, b], [a], [b, c], []].map((keep, i) => ({
+    id: 'q' + i, query: { version: 1, exclude: loadCatalog().projects.filter(p => !keep.includes(p.id)).map(p => p.id) },
+  }));
+  const input = file('pairs.json', { version: 1, queries });
+  const report = parsed('batch', input, '--overlap');
+  assert.deepEqual(report.pairs.map(p => [p.left, p.right, p.relation, p.shared]), [
+    ['q0', 'q1', 'left subset', [a]], ['q0', 'q2', 'same', [a]],
+    ['q1', 'q2', 'right subset', [a]], ['q1', 'q3', 'partial', [b]],
+  ]);
+  assert.deepEqual(report.emptyBriefs, ['q4']);
+}));
