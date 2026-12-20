@@ -32,7 +32,7 @@ const usage = {
   export: 'QUERY.json FORMAT NEW-OUTPUT', plan: 'QUERY.json TASKS.json MAX-PROJECTS [--require TASK]... [--include PROJECT]... [--alternatives]', page: 'QUERY.json SIZE [CURSOR]',
   related: 'PROJECT-ID [--query QUERY.json]', facets: 'QUERY.json [--toggle]', query: 'QUERY.json', inventory: 'PUBLIC-INVENTORY.json',
   'save-query': 'NEW-QUERY.json [words...] [filters] [--exclude PROJECT]...',
-  batch: 'BRIEFS.json [--by-project | --minimum]',
+  batch: 'BRIEFS.json [--by-project | --minimum | --distinct | --overlap]',
   coverage: 'QUERY.json TASKS.json',
   resilience: 'QUERY.json TASKS.json [--without PROJECT]...',
   'compare-queries': 'BEFORE-QUERY.json AFTER-QUERY.json',
