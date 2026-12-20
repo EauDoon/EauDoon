@@ -192,3 +192,18 @@ only the catalog or only the query changes. The effect tells which change
 alone produces the final membership, whether either suffices, or whether both
 are necessary. An offsetting row has identical endpoints and at least one
 different intermediate result. This compares catalog matches only.
+
+### Review changes across saved briefs
+
+Run the first command to find which briefs gained or lost a source for any
+requested task, including briefs whose total match count stayed the same.
+The affectedBriefs list ignores ordering and ID casing. Each result includes
+its own coverage rows, losses, recoveries and single-source warnings.
+
+    node cli.mjs impact BEFORE.json AFTER.json --batch BRIEFS.json --tasks TASKS.json
+    node cli.mjs impact BEFORE.json AFTER.json --batch BRIEFS.json --by-project
+
+Use the second command to assign one review per affected project. The projects
+list groups entered, left and retained brief IDs, changed fields and source
+revisions on both sides. A null revision means that side has no recorded pin.
+Unchanged memberships with unchanged records stay out of the queue.
