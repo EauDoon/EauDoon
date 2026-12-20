@@ -496,3 +496,32 @@ test('guarantees account for ties beyond the five alternative limit', () => work
   assert.deepEqual(report.guarantees, { planCount: 7, always: ['core'], sometimes: ['red', 'blue'], never: ['spare'] });
   assert.equal(parsed(...args, '--require', 'red', '--require', 'blue').guarantees, null);
 }));
+
+test('selection catalogs round trip through the installed command and require a match', () => workspace(file => {
+  const catalog = loadCatalog();
+  const query = file('q.json', { version: 1, exclude: catalog.projects.slice(1).map(p => p.id) });
+  const output = file('out.json');
+  parsed('export', query, 'catalog', output);
+  assert.deepEqual(readJson(output), { ...catalog, projects: [catalog.projects[0]] });
+  assert.equal(parsed('--catalog', output, 'receipt').projectCount, 1);
+  assert.equal(run('export', query, 'catalog', output).status, 1);
+  const none = file('empty.json', { version: 1, text: 'no-matches-zzzzzz' });
+  assert.equal(run('export', none, 'catalog', file('blank.json')).status, 1);
+  assert.throws(() => readFileSync(file('blank.json')));
+}));
+
+test('task audit keeps tasks with no selected work and counts overlapping owners', () => workspace(file => {
+  const catalog = loadCatalog();
+  catalog.projects = catalog.projects.slice(0, 3).map((p, i) => ({
+    ...p, tasks: [['alpha', 'shared'], ['shared'], ['hidden', 'shared']][i],
+  }));
+  const snapshot = file('source.json', catalog);
+  const query = file('q.json', { version: 1, exclude: [catalog.projects[2].id] });
+  const output = file('grid.csv');
+  parsed('--catalog', snapshot, 'export', query, 'task-audit', output);
+  const rows = readFileSync(output, 'utf8').trim().split('\r\n');
+  assert.equal(rows.length, 4);
+  assert.ok(rows[1].startsWith('"alpha","single","1","1"'));
+  assert.ok(rows[2].startsWith('"hidden","missing","0","1",""'));
+  assert.ok(rows[3].startsWith('"shared","multiple","2","3"'));
+}));
