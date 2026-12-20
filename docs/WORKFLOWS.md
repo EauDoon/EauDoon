@@ -80,6 +80,10 @@ If no candidate in your saved query covers a required task, `unavailableTasks` l
 
 Append `--alternatives` to see whether id order broke a tie. `alternativeCount` counts other groups that cover as many requested tasks with as few projects as the chosen group; `alternatives` lists the first five in stable id order. Each includes project ids, covered tasks and missing tasks: two groups can tie on count but leave different gaps. Larger or lower-coverage groups do not count. Without the flag, the original output is unchanged.
 
+Add **--budgets** to compare every limit up to the selected maximum, starting at one or the number of included projects, whichever is greater. Each row shows the best selection at that cap. Added and lost tasks compare it with the preceding row, starting with empty coverage. A larger cap may replace earlier projects and lose an individual task. A row with no eligible nonempty plan has feasible set to false.
+
+Add **--guarantees** to classify tasks at the final limit across all equally optimal groups, including those outside the alternatives sample. Review tasks covered by every group, only some groups or none. If no eligible nonempty plan exists, the report returns null for this field. Both modes honor required tasks and included projects.
+
 The search is bounded to 25 relevant candidates, 10 known tasks and a maximum of 1 to 4 projects. Narrow the query if too many candidates remain. This is catalog set coverage, not proof that packages integrate, are compatible, or are appropriate to deploy. No code is executed and no task is authorized by a plan.
 
 ## Export a selection
