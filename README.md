@@ -1,9 +1,17 @@
 <picture>
   <source media="(max-width: 600px)" srcset="assets/hero-mobile.svg">
-  <img src="assets/hero.svg" width="100%" alt="Daniel Oon, Singapore, @EauDoon, danieloon.ai. Decision trees, drawn for operators: rules you can read, actions with a way back, evidence you can check. Focus: stablecoins, payments and agent systems. Stack: Python, Node, browser-local tools and LLM skills. A synthetic agent action passes intent, policy, action and receipt checks, and a command bar types queries to this profile's offline catalog CLI.">
+  <img src="assets/hero.svg" width="100%" alt="Daniel Oon, Singapore. Systems thinker building decision systems for business operators. Applied strategies for acceleration, a smaller mistake delta, and forward deployed front office agents. Accelerants: Blitz, Decision Labs and Operator Labs. Skills: Gauntlet Verify, Cold Read and Unconventional Moves. Frameworks: Agent Team OS, Consequence Rail and MandateBound. A 3D gimbal turns its three rails around a glass core that never moves: a stable core inside moving rails.">
 </picture>
 
 <p align="center"><a href="https://danieloon.ai">danieloon.ai</a> &nbsp;·&nbsp; <a href="https://x.com/EauDoon">@EauDoon</a> &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/danieloon">LinkedIn</a> &nbsp;·&nbsp; <a href="docs/CATALOG.md">Project catalog</a></p>
+
+I'm Daniel, a systems thinker in Singapore. I build decision systems for business operators and publish them here as applied strategies.
+
+**Accelerants** get an operator to a tested answer sooner. [Blitz](https://github.com/EauDoon/blitz) takes one bounded offer through four evidence gates to a tested result. [Decision Labs](https://github.com/EauDoon/decision-labs) works a partnership, a pooled purchase, an agreement or a liquidity question in the browser. [Operator Labs](https://github.com/EauDoon/operator-labs) compares synthetic payment routes offline.
+
+**Skills** are instructions an LLM runs. [Gauntlet Verify](https://github.com/EauDoon/gauntlet-verify) holds a build to a shipped reference and labels each claim verified, reported or unverified. [Cold Read](https://github.com/EauDoon/cold-read) reads finished work blind before it ships. [Unconventional Moves](https://github.com/EauDoon/unconventional-moves) compares options and picks a reversible experiment.
+
+**Frameworks** give agent work a structure. [Agent Team OS](https://github.com/EauDoon/agent-team-os) sets one brief format for agent work across several roles, with local checks. [Consequence Rail](https://github.com/EauDoon/consequence-rail) checks the recovery options before an action runs. [MandateBound](https://github.com/EauDoon/mandatebound) tells missing evidence from tampering in a synthetic purchase dispute.
 
 <p align="center">
 <a href="https://github.com/EauDoon/blitz"><img src="assets/tile-blitz.svg" width="416" alt="Blitz. Minimum Viable Initiative kit: four evidence gates take one bounded offer through a real test to an accepted result and a feasible next cycle."></a>
@@ -15,8 +23,6 @@
 </p>
 
 <p align="center"><sub>Worked examples: <a href="https://github.com/EauDoon/blitz/blob/main/Blitz/examples/company/service-example.md">Blitz</a> &nbsp;·&nbsp; <a href="https://github.com/EauDoon/decision-labs/blob/main/docs/CASE_STUDY.md">Decision Labs</a> &nbsp;·&nbsp; <a href="https://github.com/EauDoon/agent-team-os/blob/main/examples/routing-scenarios.md">Agent Team OS</a></sub></p>
-
-<p align="center"><sub>Experimental projects with synthetic examples, not evidence of customer adoption, production reliability, or business impact.</sub></p>
 
 <details>
 <summary><strong>Browse the project index</strong></summary>
