@@ -176,3 +176,19 @@ working integration has failover support.
 To see which tasks would lose all their sources together, run
 `node cli.mjs resilience docs/examples/local-evidence.query.json docs/examples/evidence.tasks.json --without agent-action-stack --without consequence-rail`.
 The ordinary results stay intact. Under `scenario`, check `remaining` for each task’s surviving project IDs and `newlySingleSource` for tasks down to one source, such as replay-evidence here. The scenario separates new gaps from all gaps. Repeat `--without` for each distinct project in the brief. Both this option and `plan --include` accept the same IDs and links as `show`.
+
+### Explain a selection change
+
+Use `impact BEFORE.json AFTER.json QUERY.json --explain` to find every condition
+that failed on the nonmatching side of each entry or exit. A missing project
+is reported as `absent`. A retained record can fail several filters and text
+at once. Excluded projects remain outside the results.
+
+Use `impact BEFORE.json AFTER.json QUERY.json --after-query NEXT.json` when
+the criteria changed too. The endpoint lists use the old query on the old
+snapshot and the revised one on the new snapshot. For each project whose
+membership differs in any scenario, `attribution` also shows what happens if
+only the catalog or only the query changes. The effect tells which change
+alone produces the final membership, whether either suffices, or whether both
+are necessary. An offsetting row has identical endpoints and at least one
+different intermediate result. This compares catalog matches only.
