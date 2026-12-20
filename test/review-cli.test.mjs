@@ -469,3 +469,30 @@ test('overlap compares nonempty pairs in order and retains exact shared project 
   ]);
   assert.deepEqual(report.emptyBriefs, ['q4']);
 }));
+
+test('budget comparisons show replaced projects and individual task losses', () => workspace(file => {
+  const catalog = loadCatalog();
+  const groups = ['abc', 'ade', 'bfg'];
+  catalog.projects = catalog.projects.slice(0, 3).map((p, i) => ({ ...p, tasks: [...groups[i]] }));
+  const args = ['--catalog', file('snapshot.json', catalog), 'plan', file('brief.json', { version: 1 }),
+    file('tasks.json', { tasks: [...'abcdefg'] }), '3', '--budgets'];
+  const { budgets } = parsed(...args);
+  assert.deepEqual(budgets.map(row => row.coveredTasks.length), [3, 6, 7]);
+  assert.deepEqual(budgets[1].lostTasks, ['c']);
+  assert.deepEqual(budgets[1].addedTasks, [...'defg']);
+  assert.equal(parsed(...args, '--require', 'd', '--require', 'f').budgets[0].feasible, false);
+  assert.equal(run(...args, '--budgets').status, 1);
+}));
+
+test('guarantees account for ties beyond the five alternative limit', () => workspace(file => {
+  const catalog = loadCatalog();
+  catalog.projects = catalog.projects.slice(0, 8).map((p, i) => ({
+    ...p, tasks: i === 7 ? ['spare'] : ['core', i === 6 ? 'blue' : 'red'],
+  }));
+  const args = ['--catalog', file('snapshot.json', catalog), 'plan', file('brief.json', { version: 1 }),
+    file('tasks.json', { tasks: ['core', 'red', 'blue', 'spare'] }), '1', '--guarantees', '--alternatives'];
+  const report = parsed(...args);
+  assert.equal(report.alternatives.length, 5);
+  assert.deepEqual(report.guarantees, { planCount: 7, always: ['core'], sometimes: ['red', 'blue'], never: ['spare'] });
+  assert.equal(parsed(...args, '--require', 'red', '--require', 'blue').guarantees, null);
+}));
