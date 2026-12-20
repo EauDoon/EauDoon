@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Review task losses across saved briefs and group overlapping project changes into one queue.
+
 - Explain lost and gained selections and compare a revised query during a catalog update.
 
 - Preview the effect of adding or removing a filter choice with `facets --toggle`. Rescue empty searches by omitting the fewest words with `diagnose --words`.

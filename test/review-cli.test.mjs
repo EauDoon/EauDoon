@@ -550,3 +550,35 @@ test('impact separates simultaneous query and snapshot changes including offsett
     ['catalog-only', 'query-only', 'both', 'either', 'offsetting']);
   assert.equal(run(...args, q('unknown')).status, 1);
 }));
+
+test('batch task impact sees source losses inside surviving briefs', () => workspace(file => {
+  const { before, after, query } = impactFixture(file);
+  const queries = [{ id: 'all', query }, { id: 'hidden', query: { ...query, filters: { task: ['track'] } } }];
+  const batch = file('batch.json', { version: 1, queries });
+  const tasks = file('tasks.json', { tasks: ['ingest', 'publish', 'review', 'track'] });
+  const args = ['impact', before, after, '--batch', batch, '--tasks'];
+  const report = parsed(...args, tasks);
+  assert.deepEqual(report.affectedBriefs, ['all']);
+  const { coverage } = report.results[0];
+  assert.deepEqual([coverage.newlyMissing, coverage.restored, coverage.newlySingleSource, coverage.stillMissing],
+    [['ingest'], ['publish'], ['review'], ['track']]);
+  const bad = run(...args, file('invalid.json', { tasks: ['review', 'unknown'] }));
+  assert.equal(bad.status, 1);
+  assert.equal(bad.stdout, '');
+}));
+
+test('batch project impact groups overlap and keeps changed sources that still match', () => workspace(file => {
+  const { before, after, query } = impactFixture(file);
+  const queries = [{ id: 'all', query }, { id: 'review', query: { ...query, filters: { task: ['review'] } } }];
+  const batch = file('batch.json', { version: 1, queries });
+  const { projects } = parsed('impact', before, after, '--batch', batch, '--by-project');
+  assert.deepEqual(projects.map(row => row.id), ['alpha', 'Beta', 'Gamma']);
+  const [alpha, beta, gamma] = projects;
+  assert.deepEqual(alpha.retained, ['all', 'review']);
+  assert.ok(alpha.fields.includes('tasks'));
+  assert.deepEqual(beta.left, ['all', 'review']);
+  assert.equal(beta.afterRevision, null);
+  assert.deepEqual(gamma.entered, ['all']);
+  assert.equal(gamma.beforeRevision, null);
+  assert.deepEqual(parsed('impact', before, before, '--batch', batch, '--by-project').projects, []);
+}));
