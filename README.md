@@ -22,8 +22,6 @@ I'm Daniel, a systems thinker in Singapore. I build decision systems for busines
 <a href="https://github.com/EauDoon/agent-team-os"><img src="assets/tile-agent-team-os.svg" width="206" alt="Agent Team OS. A wire format and tool pack for multi-role agent work. Local checks catch missing brief fields, dependency cycles, unsourced claims, and stale audit rechecks."></a>
 </p>
 
-<p align="center"><sub>Worked examples: <a href="https://github.com/EauDoon/blitz/blob/main/Blitz/examples/company/service-example.md">Blitz</a> &nbsp;·&nbsp; <a href="https://github.com/EauDoon/decision-labs/blob/main/docs/CASE_STUDY.md">Decision Labs</a> &nbsp;·&nbsp; <a href="https://github.com/EauDoon/agent-team-os/blob/main/examples/routing-scenarios.md">Agent Team OS</a></sub></p>
-
 <details>
 <summary><strong>Browse the project index</strong></summary>
 
