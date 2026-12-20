@@ -94,6 +94,24 @@ The destination must not exist, its parent must already exist, and output is lim
 
 Use `ndjson` to consume an export one JSON record per line. The first record has `kind: "selection"`, assessment metadata, normalized query and total count. Each following `kind: "project"` record contains a complete `project`, including source and boundary. An empty selection still emits its metadata record. Generation is bounded in memory by the same catalog and output limits.
 
+### Reuse a selection offline
+
+~~~sh
+node cli.mjs export QUERY.json catalog selected.json
+node cli.mjs --catalog selected.json list --json
+node cli.mjs --catalog selected.json receipt
+~~~
+
+The smaller catalog preserves each matched record, including source pins and limits, and the original assessment metadata. An empty selection cannot form a valid catalog. Keep the query separately if you want to repeat the selection. The selected snapshot does not change the public inventory or establish current source access.
+
+### Audit tasks in a spreadsheet
+
+~~~sh
+node cli.mjs export QUERY.json task-audit task-coverage.csv
+~~~
+
+Each row lists a task from the input catalog, how many projects declare it before and after filtering, and the IDs still in scope. Filter the status column for **missing** to find gaps or **single** to find dependence on one match. A query returning no projects still gives a row for every task. The date and query fingerprint identify the assessment and selection. Inspect the selected catalog for project limits and pinned sources before drawing conclusions.
+
 ## Record the assessed catalog
 
 `node cli.mjs freshness 2026-09-11 30` compares the catalog's declared assessment date with an explicit UTC calendar date and a maximum age from 0 to 36500 days. The threshold is inclusive. Output reports `within-threshold`, `stale`, or `future-assessment`, elapsed days and catalog digest. All three are successful reports with exit code 0; consumers choose their own acceptance policy. A `projects` array, in catalog id order, gives each entry's `lastAudited` date, its age in days and a status against the same date and inclusive threshold, or `unrecorded` with null age when the entry has no audit date. Entries can be last audited before the catalog assessment, so check the entries you intend to use. Entry ages describe when each catalog entry was last reviewed, not project maintenance. No local clock, network check or per-project maintenance claim is involved. Reusing the same snapshot and arguments reproduces the result.
