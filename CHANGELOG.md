@@ -11,6 +11,9 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Find the smallest set of sources to reassess across briefs without a current audit.
+- Replan a shared reading assignment after losing a project, or see how many readers would lack a slot.
+
 - Jump to the result page containing a project and preview which projects would enter or leave after a filter change.
 - Search across runtime alternatives and see which tasks a saved selection leaves uncovered.
 

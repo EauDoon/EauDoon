@@ -32,11 +32,11 @@ const usage = {
   export: 'QUERY.json FORMAT NEW-OUTPUT (json, ndjson, csv, markdown, catalog or task-audit)', plan: 'QUERY.json TASKS.json MAX-PROJECTS [--require TASK]... [--include PROJECT]... [--alternatives] [--budgets] [--guarantees] [--members] [--relaxations]', page: 'QUERY.json SIZE [CURSOR | --locate PROJECT]',
   related: 'PROJECT-ID [--query QUERY.json]', facets: 'QUERY.json [--toggle] [--preview FIELD VALUE]', query: 'QUERY.json', inventory: 'PUBLIC-INVENTORY.json',
   'save-query': 'NEW-QUERY.json [words...] [filters] [--exclude PROJECT]...',
-  batch: 'BRIEFS.json [--by-project | --minimum | --distinct | --overlap | --fallbacks | --conflicts | --capacity auto | --capacity N [--conflicts]]',
+  batch: 'BRIEFS.json [--by-project | --minimum | --distinct | --overlap | --fallbacks | --conflicts | --capacity auto | --capacity N [--conflicts | --fallbacks]]',
   coverage: 'QUERY.json TASKS.json',
   resilience: 'QUERY.json TASKS.json [--without PROJECT]... [--pairs] [--restore]',
   'compare-queries': 'BEFORE-QUERY.json AFTER-QUERY.json',
-  freshness: 'AS-OF-DATE MAXIMUM-DAYS [--batch BRIEFS.json | --query QUERY.json [--tasks TASKS.json]]',
+  freshness: 'AS-OF-DATE MAXIMUM-DAYS [--batch BRIEFS.json [--minimum] | --query QUERY.json [--tasks TASKS.json]]',
 };
 
 function main() {
