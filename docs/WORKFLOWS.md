@@ -86,6 +86,10 @@ Add **--guarantees** to classify tasks at the final limit across all equally opt
 
 The search is bounded to 25 relevant candidates, 10 known tasks and a maximum of 1 to 4 projects. Narrow the query if too many candidates remain. This is catalog set coverage, not proof that packages integrate, are compatible, or are appropriate to deploy. No code is executed and no task is authorized by a plan.
 
+Use `--members` to check which projects you would need to read regardless of how a tie breaks. For each relevant project, the report counts optimal groups that include it and flags projects in every optimum. This includes ties beyond the displayed alternatives. A null result means no group meets the requirements.
+
+If the project limit is fixed, add `--relaxations` to a plan with required tasks. For an infeasible plan, each option lists a smallest set of requirements to defer and one group that covers the rest. The example group respects the query, fixed projects and cap. Ties prefer greater overall coverage, then fewer projects, then ID order. No requirements change automatically. An empty list means the plan already works or the brief has no relevant projects.
+
 ## Export a selection
 
 `node cli.mjs export QUERY.json csv NEW-FILE.csv` writes the selected rows for a spreadsheet. `json` preserves the complete result and normalized query; `markdown` produces a shareable comparison table. Every format retains assessment provenance and project limits. CSV quotes every cell and prefixes formula-like leading characters with an apostrophe; spreadsheet import settings can still affect display.
