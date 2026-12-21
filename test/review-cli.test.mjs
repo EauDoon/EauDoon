@@ -363,6 +363,44 @@ function impactFixture(file) {
   return { before, after, query: { version: 1, exclude: ['skipped'] } };
 }
 
+test('task explanations separate missing tags, filter changes and project removal', () => workspace(file => {
+  const { before, after, query } = impactFixture(file);
+  const tasks = file('tasks.json', { tasks: ['review', 'ingest', 'publish', 'track'] });
+  const args = ['impact', before, after, file('q.json', query), '--tasks', tasks];
+  const result = parsed(...args, '--explain');
+  assert.deepEqual(result.coverage, parsed(...args).coverage);
+  assert.deepEqual(result.taskExplanations, [
+    { task: 'review', id: 'Beta', change: 'lost', reasons: ['absent'] },
+    { task: 'ingest', id: 'Alpha', change: 'lost', reasons: ['tag-missing'] },
+    { task: 'publish', id: 'Gamma', change: 'gained', reasons: ['absent'] },
+  ]);
+  const filtered = file('filtered.json', { ...query, filters: { task: ['ingest'] } });
+  const lost = parsed('impact', before, after, filtered, '--tasks', tasks, '--explain').taskExplanations;
+  assert.deepEqual(lost.map(r => r.reasons), [['task'], ['task', 'tag-missing']]);
+  assert.equal(run(...args, '--explain', '--explain').status, 1);
+}));
+
+test('continuity shares pins only across briefs matched by the same source on both sides', () => workspace(file => {
+  const { before, after, query } = impactFixture(file);
+  const queries = [{ id: 'all', query }, { id: 'read', query: { ...query, filters: { task: ['review'] } } },
+    { id: 'swap', query: { ...query, exclude: ['alpha', 'skipped'] } },
+    { id: 'missing', query: { ...query, filters: { task: ['track'] } } }];
+  const batch = file('batch.json', { version: 1, queries });
+  const compare = path => parsed('impact', before, path, '--batch', batch, '--continuity').continuity;
+  const stable = compare(after);
+  assert.deepEqual(stable.projects.map(p => [p.id, p.briefs]), [['alpha', ['all', 'read']]]);
+  assert.deepEqual(stable.replaced, ['swap']);
+  assert.deepEqual(stable.unmatched, ['missing']);
+  const edited = JSON.parse(readFileSync(after, 'utf8'));
+  const pin = edited.projects[0].source;
+  pin.url = pin.url.replace(pin.revision, 'b'.repeat(40));
+  pin.revision = 'b'.repeat(40);
+  const changed = compare(file('changed.json', edited));
+  assert.deepEqual(changed.projects, []);
+  assert.deepEqual(changed.repinned, ['all', 'read']);
+  assert.equal(run('impact', before, after, '--batch', batch, '--continuity', '--by-project').status, 1);
+}));
+
 test('batch impact keeps disappeared task tags and excluded sources separate', () => workspace(file => {
   const { before, after, query } = impactFixture(file);
   const queries = ['review', 'ingest', 'publish', 'track'].map(id => ({ id, query: { ...query, filters: { task: [id] } } }));
