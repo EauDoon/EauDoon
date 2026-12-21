@@ -73,3 +73,20 @@ test('minimum group size handles overlapping coverage and requirements beyond th
   assert.deepEqual(beyond.projects, []);
   assert.equal(beyond.combinationsExamined, 385);
 });
+
+test('coverage planning bounds task reads while preserving all tied optima', () => {
+  let reads = 0;
+  const tasks = ['one', 'two', 'three', 'four', 'five'];
+  const projects = Array.from({length: 15}, (_, i) => ({
+    id: 'entry' + i, summary: 'Fixture', category: 'discovery', get tasks() { reads++; return [tasks[i % 5]]; },
+  }));
+  const c = { projects };
+  const plan = coveragePlan(c, normalizeQuery({version: 1}, c), {tasks}, 4, {
+    guarantees: true, members: true, alternatives: true,
+  });
+  assert.ok(reads < 100);
+  assert.equal(plan.alternativeCount, 5 * 3 ** 4 - 1);
+  assert.equal(plan.guarantees.planCount, 5 * 3 ** 4);
+  assert.deepEqual(plan.guarantees.sometimes, tasks);
+  assert.ok(plan.members.projects.every(p => p.plans === 4 * 3 ** 3));
+});
