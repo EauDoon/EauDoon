@@ -17,6 +17,37 @@ function workspace(fn) {
   finally { for (const name of readdirSync(dir)) unlinkSync(join(dir, name)); rmdirSync(dir); }
 }
 
+test('runtime alternatives produce a single filtered union', () => {
+  const { projects } = loadCatalog();
+  const eligible = projects.filter(p => p.runtimes.includes('node') || p.runtimes.includes('python'));
+  const union = parsed('list', '--runtime', 'node,python', '--json').projects;
+  assert.deepEqual(union, eligible);
+  assert.deepEqual(parsed('list', '--runtime', 'python,node', '--privacy', 'local-after-setup', '--json').projects,
+    eligible.filter(p => p.privacy === 'local-after-setup'));
+  assert.deepEqual(parsed('search', 'evidence', '--runtime', 'node,python', '--json').projects,
+    parsed('search', 'evidence', '--json').projects.filter(p => eligible.some(q => q.id === p.id)));
+  for (const invalid of ['node,', 'node,node', 'python,ruby']) {
+    assert.equal(run('list', '--runtime', invalid).status, 1);
+  }
+});
+
+test('task coverage keeps gaps visible after saved filters and exclusions', () => workspace(file => {
+  const catalog = loadCatalog();
+  const python = catalog.projects.filter(p => p.runtimes.includes('python'));
+  const query = file('selection.json', { version: 1, filters: { runtime: ['python'] }, exclude: [python[0].id] });
+  const tasks = parsed('tasks', '--json');
+  const expected = tasks.map(({ task }) => ({
+    task, projects: python.slice(1).filter(p => p.tasks.includes(task)).map(p => p.id).sort(),
+  }));
+  assert.deepEqual(parsed('tasks', '--query', query, '--json'), expected);
+  const empty = file('empty.json', { version: 1, text: 'no-fixture-here' });
+  assert.deepEqual(parsed('tasks', '--json', '--query', empty), tasks.map(({ task }) => ({ task, projects: [] })));
+  assert.match(run('tasks', '--query', empty).stdout, /no matching projects/);
+  for (const args of [['--query'], ['--query', query, '--query', empty], ['--query', query, '--fork', 'yes']]) {
+    assert.equal(run('tasks', ...args).status, 1);
+  }
+}));
+
 test('real CLI completes discovery, review and handoff without losing existing outputs', () => workspace(file => {
   const c = loadCatalog();
   const query = file('query.json', { version: 1, text: 'synthetic payment' });
