@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Explain each lost or gained task source and find a minimum reading list of unchanged source revisions across saved briefs.
+
 - Find when a task loses its last current audit and prioritize overdue sources shared by multiple saved briefs.
 
 - Identify pairs of sources whose joint removal would uncover tasks and find a minimum set of sources to restore after a loss.
