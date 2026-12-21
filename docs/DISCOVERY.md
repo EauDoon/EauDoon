@@ -11,6 +11,7 @@ node cli.mjs list --runtime python --privacy local-after-setup
 node cli.mjs show operator-labs
 node cli.mjs compare consequence-rail mandatebound
 node cli.mjs tasks
+node cli.mjs tasks --query QUERY.json --json
 node cli.mjs shortlist replay-evidence gate-actions
 ```
 
@@ -25,6 +26,10 @@ To rank projects within a saved selection, use `shortlist <task-id...> --query Q
 List, search and shortlist accept `--category`, `--runtime`, `--privacy`, and `--fork yes|no`. List and search also accept `--task`. Filters intersect. Each option can appear once. An invalid value prints the available choices. For ordinary keywords, search requires every supplied word to appear in the project's id, summary, category or task tags. Matching uses case-insensitive substrings. For example, `vidence` matches `evidence`. Hints leave the results unchanged.
 
 When a word of four or more characters finds no project, search suggests up to three close catalog terms (one edit away up to five characters, two from six, where swapping two adjacent letters counts as one edit), each with the number of projects it would find, so `search payments` suggests `payment`. When a word names a runtime, category, privacy or task value whose option you did not supply, and that filter would change the result count, search names the option instead, because runtimes and the other filter values are not searched text. The count replaces the word with that filter, and the hint says how to follow it: `search python` points to `list --runtime python` (search needs at least one word, so list carries your other filters), and `search python synthetic` points to replacing `python` with `--runtime python`. Every count keeps all your other words and filters, including words past the 20th. Hints follow the results under `Hints (results are unchanged):`, and `--json` adds a `hints` array only when there are hints, where each filter hint's `command` (`list` or `search`) says how to reach its count. Only plain words (letters, digits, `.`, `+` and `-`, at most 40 characters) are echoed, and only the first 20 distinct words are considered. Exit codes are unchanged.
+
+If you can run either Node or Python, try `node cli.mjs list --runtime node,python`. List, search and shortlist accept a comma-separated set of distinct runtime choices, without spaces. Each matching project appears once. Other filters still apply, so `--runtime node,python --privacy local-after-setup` narrows the union. For `save-query`, keep using a separate `--runtime` flag for each choice.
+
+Use `tasks --query QUERY.json` to see what a saved selection covers after exclusions. Every known task stays in the index, including tasks without a match. Look for `no matching projects` in text or an empty `projects` array in JSON. A gap describes the selected catalog entries only.
 
 Shortlist accepts known task ids from `tasks`. It lists projects that cover at least one requested task, ordered by coverage and then id. Each result states matched and missing tasks. This is a transparent catalog lookup, not a quality ranking, integration compatibility test or deployment recommendation.
 
