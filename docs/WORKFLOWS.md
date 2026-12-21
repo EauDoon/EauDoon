@@ -189,6 +189,12 @@ Use `resilience QUERY.json TASKS.json --pairs` to find tasks that would disappea
 
 Add `--restore` to a removal scenario to see the smallest set of removed sources that would cover every newly missing task. Check `scenario.restoration.projects` for the task tags each would bring back. Ties use ascending project IDs. Existing gaps stay open. This models a reading list and leaves the catalog, query and sources unchanged.
 
+### Schedule source reviews
+
+Run `node cli.mjs freshness 2026-12-01 7 --query docs/examples/local-evidence.query.json --tasks docs/examples/evidence.tasks.json`. Each `taskDeadlines` row lists current sources and sources needing review. A task tagged by no selected project is missing. A task with only stale, undated or future entries needs review. For a covered task, `daysUntilGap` counts days until the last currently eligible entry exceeds the age limit. An entry at the limit has one day left. This projection assumes no updates and gives no credit for future records.
+
+Use `node cli.mjs freshness 2026-12-01 7 --batch BRIEFS.json` to organize a shared review queue. `emptyBriefs` have no matches. `noCurrentSources` have matches but no current audit. Each due source appears once with its pinned link and matching briefs. Sources serving more briefs without a current audit come first. Ties use total matching briefs, then project ID.
+
 ### Explain a selection change
 
 Use `impact BEFORE.json AFTER.json QUERY.json --explain` to find every condition

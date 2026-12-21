@@ -59,6 +59,17 @@ test('pair losses consider surviving sources and skip single losses and prior ga
   assert.deepEqual(report(['gamma', 'beta']).jointLosses, []);
 });
 
+test('overlapping masks do not displace the first optimal recovery with a later ID', () => {
+  const catalog = fixture();
+  const [a, b, c] = catalog.projects;
+  a.tasks = ['a', 'b']; b.tasks = ['b', 'c']; c.tasks = ['c'];
+  const query = normalizeQuery({ version: 1 }, catalog);
+  for (const tasks of [['a', 'b', 'c'], ['c', 'b', 'a']]) {
+    const report = coverageResilience(catalog, query, { tasks }, ['gamma', 'alpha', 'beta'], { restore: true });
+    assert.deepEqual(report.scenario.restoration.projects.map(p => p.id), ['alpha', 'beta']);
+  }
+});
+
 test('restore solves all losses together and breaks ties by ID even at the catalog limit', () => {
   const catalog = fixture();
   const tasks = Array.from({ length: 10 }, (_, i) => 'task-' + i);
