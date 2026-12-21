@@ -107,3 +107,16 @@ test('toggle counts agree with separately edited briefs including overlapping ch
   const unavailable = facets(catalog, q, { toggle: true }).facets.task.filter(r => !r.selected);
   assert.ok(unavailable.length && unavailable.every(r => r.action === 'limit' && r.count === null));
 });
+
+test('task directory visits each project once and keeps ordered case-distinct memberships', () => {
+  let reads = 0;
+  const projects = ['Zoo', 'air', 'Bay'].map(id => ({
+    id, get tasks() { reads++; return [id === 'Zoo' ? 'Task' : 'task', 'audit', 'audit']; },
+  }));
+  assert.deepEqual(taskIndex(projects), [
+    { task: 'audit', projects: ['air', 'Bay', 'Zoo'] },
+    { task: 'Task', projects: ['Zoo'] },
+    { task: 'task', projects: ['air', 'Bay'] },
+  ]);
+  assert.equal(reads, projects.length);
+});
