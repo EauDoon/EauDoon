@@ -16,3 +16,22 @@ test('impact distinguishes new, lost and changed retained matches', () => {
   assert.equal(lostTask.afterCount, 0);
   assert.deepEqual(lostTask.left, ['operator-labs']);
 });
+
+test('high-turnover impact explanations reuse the selected snapshots', () => {
+  const base = loadCatalog();
+  let reads = 0;
+  const snapshot = parity => ({
+    ...base,
+    projects: Array.from({length: 250}, (_, n) => ({
+      ...base.projects[0], get id() { reads++; return (parity ? 'row' : 'Row') + n; },
+      tasks: ['audit'], runtimes: [n % 2 === parity ? 'node' : 'browser'],
+    })),
+  });
+  const result = queryImpact(snapshot(0), snapshot(1), {
+    version: 1, filters: { runtime: ['node'] }, exclude: ['ROW0'],
+  }, ['audit'], { explain: true });
+  assert.ok(reads < 25000);
+  assert.equal(result.explanations.length, 249);
+  assert.equal(result.taskExplanations.length, 249);
+  assert.ok(result.taskExplanations.every(r => r.reasons.join() === 'runtime'));
+});
