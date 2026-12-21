@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Find the lowest per-project capacity that covers nonempty briefs and plan the fewest reassignments when one distinct reading source becomes unavailable.
+
 - Reduce repeated catalog scans during saved query diagnosis and interactive spelling suggestions. The ranked results and counts are unchanged.
 
 - Find the fewest conditions to remove for a target selection size, or shorten a saved query while preserving its exact current matches.
