@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Identify pairs of sources whose joint removal would uncover tasks and find a minimum set of sources to restore after a loss.
+
 - Limit how many briefs can use each source and find groups competing for too few eligible projects.
 
 - Find projects shared by every optimal plan and preview the smallest task deferrals that would fit a fixed project limit.
