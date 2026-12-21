@@ -82,3 +82,13 @@ test('competing CLI writers publish exactly one complete saved query', async t =
   assert.equal(JSON.parse(results[winner].value.stdout).bytes, bytes.length);
   assert.deepEqual(fs.readdirSync(directory), ['query.json']);
 });
+
+test('spreadsheet export computes the selection identity once across all rows', () => {
+  const c = loadCatalog();
+  const q = normalizeQuery({ version: 1, exclude: [c.projects[0].id] }, c);
+  const expected = renderSelection(c, q, 'csv');
+  let reads = 0;
+  const query = { ...q, get version() { reads++; return 1; } };
+  assert.equal(renderSelection(c, query, 'csv'), expected);
+  assert.equal(reads, 1);
+});
