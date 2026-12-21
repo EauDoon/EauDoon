@@ -185,6 +185,10 @@ To see which tasks would lose all their sources together, run
 `node cli.mjs resilience docs/examples/local-evidence.query.json docs/examples/evidence.tasks.json --without agent-action-stack --without consequence-rail`.
 The ordinary results stay intact. Under `scenario`, check `remaining` for each task’s surviving project IDs and `newlySingleSource` for tasks down to one source, such as replay-evidence here. The scenario separates new gaps from all gaps. Repeat `--without` for each distinct project in the brief. Both this option and `plan --include` accept the same IDs and links as `show`.
 
+Use `resilience QUERY.json TASKS.json --pairs` to find tasks that would disappear only if two sources were lost together. Each `jointLosses` row names the pair and the tasks that need both losses to disappear. If you also pass `--without`, the pairs describe the surviving selection.
+
+Add `--restore` to a removal scenario to see the smallest set of removed sources that would cover every newly missing task. Check `scenario.restoration.projects` for the task tags each would bring back. Ties use ascending project IDs. Existing gaps stay open. This models a reading list and leaves the catalog, query and sources unchanged.
+
 ### Explain a selection change
 
 Use `impact BEFORE.json AFTER.json QUERY.json --explain` to find every condition

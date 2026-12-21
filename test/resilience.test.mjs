@@ -47,3 +47,29 @@ test('resilience keeps coverage input bounds and rejects unknown tasks', () => {
   catalog.projects = Array.from({ length: 101 }, (_, n) => ({ ...catalog.projects[0], id: 'project-' + n }));
   assert.throws(() => coverageResilience(catalog, query, { tasks: ['shared'] }), /at most 100/);
 });
+
+test('pair losses consider surviving sources and skip single losses and prior gaps', () => {
+  const catalog = fixture();
+  catalog.projects[2].tasks.push('shared');
+  const query = normalizeQuery({ version: 1 }, catalog);
+  const request = { tasks: ['shared', 'only-alpha', 'outside'] };
+  const report = ids => coverageResilience(catalog, query, request, ids, { pairs: true });
+  assert.deepEqual(report([]).jointLosses, []);
+  assert.deepEqual(report(['gamma']).jointLosses, [{ projects: ['alpha', 'beta'], newlyMissingTasks: ['shared'] }]);
+  assert.deepEqual(report(['gamma', 'beta']).jointLosses, []);
+});
+
+test('restore solves all losses together and breaks ties by ID even at the catalog limit', () => {
+  const catalog = fixture();
+  const tasks = Array.from({ length: 10 }, (_, i) => 'task-' + i);
+  catalog.projects = Array.from({ length: 100 }, (_, n) => ({
+    ...catalog.projects[0], id: 'id-' + String(n).padStart(2, '0'), tasks: [tasks[n % 10]],
+  }));
+  const query = normalizeQuery({ version: 1 }, catalog);
+  const restore = ids => coverageResilience(catalog, query, { tasks }, ids, { restore: true }).scenario.restoration;
+  const ids = catalog.projects.map(p => p.id);
+  assert.deepEqual(restore(ids.slice(0, 5)), { minimumProjects: 0, projects: [] });
+  const plan = restore(ids.slice().reverse());
+  assert.equal(plan.minimumProjects, 10);
+  assert.deepEqual(plan.projects.map(p => p.id), ids.slice(0, 10));
+});
