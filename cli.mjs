@@ -16,17 +16,17 @@ const helpText = () => `Offline public project discovery ${packageVersion()} (No
   node cli.mjs show <project-id> [--json]
   node cli.mjs compare <id> <id> [up to 6 ids] [--json]
   node cli.mjs compare --query QUERY.json [--json]
-  node cli.mjs tasks [--json]
+  node cli.mjs tasks [--query QUERY.json] [--json]
   node cli.mjs shortlist <task-id...> [filters | --query QUERY.json] [--json]
 List/search filters: --category VALUE --runtime VALUE --privacy VALUE --task VALUE --fork yes|no
-Filters intersect. Invalid values print the available choices.
+Filters intersect. Use --runtime node,python for either runtime. Invalid values print the available choices.
 Search matches ordinary words as case-insensitive substrings. Hints suggest close terms and filters.
 Search, show, compare and related accept owner/name, repository URLs and exact assessed README links.
 No installs, network calls, telemetry or project execution.`;
 
 const usage = {
   validate: '', list: '[filters] [--json]', search: '<words...> [filters] [--json]',
-  show: '<project-id> [--json]', compare: '(<id> <id> [up to 6 ids] | --query QUERY.json) [--json]', tasks: '[--json]', shortlist: '<task-id...> [filters | --query QUERY.json] [--json]',
+  show: '<project-id> [--json]', compare: '(<id> <id> [up to 6 ids] | --query QUERY.json) [--json]', tasks: '[--query QUERY.json] [--json]', shortlist: '<task-id...> [filters | --query QUERY.json] [--json]',
   diagnose: 'QUERY.json [--words | --simplify | --at-least N]', handoff: 'QUERY.json NEW-PACKET.json', 'verify-handoff': 'PACKET.json EXPECTED-DIGEST',
   impact: 'BEFORE.json AFTER.json (QUERY.json [--tasks TASKS.json [--explain] | --explain | --after-query NEXT.json] | --batch BRIEFS.json [--tasks TASKS.json | --by-project | --continuity])', receipt: '', 'verify-receipt': 'RECEIPT.json [EXPECTED-DIGEST]',
   export: 'QUERY.json FORMAT NEW-OUTPUT (json, ndjson, csv, markdown, catalog or task-audit)', plan: 'QUERY.json TASKS.json MAX-PROJECTS [--require TASK]... [--include PROJECT]... [--alternatives] [--budgets] [--guarantees] [--members] [--relaxations]', page: 'QUERY.json SIZE [CURSOR]',
@@ -64,7 +64,7 @@ function main() {
   if (command === 'help' || command === '--help') { console.log(helpText() + '\nArtifact workflows (JSON output): ' + Object.keys(workflows).join(', ') + '\nSee docs/WORKFLOWS.md for contracts and examples.'); return; }
   if (!['validate', 'list', 'search', 'show', 'compare', 'tasks', 'shortlist'].includes(command)) throw new Error(`Unknown command.\n${helpText()}`);
   const catalog = loadCatalog(catalogPath);
-  const queryIndex = ['compare', 'shortlist'].includes(command) ? args.indexOf('--query') : -1;
+  const queryIndex = ['compare', 'shortlist', 'tasks'].includes(command) ? args.indexOf('--query') : -1;
   let queryFile;
   if (queryIndex !== -1) {
     queryFile = args[queryIndex + 1];
@@ -80,9 +80,11 @@ function main() {
     console.log(`Valid catalog: ${catalog.projects.length} projects (${catalog.projects.length - forks} owned, ${forks} fork${forks === 1 ? '' : 's'})`);
   }
   else if (command === 'tasks') {
-    if (positional.length || Object.keys(options).some(k => k !== 'json')) throw new Error('Tasks accepts only --json');
-    const tasks = taskIndex(catalog.projects);
-    console.log(options.json ? JSON.stringify(tasks, null, 2) : tasks.map(x => `${x.task}: ${x.projects.join(', ')}`).join('\n'));
+    if (positional.length || Object.keys(options).some(k => k !== 'json')) throw new Error('Tasks accepts only --query and --json');
+    const eligible = queryFile && new Set(workflows.query(catalog, [queryFile]).projects.map(p => p.id));
+    const tasks = taskIndex(catalog.projects, eligible);
+    console.log(options.json ? JSON.stringify(tasks, null, 2)
+      : tasks.map(x => `${x.task}: ${x.projects.join(', ') || 'no matching projects'}`).join('\n'));
   }
   else if (command === 'shortlist') {
     if (options.task) throw new Error('Supply shortlist tasks as positional ids, not --task');
