@@ -158,3 +158,14 @@ test('diagnose adds text suggestions without changing any existing field', () =>
   assert.deepEqual(textSuggestions(catalog, normalizeQuery({ version: 1, text: 'node paymnt', filters: {} }, catalog)), []);
   assert.deepEqual(diagnoseQuery(catalog, normalizeQuery({ version: 1 }, catalog)).textSuggestions, []);
 });
+
+test('spelling counts skip unusable terms and stop at the third ranked result', () => {
+  const calls = [];
+  const rows = [{ ...synthetic[0], summary: 'handbc handbe handba handbf handbb handbd' }];
+  const suggestions = spellingSuggestions('handbz', rows, term => {
+    calls.push(term);
+    return term === 'handbb' ? 0 : 2;
+  });
+  assert.deepEqual(calls, ['handba', 'handbb', 'handbc', 'handbd']);
+  assert.deepEqual(suggestions.map(r => r.term), ['handba', 'handbc', 'handbd']);
+});

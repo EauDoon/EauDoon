@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCatalog } from '../lib/catalog.mjs';
-import { normalizeQuery } from '../lib/query.mjs';
+import { normalizeQuery, runQuery } from '../lib/query.mjs';
 import { diagnoseQuery } from '../lib/diagnose.mjs';
 
 test('diagnosis explains no results without changing or relaxing exclusions', () => {
@@ -41,4 +41,25 @@ test('minimum changes account for projects beyond the first 50 near misses', () 
   const result = diagnoseQuery({...c, projects}, q);
   assert.equal(result.nearMisses.length, 50);
   assert.equal(result.minimalRelaxations[0].projects.length, 60);
+});
+
+test('all repair choices use the full ordered cohort without rescanning each subset', () => {
+  const seed = loadCatalog().projects[0];
+  let reads = 0;
+  const projects = Array.from({ length: 100 }, (_, n) => ({
+    ...seed, id: 'item-' + (99 - n), tasks: [n % 3 ? 'study' : 'edit'],
+    fork: n % 2 === 0, get summary() { reads++; return n % 5 ? 'guide' : 'book'; },
+  }));
+  const c = { projects };
+  const q = normalizeQuery({ version: 1, text: 'book', exclude: ['ITEM-0'], filters: {
+    fork: ['yes'], category: [seed.category], runtime: [seed.runtimes[0]],
+    privacy: [seed.privacy], task: ['edit'],
+  } }, c);
+  const result = diagnoseQuery(c, q, { minimum: 90, simplify: true });
+  assert.ok(reads < 1200);
+  assert.equal(result.nearMisses.length, 50);
+  assert.equal(result.target.choices[0].matchingIds.length, 99);
+  for (const choice of [...result.target.choices, ...result.equivalentQueries]) {
+    assert.deepEqual(choice.matchingIds, runQuery(c, choice.query).map(p => p.id));
+  }
 });
