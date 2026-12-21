@@ -46,6 +46,10 @@ Use `node cli.mjs batch BRIEFS.json --by-project` to review each matching projec
 
 Use `node cli.mjs batch BRIEFS.json --distinct` for a reading assignment where each project can be used once. The command matches as many briefs as possible. It considers briefs in file order and projects in catalog ID order. A later brief may move an earlier one to a different project without leaving it unmatched. Each assignment keeps its source and limits. Check `unassigned` for briefs that competed for the same projects and `emptyBriefs` for searches that returned nothing.
 
+Use `node cli.mjs batch BRIEFS.json --capacity 2` when one source may serve two briefs. Choose a whole number from 1 to 20. The assignment maximizes the number of matched briefs within that limit. It can move a flexible brief to another eligible source to make room for a narrower one. A limit of one gives the same result as `--distinct`.
+
+Run `node cli.mjs batch BRIEFS.json --conflicts` to find the groups competing for too few projects. Each group lists the affected briefs, all their eligible sources, the available slots and the shortfall. Empty searches stay separate. For example, two briefs limited to the same source compete for one slot even if a third brief can move to another project. Append `--conflicts` after `--capacity 2` to see which groups still need another option when each source can serve two briefs.
+
 Use `node cli.mjs batch BRIEFS.json --overlap` to spot redundant searches before distributing the list. Each nonempty intersection lists both brief IDs and the shared projects. A pair can match the same projects, one side can be a strict subset of the other, or the overlap can be partial. Results describe this snapshot only. Empty briefs are listed separately.
 
 ## See available filter choices
