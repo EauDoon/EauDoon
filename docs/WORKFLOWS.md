@@ -94,6 +94,14 @@ Use `--members` to check which projects you would need to read regardless of how
 
 If the project limit is fixed, add `--relaxations` to a plan with required tasks. For an infeasible plan, each option lists a smallest set of requirements to defer and one group that covers the rest. The example group respects the query, fixed projects and cap. Ties prefer greater overall coverage, then fewer projects, then ID order. No requirements change automatically. An empty list means the plan already works or the brief has no relevant projects.
 
+### Adjust a saved brief without changing its file
+
+Use `node cli.mjs diagnose QUERY.json --at-least 3` when the current selection has too few choices. The report lists every way to reach the target by dropping the fewest conditions. The target can be 1 to 1,000. If already met, the original query is returned. If impossible, `target.choices` is empty and `target.maximum` shows how many projects remain after exclusions.
+
+Use `node cli.mjs diagnose QUERY.json --simplify` to find the shortest forms that preserve exactly the same matching IDs on this snapshot. Inspect `equivalentQueries` before reusing one. A later catalog may produce different matches.
+
+Both modes treat the entire text as one condition and each filter group as one. Explicit exclusions always stay in place. Every choice includes a complete query and its matching IDs, even beyond the near-miss display limit.
+
 ## Export a selection
 
 `node cli.mjs export QUERY.json csv NEW-FILE.csv` writes the selected rows for a spreadsheet. `json` preserves the complete result and normalized query; `markdown` produces a shareable comparison table. Every format retains assessment provenance and project limits. CSV quotes every cell and prefixes formula-like leading characters with an apostrophe; spreadsheet import settings can still affect display.

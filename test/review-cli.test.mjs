@@ -348,6 +348,55 @@ test('resilience finds joint risks and the minimum recovery set without widening
   assert.equal(run(...args, ...lost, '--restore', '--restore').status, 1);
 }));
 
+test('diagnose finds every smallest expansion and shortest equivalent query while preserving exclusions', () => workspace(file => {
+  const c = loadCatalog();
+  c.projects = c.projects.slice(0, 5);
+  const rows = [[true, 'node', 'core', 'opal'], [true, 'python', 'side', 'opal'],
+    [false, 'node', 'side', 'opal'], [true, 'python', 'core', 'silver'], [true, 'node', 'core', 'opal']];
+  for (const [index, [fork, runtime, task, summary]] of rows.entries()) {
+    Object.assign(c.projects[index], { fork, runtimes: [runtime], tasks: [task], summary });
+  }
+  const excluded = c.projects[4].id;
+  const brief = { version: 1, text: 'opal', filters: { fork: ['yes'], runtime: ['node'], task: ['core'] }, exclude: [excluded] };
+  const args = ['--catalog', file('catalog.json', c), 'diagnose', file('query.json', brief)];
+  const original = parsed(...args);
+  assert.deepEqual(original.matchingIds, [c.projects[0].id]);
+  const { target, ...base } = parsed(...args, '--at-least', '3');
+  assert.deepEqual(base, original);
+  assert.equal(target.maximum, 4);
+  assert.equal(target.choices.length, 2);
+  assert.ok(target.choices.every(c => c.omittedConstraints.length === 3 && c.matchingIds.length === 3));
+  const simplified = parsed(...args, '--simplify').equivalentQueries;
+  assert.equal(simplified.length, 3);
+  for (const row of simplified) {
+    assert.deepEqual(row.matchingIds, original.matchingIds);
+    assert.equal(row.omittedConstraints.length, 2);
+  }
+  for (const row of [...target.choices, ...simplified]) {
+    assert.deepEqual(row.query.exclude, [excluded.toLowerCase()]);
+    const rerun = parsed(...args.slice(0, 2), 'query', file('proposal.json', row.query));
+    assert.deepEqual(rerun.projects.map(p => p.id), row.matchingIds);
+  }
+  assert.deepEqual(parsed(...args, '--at-least', '5').target.choices, []);
+  assert.deepEqual(parsed(...args, '--at-least', '1').target.choices[0].omittedConstraints, []);
+  assert.deepEqual(parsed(...args), original);
+  for (const value of ['0', '03', '-1', '1.5', '1001', '10000']) assert.equal(run(...args, '--at-least', value).status, 1);
+  assert.equal(run(...args, '--simplify', '--at-least', '2').status, 1);
+}));
+
+test('diagnosis includes candidates beyond the near-miss display limit', () => workspace(file => {
+  const c = loadCatalog();
+  c.projects = Array.from({ length: 52 }, (_, index) => {
+    const id = 'item-' + index, repository = 'https://github.com/EauDoon/' + id, revision = 'd'.repeat(40);
+    return { ...c.projects[0], id, repository, source: { revision, url: repository + '/blob/' + revision + '/README.md' } };
+  });
+  const args = ['--catalog', file('catalog.json', c), 'diagnose', file('q.json', { version: 1, text: 'no-match-zz' })];
+  const report = parsed(...args, '--at-least', '52');
+  assert.equal(report.nearMisses.length, 50);
+  assert.equal(report.target.choices[0].matchingIds.length, 52);
+  assert.deepEqual(parsed(...args, '--simplify').equivalentQueries[0].omittedConstraints, []);
+}));
+
 function impactFixture(file) {
   const snapshot = rows => {
     const catalog = loadCatalog();

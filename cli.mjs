@@ -27,7 +27,7 @@ No installs, network calls, telemetry or project execution.`;
 const usage = {
   validate: '', list: '[filters] [--json]', search: '<words...> [filters] [--json]',
   show: '<project-id> [--json]', compare: '(<id> <id> [up to 6 ids] | --query QUERY.json) [--json]', tasks: '[--json]', shortlist: '<task-id...> [filters | --query QUERY.json] [--json]',
-  diagnose: 'QUERY.json [--words]', handoff: 'QUERY.json NEW-PACKET.json', 'verify-handoff': 'PACKET.json EXPECTED-DIGEST',
+  diagnose: 'QUERY.json [--words | --simplify | --at-least N]', handoff: 'QUERY.json NEW-PACKET.json', 'verify-handoff': 'PACKET.json EXPECTED-DIGEST',
   impact: 'BEFORE.json AFTER.json (QUERY.json [--tasks TASKS.json [--explain] | --explain | --after-query NEXT.json] | --batch BRIEFS.json [--tasks TASKS.json | --by-project | --continuity])', receipt: '', 'verify-receipt': 'RECEIPT.json [EXPECTED-DIGEST]',
   export: 'QUERY.json FORMAT NEW-OUTPUT (json, ndjson, csv, markdown, catalog or task-audit)', plan: 'QUERY.json TASKS.json MAX-PROJECTS [--require TASK]... [--include PROJECT]... [--alternatives] [--budgets] [--guarantees] [--members] [--relaxations]', page: 'QUERY.json SIZE [CURSOR]',
   related: 'PROJECT-ID [--query QUERY.json]', facets: 'QUERY.json [--toggle]', query: 'QUERY.json', inventory: 'PUBLIC-INVENTORY.json',
