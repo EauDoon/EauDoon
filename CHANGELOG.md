@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Limit how many briefs can use each source and find groups competing for too few eligible projects.
+
 - Find projects shared by every optimal plan and preview the smallest task deferrals that would fit a fixed project limit.
 
 - Remove the worked examples line under the project tiles on the profile README.

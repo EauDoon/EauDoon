@@ -456,6 +456,33 @@ test('distinct readings move flexible briefs and separate competition from empty
   assert.equal(run('batch', input, '--minimum', '--distinct').status, 1);
 }));
 
+test('batch capacity reassigns flexible briefs and locates competing groups without empty searches', () => workspace(file => {
+  const projects = loadCatalog().projects;
+  const [a, b, c] = projects.slice(0, 3).map(p => p.id);
+  const row = (id, keep) => ({ id, query: { version: 1, exclude: projects.filter(p => !keep.includes(p.id)).map(p => p.id) } });
+  const queries = [row('flex', [a, b]), row('first', [a]), row('late', [a]), row('other', [c]), row('nil', [])];
+  const input = file('briefs.json', { version: 1, queries });
+  const one = parsed('batch', input, '--conflicts');
+  assert.deepEqual(one.conflicts, [{ briefs: ['first', 'late'], projects: [a], slots: 1, shortfall: 1 }]);
+  assert.deepEqual(parsed('batch', input, '--capacity', '1'), parsed('batch', input, '--distinct'));
+  const two = parsed('batch', input, '--capacity', '2', '--conflicts');
+  assert.deepEqual(two.assignments.map(p => p.id), [b, a, a, c]);
+  assert.deepEqual(two.conflicts, []);
+  assert.deepEqual(two.unassigned, []);
+  assert.deepEqual(two.emptyBriefs, ['nil']);
+  const more = file('more.json', { version: 1, queries: [...queries, row('again', [a]), row('third', [c])] });
+  const blocked = parsed('batch', more, '--conflicts');
+  assert.deepEqual(blocked.conflicts.map(g => g.shortfall), [2, 1]);
+  assert.deepEqual(blocked.conflicts[0].briefs, ['first', 'late', 'again']);
+  assert.deepEqual(parsed('batch', more, '--capacity', '2', '--conflicts').conflicts,
+    [{ briefs: ['first', 'late', 'again'], projects: [a], slots: 2, shortfall: 1 }]);
+  for (const invalid of [[], ['0'], ['2.5'], ['21'], ['2', '--distinct']]) {
+    const result = run('batch', input, '--capacity', ...invalid);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+  }
+}));
+
 test('overlap compares nonempty pairs in order and retains exact shared project ids', () => workspace(file => {
   const [a, b, c] = ['agent-action-stack', 'agent-team-os', 'blitz'];
   const queries = [[a], [a, b], [a], [b, c], []].map((keep, i) => ({
