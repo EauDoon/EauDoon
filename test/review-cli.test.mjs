@@ -790,3 +790,44 @@ test('batch project impact groups overlap and keeps changed sources that still m
   assert.equal(gamma.beforeRevision, null);
   assert.deepEqual(parsed('impact', before, before, '--batch', batch, '--by-project').projects, []);
 }));
+
+test('automatic capacity explains the lower limit and separates empty searches', () => workspace(file => {
+  const projects = loadCatalog().projects;
+  const [a, b] = projects.map(p => p.id);
+  const row = (id, keep) => ({ id, query: { version: 1, exclude: projects.filter(p => !keep.includes(p.id)).map(p => p.id) } });
+  const fixed = Array.from({ length: 5 }, (_, i) => row('read' + i, [a]));
+  const nil = row('nil', []);
+  const input = file('auto.json', { version: 1, queries: [row('flex', [a, b]), ...fixed, nil] });
+  const result = parsed('batch', input, '--capacity', 'auto');
+  assert.equal(result.capacity, 5);
+  assert.deepEqual(result.emptyBriefs, ['nil']);
+  assert.deepEqual(result.assignments.map(p => p.id), [b, a, a, a, a, a]);
+  assert.equal(result.lowerLimit.capacity, 4);
+  assert.deepEqual(result.lowerLimit.conflicts, parsed('batch', input, '--capacity', '4', '--conflicts').conflicts);
+  for (const [brief, cap] of [[nil, null], [fixed[0], 1]]) {
+    const one = file('one-' + brief.id + '.json', { version: 1, queries: [brief] });
+    const answer = parsed('batch', one, '--capacity', 'auto');
+    assert.equal(answer.capacity, cap);
+    assert.equal(answer.lowerLimit, null);
+  }
+}));
+
+test('fallbacks preserve original assignments through a chain and identify blocked pairs', () => workspace(file => {
+  const projects = loadCatalog().projects;
+  const [a, b, c, d, e] = projects.map(p => p.id).sort((x, y) => x.toLowerCase() < y.toLowerCase() ? -1 : 1);
+  const queries = [[a,b], [b,c], [d,e], [d,e], [e], []].map((keep, i) => ({
+    id: 'brief' + i, query: { version: 1, exclude: projects.filter(p => !keep.includes(p.id)).map(p => p.id) },
+  }));
+  const input = file('read.json', { version: 1, queries });
+  const { fallbacks, ...base } = parsed('batch', input, '--fallbacks');
+  assert.deepEqual(base, parsed('batch', input, '--distinct'));
+  assert.equal(fallbacks.length, 4);
+  assert.deepEqual(fallbacks[0].moves.map(m => [m.brief, m.id]), [['brief0', b], ['brief1', c]]);
+  assert.deepEqual(fallbacks[1].moves.map(m => m.id), [c]);
+  for (const row of fallbacks.slice(2)) {
+    assert.equal(row.recoverable, false);
+    assert.deepEqual(row.moves, []);
+    assert.deepEqual(row.blockedBriefs.sort(), ['brief2', 'brief3']);
+  }
+  assert.equal(run('batch', input, '--fallbacks', '--capacity', '2').status, 1);
+}));
