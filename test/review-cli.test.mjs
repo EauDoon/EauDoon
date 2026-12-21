@@ -414,6 +414,56 @@ test('related alternatives respect exclusions even when the named project is exc
   assert.equal(run('related', anchor, '--query', file('bad.json', {})).status, 1);
 }));
 
+test('task deadlines follow the last current source and keep excluded evidence out', () => workspace(file => {
+  const c = loadCatalog();
+  c.projects = c.projects.slice(0, 6);
+  const [a,b,d,e,f,x] = c.projects;
+  Object.assign(a, { tasks: ['shared', 'edge'], lastAudited: '2024-02-23' });
+  Object.assign(b, { tasks: ['shared'], lastAudited: '2024-02-29' });
+  Object.assign(d, { tasks: ['old'], lastAudited: '2024-02-22' });
+  e.tasks = ['old']; delete e.lastAudited;
+  Object.assign(f, { tasks: ['old', 'edge'], lastAudited: '2024-03-02' });
+  Object.assign(x, { tasks: ['old', 'missing'], lastAudited: '2024-03-01' });
+  const args = ['--catalog', file('snapshot.json', c), 'freshness', '2024-03-01', '7'];
+  const query = file('q.json', { version: 1, exclude: [x.id] });
+  const tasks = file('t.json', { tasks: ['edge', 'shared', 'old', 'missing'] });
+  const report = parsed(...args, '--query', query, '--tasks', tasks);
+  assert.deepEqual(report.taskDeadlines.map(r => r.daysUntilGap), [1, 7, null, null]);
+  assert.deepEqual(report.taskDeadlines.map(r => r.status), ['covered', 'covered', 'review-needed', 'missing']);
+  assert.deepEqual(report.taskDeadlines[0].current, [a.id]);
+  assert.deepEqual(report.taskDeadlines[0].review, [f.id]);
+  assert.deepEqual(report.taskDeadlines[2].review, [d.id, e.id, f.id]);
+  assert.equal(run(...args, '--tasks', tasks).status, 1);
+  assert.equal(run(...args, '--query', query, '--tasks', file('bad.json', null)).status, 1);
+}));
+
+test('batch audit queues shared due sources once and prioritizes briefs without a current entry', () => workspace(file => {
+  const c = loadCatalog();
+  c.projects = c.projects.slice(0, 4);
+  const [a,b,d,x] = c.projects;
+  a.lastAudited = '2024-02-23';
+  delete b.lastAudited;
+  d.lastAudited = '2024-03-01';
+  x.lastAudited = '2024-03-02';
+  const args = ['--catalog', file('snapshot.json', c), 'freshness', '2024-03-01', '0'];
+  const batch = file('batch.json', { version: 1, queries: [
+    { id: 'shared', query: { version: 1, exclude: [x.id] } },
+    { id: 'both', query: { version: 1, exclude: [d.id, x.id] } },
+    { id: 'only-b', query: { version: 1, exclude: [a.id, d.id, x.id] } },
+    { id: 'none', query: { version: 1, text: 'zz-no-match' } },
+  ] });
+  const result = parsed(...args, '--batch', batch);
+  assert.deepEqual(result.emptyBriefs, ['none']);
+  assert.deepEqual(result.noCurrentSources, ['both', 'only-b']);
+  assert.deepEqual(result.reviewQueue.map(r => r.id), [b.id, a.id]);
+  assert.deepEqual(result.reviewQueue[0].uncovered, ['both', 'only-b']);
+  assert.deepEqual(result.reviewQueue[1].briefs, ['shared', 'both']);
+  assert.equal(result.reviewQueue[0].source, b.source.url);
+  assert.equal(result.catalogDigest, parsed(...args).catalogDigest);
+  assert.equal(run(...args, '--batch', batch, '--query', batch).status, 1);
+  assert.equal(run(...args, '--batch', file('bad.json', { version: 1, queries: [] })).status, 1);
+}));
+
 test('brief freshness separates a current catalog from overdue, future and undated sources', () => workspace(file => {
   const catalog = loadCatalog();
   catalog.projects = catalog.projects.slice(0, 5);
