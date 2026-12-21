@@ -17,6 +17,50 @@ function workspace(fn) {
   finally { for (const name of readdirSync(dir)) unlinkSync(join(dir, name)); rmdirSync(dir); }
 }
 
+function readingBatch(file, choices) {
+  const ids = loadCatalog().projects.map(p => p.id);
+  return file('briefs.json', { version: 1, queries: choices.map((allowed, index) => ({
+    id: 'b' + index, query: { version: 1, exclude: ids.filter(id => !allowed.includes(id)) },
+  })) });
+}
+
+test('minimum review skips a broad source that would require two more reviews', () => workspace(file => {
+  const [a, b, c] = loadCatalog().projects.map(p => p.id).sort().slice(0, 3);
+  const input = readingBatch(file, [[a, b], [a, b], [a, c], [a, c], [b], [c], []]);
+  const args = ['freshness', '2000-01-01', '1', '--batch', input];
+  const { minimumReview, ...base } = parsed(...args, '--minimum');
+  assert.deepEqual(base, parsed(...args));
+  assert.deepEqual(base.emptyBriefs, ['b6']);
+  assert.equal(base.reviewQueue[0].id, a);
+  assert.deepEqual(minimumReview.map(p => p.id), [b, c]);
+  assert.deepEqual(minimumReview.flatMap(p => p.uncovered).sort(), ['b0', 'b1', 'b2', 'b3', 'b4', 'b5']);
+  const empty = readingBatch(file, [[]]);
+  assert.deepEqual(parsed('freshness', '2000-01-01', '1', '--batch', empty, '--minimum').minimumReview, []);
+  assert.equal(run(...args, '--minimum', 'extra').status, 1);
+}));
+
+test('shared reading recovery moves all displaced readers or reports the full shortfall', () => workspace(file => {
+  const [a, b, c] = loadCatalog().projects.map(p => p.id).sort().slice(0, 3);
+  const input = readingBatch(file, [[a, b], [a, b], [c], [c], [c], []]);
+  const args = ['batch', input, '--capacity', '2'];
+  const { fallbacks, ...base } = parsed(...args, '--fallbacks');
+  assert.deepEqual(base, parsed(...args));
+  assert.deepEqual(base.unassigned, ['b4']);
+  assert.deepEqual(base.emptyBriefs, ['b5']);
+  assert.equal(fallbacks.length, 2);
+  const [works, blocked] = fallbacks;
+  assert.equal(works.removed, a);
+  assert.equal(works.recoverable, true);
+  assert.deepEqual(works.moves.map(m => [m.brief, m.id]), [['b0', b], ['b1', b]]);
+  assert.equal(blocked.removed, c);
+  assert.equal(blocked.recoverable, false);
+  assert.equal(blocked.shortfall, 2);
+  assert.deepEqual(blocked.moves, []);
+  assert.deepEqual(blocked.conflicts.flatMap(group => group.briefs), ['b2', 'b3']);
+  assert.deepEqual(parsed('batch', input, '--capacity', '1', '--fallbacks'), parsed('batch', input, '--fallbacks'));
+  assert.equal(run('batch', input, '--capacity', '21', '--fallbacks').status, 1);
+}));
+
 test('locating a repository returns its normal page with working neighbors', () => workspace(file => {
   const query = file('all.json', { version: 1 });
   const all = parsed('query', query).projects;
