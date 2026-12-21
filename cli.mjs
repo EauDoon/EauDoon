@@ -34,7 +34,7 @@ const usage = {
   'save-query': 'NEW-QUERY.json [words...] [filters] [--exclude PROJECT]...',
   batch: 'BRIEFS.json [--by-project | --minimum | --distinct | --overlap | --conflicts | --capacity N [--conflicts]]',
   coverage: 'QUERY.json TASKS.json',
-  resilience: 'QUERY.json TASKS.json [--without PROJECT]...',
+  resilience: 'QUERY.json TASKS.json [--without PROJECT]... [--pairs] [--restore]',
   'compare-queries': 'BEFORE-QUERY.json AFTER-QUERY.json',
   freshness: 'AS-OF-DATE MAXIMUM-DAYS [--query QUERY.json]',
 };

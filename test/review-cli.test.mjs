@@ -328,6 +328,26 @@ test('joint source losses preserve pre-existing gaps and identify the last remai
   assert.equal(run(...args, '--without').status, 1);
 }));
 
+test('resilience finds joint risks and the minimum recovery set without widening the brief', () => workspace(file => {
+  const c = loadCatalog();
+  c.projects = c.projects.slice(0, 7);
+  const rows = [['a','b','c','d'], ['a','b','e'], ['c','d','f'], ['e'], ['f'], ['z'], ['a','b','c','d','e','f','gap']];
+  c.projects.forEach((p, i) => { p.tasks = rows[i]; });
+  const ids = c.projects.map(p => p.id);
+  const args = ['--catalog', file('local.json', c), 'resilience',
+    file('q.json', { version: 1, exclude: [ids[6]] }), file('t.json', { tasks: [...'abcdefz', 'gap'] })];
+  const pairs = parsed(...args, '--pairs').jointLosses;
+  assert.deepEqual(pairs.map(p => p.newlyMissingTasks), [['a','b'], ['c','d'], ['e'], ['f']]);
+  const lost = ids.slice(0, 5).flatMap(id => ['--without', id]);
+  const result = parsed(...args, '--restore', ...lost, '--pairs');
+  assert.deepEqual(result.jointLosses, []);
+  assert.deepEqual(result.missingTasks, ['gap']);
+  assert.deepEqual(result.scenario.restoration.projects.map(p => p.id), ids.slice(1, 3).sort());
+  assert.equal(run(...args, '--restore').status, 1);
+  assert.equal(run(...args, '--pairs', '--pairs').status, 1);
+  assert.equal(run(...args, ...lost, '--restore', '--restore').status, 1);
+}));
+
 function impactFixture(file) {
   const snapshot = rows => {
     const catalog = loadCatalog();
