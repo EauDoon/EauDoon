@@ -11,6 +11,9 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Jump to the result page containing a project and preview which projects would enter or leave after a filter change.
+- Search across runtime alternatives and see which tasks a saved selection leaves uncovered.
+
 - Build the task directory in one pass over sorted projects, skip directory construction for shortlists and reuse one query ID throughout CSV export.
 
 - Reduce repeated project lookups in impact explanations and task scans when comparing groups in the coverage planner.

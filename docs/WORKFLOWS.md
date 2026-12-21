@@ -62,9 +62,13 @@ Use `node cli.mjs batch BRIEFS.json --overlap` to spot redundant searches before
 
 When a brief already accepts several values, run `node cli.mjs facets docs/examples/local-evidence.query.json --toggle` before editing. Each count now predicts the total after adding or removing just that choice. A project matching both Node and Python stays in the results when you remove Python. Removing the last choice clears the field. Adding the first choice narrows an unrestricted field. At 20 choices the remaining options show `action: "limit"` and a null count. Other fields, text and exclusions stay in force.
 
+A count can stay the same while the projects change. Run `node cli.mjs facets QUERY.json --preview runtime node` to see the IDs in `preview.added` and `preview.removed` alongside the resulting normalized query. This replaces the runtime filter. Put `--toggle` before `--preview` to add or remove just one value. The saved file stays unchanged.
+
 ## Read results a page at a time
 
 `node cli.mjs page QUERY.json 5` returns up to five projects in stable id order, total count and `next`/`previous` cursors. Pass the returned cursor as the third argument to move pages. Sizes from 1 to 100 are accepted. A cursor is tied to the exact catalog content, normalized brief and page size; changing any of those requires starting again. Cursors are navigation hints, not signatures or authorization tokens. No result state is stored on disk.
+
+If you know a project in the selection, use `node cli.mjs page QUERY.json 5 --locate mandatebound` to open its page directly. The command also accepts a repository link and preserves the usual page boundaries and both navigation directions. A project outside the brief gives exit 1. Use either a cursor or `--locate` in a single request.
 
 ## Find alternatives within a brief
 
