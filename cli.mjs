@@ -36,7 +36,7 @@ const usage = {
   coverage: 'QUERY.json TASKS.json',
   resilience: 'QUERY.json TASKS.json [--without PROJECT]... [--pairs] [--restore]',
   'compare-queries': 'BEFORE-QUERY.json AFTER-QUERY.json',
-  freshness: 'AS-OF-DATE MAXIMUM-DAYS [--query QUERY.json]',
+  freshness: 'AS-OF-DATE MAXIMUM-DAYS [--batch BRIEFS.json | --query QUERY.json [--tasks TASKS.json]]',
 };
 
 function main() {
