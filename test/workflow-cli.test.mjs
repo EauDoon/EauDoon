@@ -17,6 +17,38 @@ function workspace(fn) {
   finally { for (const name of readdirSync(dir)) unlinkSync(join(dir, name)); rmdirSync(dir); }
 }
 
+test('locating a repository returns its normal page with working neighbors', () => workspace(file => {
+  const query = file('all.json', { version: 1 });
+  const all = parsed('query', query).projects;
+  const target = all[5];
+  const page = parsed('page', query, '4', '--locate', target.repository);
+  assert.equal(page.offset, 4);
+  assert.deepEqual(page.projects, all.slice(4, 8));
+  assert.deepEqual(parsed('page', query, '4', page.previous).projects, all.slice(0, 4));
+  assert.deepEqual(parsed('page', query, '4', page.next).projects, all.slice(8, 12));
+  const excluded = file('excluded.json', { version: 1, exclude: [target.id] });
+  assert.equal(run('page', excluded, '4', '--locate', target.id).status, 1);
+  assert.equal(run('page', query, '4', '--locate').status, 1);
+}));
+
+test('facet preview identifies swaps and respects exclusions when clearing the last choice', () => workspace(file => {
+  const { projects } = loadCatalog();
+  const excluded = projects[0].id;
+  const q = file('query.json', { version: 1, filters: { runtime: ['python'] }, exclude: [excluded] });
+  const eligible = projects.filter(p => p.id !== excluded);
+  const only = (a, b) => eligible.filter(p => p.runtimes.includes(a) && !p.runtimes.includes(b)).map(p => p.id).sort();
+  const swap = parsed('facets', q, '--preview', 'runtime', 'node').preview;
+  assert.deepEqual(swap.added, only('node', 'python'));
+  assert.deepEqual(swap.removed, only('python', 'node'));
+  const clear = parsed('facets', q, '--toggle', '--preview', 'runtime', 'python').preview;
+  assert.deepEqual(clear.added, eligible.filter(p => !p.runtimes.includes('python')).map(p => p.id).sort());
+  assert.deepEqual(clear.removed, []);
+  assert.deepEqual(clear.query.filters, {});
+  for (const args of [['runtime', 'ruby'], ['unknown', 'node'], ['runtime']]) {
+    assert.equal(run('facets', q, '--preview', ...args).status, 1);
+  }
+}));
+
 test('runtime alternatives produce a single filtered union', () => {
   const { projects } = loadCatalog();
   const eligible = projects.filter(p => p.runtimes.includes('node') || p.runtimes.includes('python'));
