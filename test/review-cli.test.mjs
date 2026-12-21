@@ -497,6 +497,30 @@ test('guarantees account for ties beyond the five alternative limit', () => work
   assert.equal(parsed(...args, '--require', 'red', '--require', 'blue').guarantees, null);
 }));
 
+test('plan identifies unavoidable projects and minimal task deferrals under the same cap', () => workspace(file => {
+  const catalog = loadCatalog();
+  catalog.projects = catalog.projects.slice(0, 8).map((p, i) => ({ ...p, tasks: [i ? 'beta' : 'alpha'] }));
+  const fixed = catalog.projects[0].id;
+  const args = ['--catalog', file('snapshot.json', catalog), 'plan', file('brief.json', { version: 1 }),
+    file('tasks.json', { tasks: ['alpha', 'beta'] })];
+  const { members, ...base } = parsed(...args, '2', '--members');
+  assert.deepEqual(base, parsed(...args, '2'));
+  assert.equal(members.planCount, 7);
+  assert.deepEqual(members.projects.filter(p => p.inEveryPlan), [{ id: fixed, plans: 7, inEveryPlan: true }]);
+  assert.equal(members.projects.filter(p => p.plans === 1).length, 7);
+  const blocked = ['1', '--require', 'alpha', '--require', 'beta', '--relaxations', '--members'];
+  const report = parsed(...args, ...blocked);
+  assert.equal(report.requirementsMet, false);
+  assert.deepEqual(report.projects, []);
+  assert.equal(report.members, null);
+  assert.deepEqual(report.relaxations.map(r => r.defer[0]).sort(), ['alpha', 'beta']);
+  assert.deepEqual(parsed(...args, ...blocked, '--include', fixed).relaxations,
+    [{ defer: ['beta'], projectIds: [fixed], coveredTasks: ['alpha'] }]);
+  assert.deepEqual(parsed(...args, '2', '--require', 'beta', '--relaxations').relaxations, []);
+  assert.equal(run(...args, ...blocked, '--members').status, 1);
+  assert.equal(run(...args, ...blocked, '--relaxations').status, 1);
+}));
+
 test('selection catalogs round trip through the installed command and require a match', () => workspace(file => {
   const catalog = loadCatalog();
   const query = file('q.json', { version: 1, exclude: catalog.projects.slice(1).map(p => p.id) });
