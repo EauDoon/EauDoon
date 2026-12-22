@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Compare two to six chosen projects within a saved query and limit a shortlist to projects covering every requested task.
+
 - Find the smallest set of sources to reassess across briefs without a current audit.
 - Replan a shared reading assignment after losing a project, or see how many readers would lack a slot.
 
