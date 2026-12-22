@@ -222,6 +222,33 @@ test('a saved README link replays with its exact pin, filters and exclusions', (
   assert.equal(parsed('verify-handoff', packet, digest).projectCount, 1);
 }));
 
+test('compare an explicit subset without crossing saved exclusions', () => workspace(file => {
+  const query = file('all.json', {version:1, exclude:['hermes-parallel-followups']});
+  const args = ['compare','--query',query,'--select'];
+  const ids = ['operator-labs','agent-team-os'];
+  assert.deepEqual(parsed(...args, ...ids, '--json').projects.map(p => p.id), ids);
+  assert.equal(run(...args, ...ids).stdout, run('compare', ...ids).stdout);
+  for (const choices of [[], [ids[0]], [ids[0], ids[0]], [ids[0], 'hermes-parallel-followups']]) {
+    const result = run(...args, ...choices);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+  }
+  assert.equal(run('compare', '--select', ...ids).status, 1);
+}));
+
+test('shortlist can require one project to cover every requested task', () => workspace(file => {
+  const tasks = ['replay-evidence', 'gate-actions'];
+  const args = ['shortlist', ...tasks, '--require-all'];
+  const result = parsed(...args, '--json');
+  assert.deepEqual(result.requiredTasks, tasks);
+  assert.deepEqual(result.matches.map(m => m.project.id), ['consequence-rail']);
+  const query = file('exclude.json', {version:1, exclude:['consequence-rail']});
+  assert.deepEqual(parsed(...args, '--query', query, '--json').matches, []);
+  assert.match(run(...args, '--query', query).stdout, /No projects match/);
+  assert.equal(run(...args, '--require-all').status, 1);
+  assert.equal(run(...args, 'no-such-task').status, 1);
+}));
+
 test('compare uses the entire saved selection or refuses it', () => workspace(file => {
   const query = file('publishing.json', { version: 1, filters: { category: ['publishing'] } });
   const ids = ['connect.md', 'llms-txt-personal-site'];
