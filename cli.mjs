@@ -15,9 +15,9 @@ const helpText = () => `Offline public project discovery ${packageVersion()} (No
   node cli.mjs search <words...> [--json]
   node cli.mjs show <project-id> [--json]
   node cli.mjs compare <id> <id> [up to 6 ids] [--json]
-  node cli.mjs compare --query QUERY.json [--json]
+  node cli.mjs compare --query QUERY.json [--select ID ID ...] [--json]
   node cli.mjs tasks [--query QUERY.json] [--json]
-  node cli.mjs shortlist <task-id...> [filters | --query QUERY.json] [--json]
+  node cli.mjs shortlist <task-id...> [filters | --query QUERY.json] [--require-all] [--json]
 List/search filters: --category VALUE --runtime VALUE --privacy VALUE --task VALUE --fork yes|no
 Filters intersect. Use --runtime node,python for either runtime. Invalid values print the available choices.
 Search matches ordinary words as case-insensitive substrings. Hints suggest close terms and filters.
@@ -26,7 +26,7 @@ No installs, network calls, telemetry or project execution.`;
 
 const usage = {
   validate: '', list: '[filters] [--json]', search: '<words...> [filters] [--json]',
-  show: '<project-id> [--json]', compare: '(<id> <id> [up to 6 ids] | --query QUERY.json) [--json]', tasks: '[--query QUERY.json] [--json]', shortlist: '<task-id...> [filters | --query QUERY.json] [--json]',
+  show: '<project-id> [--json]', compare: '(<id> <id> [up to 6 ids] | --query QUERY.json [--select ID ID ...]) [--json]', tasks: '[--query QUERY.json] [--json]', shortlist: '<task-id...> [filters | --query QUERY.json] [--require-all] [--json]',
   diagnose: 'QUERY.json [--words | --simplify | --at-least N]', handoff: 'QUERY.json NEW-PACKET.json', 'verify-handoff': 'PACKET.json EXPECTED-DIGEST',
   impact: 'BEFORE.json AFTER.json (QUERY.json [--tasks TASKS.json [--explain] | --explain | --after-query NEXT.json] | --batch BRIEFS.json [--tasks TASKS.json | --by-project | --continuity])', receipt: '', 'verify-receipt': 'RECEIPT.json [EXPECTED-DIGEST]',
   export: 'QUERY.json FORMAT NEW-OUTPUT (json, ndjson, csv, markdown, catalog or task-audit)', plan: 'QUERY.json TASKS.json MAX-PROJECTS [--require TASK]... [--include PROJECT]... [--alternatives] [--budgets] [--guarantees] [--members] [--relaxations]', page: 'QUERY.json SIZE [CURSOR | --locate PROJECT]',
@@ -71,6 +71,13 @@ function main() {
     if (!queryFile || queryFile.startsWith('-')) throw new Error('Supply a saved query file after --query');
     args.splice(queryIndex, 2);
   }
+  const select = command === 'compare' && args.includes('--select');
+  const requireAll = command === 'shortlist' && args.includes('--require-all');
+  if (select) {
+    if (!queryFile) throw new Error('--select requires a saved query');
+    args.splice(args.indexOf('--select'), 1);
+  }
+  if (requireAll) args.splice(args.indexOf('--require-all'), 1);
   const { options, positional } = parseOptions(args, catalog.projects);
   if (['validate', 'list'].includes(command) && positional.length || command === 'validate' && Object.keys(options).length || command === 'search' && !positional.join(' ').trim() || command === 'show' && (positional.length !== 1 || Object.keys(options).some(k => k !== 'json'))) throw new Error(`Invalid arguments.\n${helpText()}`);
   if (command === 'validate') {
@@ -94,18 +101,20 @@ function main() {
     // Validate task IDs against the full catalog. A known task missing
     // from the selected projects is a coverage gap, even in an empty brief.
     const matches = shortlist(catalog.projects, positional, options)
-      .filter(match => !eligible || eligible.has(match.project.id));
+      .filter(match => (!eligible || eligible.has(match.project.id)) &&
+        (!requireAll || !match.missingTasks.length));
     const note = 'Ordered by declared task coverage, then id. Matching is not a quality score or deployment recommendation.';
-    console.log(options.json ? JSON.stringify({ assessedOn: catalog.assessedOn, ...(selection && { query: selection.query }), note, matches }, null, 2) : `${note}\n\n${matches.length ? matches.map(m => `${m.project.id}\n  Matches: ${m.matchedTasks.join(', ')}\n  Missing: ${m.missingTasks.join(', ') || 'none'}\n  Limit: ${m.project.boundary}`).join('\n\n') : 'No projects match.'}`);
+    console.log(options.json ? JSON.stringify({ assessedOn: catalog.assessedOn, ...(selection && { query: selection.query }), ...(requireAll && { requiredTasks: positional }), note, matches }, null, 2) : `${note}\n\n${matches.length ? matches.map(m => `${m.project.id}\n  Matches: ${m.matchedTasks.join(', ')}\n  Missing: ${m.missingTasks.join(', ') || 'none'}\n  Limit: ${m.project.boundary}`).join('\n\n') : 'No projects match.'}`);
   }
   else if (command === 'compare') {
     if (Object.keys(options).some(k => k !== 'json')) throw new Error('Compare accepts only --query and --json');
-    if (queryFile && positional.length) throw new Error('Choose either project ids or a saved query');
-    const ids = queryFile ? workflows.query(catalog, [queryFile]).projects.map(p => p.id) : positional;
-    if (queryFile && (ids.length < 2 || ids.length > 6)) {
+    if (queryFile && positional.length && !select) throw new Error('Use --select to compare members of a query');
+    const available = queryFile ? workflows.query(catalog, [queryFile]).projects : catalog.projects;
+    const ids = queryFile && !select ? available.map(p => p.id) : positional;
+    if (queryFile && !select && (ids.length < 2 || ids.length > 6)) {
       throw new Error(`Query matched ${ids.length} projects. Adjust the query to compare 2 to 6 projects.`);
     }
-    const projects = compare(catalog.projects, ids);
+    const projects = compare(available, ids);
     console.log(options.json ? JSON.stringify({ assessedOn: catalog.assessedOn, projects }, null, 2) : `Static assessment: ${catalog.assessedOn}\n\n${renderComparison(projects)}`);
   }
   else if (command === 'show') {
