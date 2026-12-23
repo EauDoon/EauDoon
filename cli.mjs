@@ -29,7 +29,7 @@ const usage = {
   show: '<project-id> [--json]', compare: '(<id> <id> [up to 6 ids] | --query QUERY.json [--select ID ID ...]) [--json]', tasks: '[--query QUERY.json] [--json]', shortlist: '<task-id...> [filters | --query QUERY.json] [--require-all] [--json]',
   diagnose: 'QUERY.json [--words | --simplify | --at-least N]', handoff: 'QUERY.json NEW-PACKET.json', 'verify-handoff': 'PACKET.json EXPECTED-DIGEST',
   impact: 'BEFORE.json AFTER.json (QUERY.json [--tasks TASKS.json [--explain] | --explain | --after-query NEXT.json] | --batch BRIEFS.json [--tasks TASKS.json | --by-project | --continuity])', receipt: '', 'verify-receipt': 'RECEIPT.json [EXPECTED-DIGEST]',
-  export: 'QUERY.json FORMAT NEW-OUTPUT (json, ndjson, csv, markdown, catalog or task-audit)', plan: 'QUERY.json TASKS.json MAX-PROJECTS [--require TASK]... [--include PROJECT]... [--alternatives] [--budgets] [--guarantees] [--members] [--relaxations]', page: 'QUERY.json SIZE [CURSOR | --locate PROJECT]',
+  export: 'QUERY.json FORMAT NEW-OUTPUT (json, ndjson, csv, markdown, catalog or task-audit)', plan: 'QUERY.json TASKS.json MAX-PROJECTS [--require TASK]... [--prefer TASK]... [--backups] [--include PROJECT]... [--alternatives] [--budgets] [--guarantees] [--members] [--relaxations]', page: 'QUERY.json SIZE [CURSOR | --locate PROJECT]',
   related: 'PROJECT-ID [filters | --query QUERY.json]', facets: 'QUERY.json [--toggle] [--preview FIELD VALUE]', query: 'QUERY.json', inventory: 'PUBLIC-INVENTORY.json',
   'save-query': 'NEW-QUERY.json [words...] [filters] [--exclude PROJECT]...',
   batch: 'BRIEFS.json [--by-project | --minimum | --distinct | --overlap | --fallbacks | --conflicts | --capacity auto | --capacity N [--conflicts | --fallbacks]]',

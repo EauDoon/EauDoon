@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Break planning ties with preferred tasks and use spare review slots to find backup projects for single-source tasks.
+
 - Recognize pasted HTTPS clone and README-tab links. Show eligible replacements when a selected comparison project falls outside a saved brief.
 
 - Find a smallest covering group after an empty strict shortlist and filter related projects directly by runtime, privacy, category, task or fork status.
