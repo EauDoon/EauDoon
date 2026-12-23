@@ -1,16 +1,18 @@
-import { readBoundedBytes, loadCatalog, errorMessage } from '../lib/catalog.mjs';
+import { readBoundedBytes, errorMessage } from '../lib/catalog.mjs';
+import { evidenceSource } from '../lib/evidence-source.mjs';
 import { saveNew } from '../lib/write-artifact.mjs';
 import { hashBytes } from '../lib/renewal.mjs';
 import { assessPublication } from '../lib/publication.mjs';
 import { renderPublication } from '../lib/publication-reader.mjs';
 
-const usage=`Usage: node scripts/publication.mjs COMMAND
+const usage=`Usage: node scripts/publication.mjs [--evidence DIR] COMMAND
   check EDITION EDITION-SHA PROPOSAL PROPOSAL-SHA [PACKET PACKET-SHA README ...]
   build EDITION EDITION-SHA PROPOSAL PROPOSAL-SHA NEW.html [PACKET PACKET-SHA README ...]
   handoff EDITION EDITION-SHA PROPOSAL PROPOSAL-SHA NEW-HANDOFF.json [PACKET PACKET-SHA README ...]
   verify EDITION EDITION-SHA PROPOSAL PROPOSAL-SHA SAVED.html [PACKET PACKET-SHA README ...]
 Use one explicit packet, retained digest and original source per edition record.
-Every factual summary part needs supporting evidence. Maintainer assessments keep their recorded coverage.`;
+Every factual summary part needs supporting evidence. Maintainer assessments keep their recorded coverage.
+--evidence DIR reads catalog.json and public-inventory.json from DIR, not the live pair.`;
 
 function* readEvidence(args) {
   for (let i=0;i<args.length;i+=3) {
@@ -18,13 +20,15 @@ function* readEvidence(args) {
   }
 }
 
-async function run([cmd,...args]) {
+async function run(input) {
+  const source=evidenceSource(input);
+  const [cmd,...args]=source.args;
   if (!cmd || cmd==='--help') return usage;
   const start=cmd==='check' ? 4 : 5;
   if (!['check','build','verify','handoff'].includes(cmd) || args.length<start || (args.length-start)%3!==0) throw new Error(usage);
   const assessment=await assessPublication({
     editionBytes:readBoundedBytes(args[0]),editionDigest:args[1],proposalBytes:readBoundedBytes(args[2]),proposalDigest:args[3],
-    catalog:loadCatalog(),inventoryBytes:readBoundedBytes(new URL('../public-inventory.json',import.meta.url)),
+    catalog:source.catalog(),inventoryBytes:readBoundedBytes(source.inventoryFile),
   },readEvidence(args.slice(start)));
   if (!assessment.ready) {
     process.exitCode=1;

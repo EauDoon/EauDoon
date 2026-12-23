@@ -1,15 +1,17 @@
 import { isDeepStrictEqual } from 'node:util';
-import { readBoundedBytes, loadCatalog, errorMessage } from '../lib/catalog.mjs';
+import { readBoundedBytes, errorMessage } from '../lib/catalog.mjs';
+import { evidenceSource } from '../lib/evidence-source.mjs';
 import { parseJsonBytes } from '../lib/json-input.mjs';
 import { bytesDigest, verifyEdition, evidenceLedger, propose, decide, buildEdition } from '../lib/editions.mjs';
 import { saveNew } from '../lib/write-artifact.mjs';
 
-const usage = `Usage: node scripts/resolution.mjs COMMAND
+const usage = `Usage: node scripts/resolution.mjs [--evidence DIR] COMMAND
   start DRAFT DRAFT-SHA NEW-REVIEW
   decide DRAFT DRAFT-SHA REVIEW REVIEW-SHA PROJECT summary|boundary approve|hold NEW-REVIEW
   combine DRAFT DRAFT-SHA LEFT-REVIEW LEFT-SHA RIGHT-REVIEW RIGHT-SHA NEW-REVIEW
   export DRAFT DRAFT-SHA REVIEW REVIEW-SHA edition|proposal NEW-FILE
-Retain each output digest. Review every claim before exporting an edition or proposal.`;
+Retain each output digest. Review every claim before exporting an edition or proposal.
+--evidence DIR reads catalog.json and public-inventory.json from DIR, not the live pair.`;
 
 const exact = (value, keys) => value !== null && typeof value === 'object' && !Array.isArray(value)
   && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
@@ -21,7 +23,7 @@ function pinnedJson(path, digest) {
   return parseJsonBytes(bytes);
 }
 
-function readDraft(path, digest) {
+function readDraft(path, digest, source) {
   const draft = pinnedJson(path, digest);
   if (!exact(draft, ['schemaVersion', 'kind', 'forkDigest', 'planDigest', 'inventoryDigest', 'ledger'])
     || draft.schemaVersion !== 1 || draft.kind !== 'fork-resolution-draft'
@@ -32,8 +34,8 @@ function readDraft(path, digest) {
   const edition = {schemaVersion: 1, kind: 'public-evidence-edition', ...ledger};
   const bytes = Buffer.from(JSON.stringify(edition));
   verifyEdition(edition, bytes, bytesDigest(bytes));
-  const inventory = pinnedJson(new URL('../public-inventory.json', import.meta.url), draft.inventoryDigest);
-  const eligible = evidenceLedger(loadCatalog(), inventory, ledger.asOf);
+  const inventory = pinnedJson(source.inventoryFile, draft.inventoryDigest);
+  const eligible = evidenceLedger(source.catalog(), inventory, ledger.asOf);
   const publicIds = new Set(eligible.records.map(record => record.id));
   if (eligible.inventoryDate !== ledger.inventoryDate || ledger.records.some(record => !publicIds.has(record.id))) {
     throw new Error('Draft does not match the current eligible public inventory');
@@ -76,12 +78,14 @@ function combineReviews(left, right) {
   return {counts, disagreements};
 }
 
-function run([mode, ...args]) {
+function run(input) {
+  const source = evidenceSource(input);
+  const [mode, ...args] = source.args;
   if (!mode || mode === '--help') return usage;
   const counts = {start: 3, decide: 8, combine: 7, export: 6};
   if (!Object.hasOwn(counts, mode) || args.length !== counts[mode]) throw new Error(usage);
   const [draftPath, draftDigest, reviewPath, reviewDigest] = args;
-  const ledger = readDraft(draftPath, draftDigest);
+  const ledger = readDraft(draftPath, draftDigest, source);
   let proposal = mode === 'start' ? propose(ledger) : readReview(reviewPath, reviewDigest, draftDigest, ledger);
   if (mode === 'decide') proposal = decide(ledger, proposal, args[4], args[5], args[6]);
   let combination;

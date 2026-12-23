@@ -1,6 +1,6 @@
 # Find a project for the job
 
-Browse the [catalog](CATALOG.md) on GitHub, or clone this public profile repository and run the offline CLI with Node.js 22 or newer. No package installation is needed. Commands work in PowerShell and Bash from this repository root.
+Open the [field guide](https://eaudoon.github.io/EauDoon/) to search, filter and compare projects in your browser. Read the [catalog](CATALOG.md) on GitHub, or clone this public profile repository and run the offline CLI with Node.js 22 or newer. No package installation is needed. Commands work in PowerShell and Bash from this repository root.
 
 ```text
 node cli.mjs list
@@ -17,13 +17,13 @@ node cli.mjs shortlist replay-evidence gate-actions
 
 `show` prints prerequisites categories, authority limits, the entry's last audit date, the assessed README and current setup instructions; `compare` adds a `lastAudited` row. Follow those repository-specific instructions after reviewing their requirements. The discovery CLI never clones, installs, launches or executes a catalog entry.
 
-Paste a repository link into the offline [explorer](explorer.html) or use it in `search`, `show`, `compare` and `related`. The catalog recognizes `EauDoon/name`, the full repository URL (also with a trailing slash, `#readme`, `?tab=readme-ov-file` or the HTTPS clone suffix `.git`) and the assessed README link. The owner and project name must match in full, ignoring case. A README link must also match the revision in the selected catalog. To look up a different revision, use its catalog snapshot or search by repository name.
+Paste a repository link into the [field guide](https://eaudoon.github.io/EauDoon/) or use it in `search`, `show`, `compare` and `related`. The catalog recognizes `EauDoon/name`, the full repository URL (also with a trailing slash, `#readme`, `?tab=readme-ov-file` or the HTTPS clone suffix `.git`) and the assessed README link. The owner and project name must match in full, ignoring case. A README link must also match the revision in the selected catalog. To look up a different revision, use its catalog snapshot or search by repository name.
 
 A link in a search still intersects with every other term and filter. Saved queries preserve the supplied link and honor exclusions. All matching happens offline.
 
 To rank projects within a saved selection, use `shortlist <task-id...> --query QUERY.json` in place of interactive filters. See [saved brief ranking](WORKFLOWS.md#find-complementary-projects).
 
-List, search and shortlist accept `--category`, `--runtime`, `--privacy`, and `--fork yes|no`. List and search also accept `--task`. Filters intersect. Each option can appear once. An invalid value prints the available choices. For ordinary keywords, search requires every supplied word to appear in the project's id, summary, category or task tags. Matching uses case-insensitive substrings. For example, `vidence` matches `evidence`. Hints leave the results unchanged.
+List, search and shortlist accept `--category`, `--runtime`, `--privacy`, and `--fork yes|no`. List and search also accept `--task`. Filters intersect. Each option can appear once. An invalid value prints the available choices. For ordinary keywords, search requires every supplied word to appear in the project's id, name, summary, category or task tags. Matching uses case-insensitive substrings. For example, `vidence` matches `evidence`. Hints leave the results unchanged.
 
 When a word of four or more characters finds no project, search suggests up to three close catalog terms (one edit away up to five characters, two from six, where swapping two adjacent letters counts as one edit), each with the number of projects it would find, so `search payments` suggests `payment`. When a word names a runtime, category, privacy or task value whose option you did not supply, and that filter would change the result count, search names the option instead, because runtimes and the other filter values are not searched text. The count replaces the word with that filter, and the hint says how to follow it: `search python` points to `list --runtime python` (search needs at least one word, so list carries your other filters), and `search python synthetic` points to replacing `python` with `--runtime python`. Every count keeps all your other words and filters, including words past the 20th. Hints follow the results under `Hints (results are unchanged):`, and `--json` adds a `hints` array only when there are hints, where each filter hint's `command` (`list` or `search`) says how to reach its count. Only plain words (letters, digits, `.`, `+` and `-`, at most 40 characters) are echoed, and only the first 20 distinct words are considered. Exit codes are unchanged.
 
@@ -62,13 +62,21 @@ For change review, `npm run --silent graph -- --impact lib/query.mjs` lists dire
 
 The response uses `data.repository.modules` for the full graph or `data.repository.module` for one exact path. Node parses the installed modules without executing them. The map covers reachable static module imports. Runtime file reads, dynamic loading and development tools fall outside that scope. Source links open main. Regenerate after changing an import with `npm run graph -- --write`. The repository check compares the generated file against source.
 
+## Open or share the field guide
+
+[docs/index.html](index.html) is the page at `https://eaudoon.github.io/EauDoon/`. It is one file with its own pictures and fonts, makes no request and works offline. Every card is in the HTML, so the list also reads without JavaScript.
+
+Search and filters go into the address, so a link reopens the same view: `#q=stablecoin`, `#live=1&category=action-systems`, `#task=verify-claims`. Add `pick=PROJECT-ID` up to six times to share a compare list. **Compare** opens the table and downloads the list as JSON. The old address, `explorer.html`, forwards there and keeps the view.
+
+`show`, `compare` and the page state two optional facts from the catalog: `license`, and `live`, the page a project publishes. Its `kind` is `tool` for a working tool, `demo` for sample or recorded data, or `explainer` for a page about the project. A `live` address records what was open on the assessment date.
+
 ## Interpret the snapshot
 
 The catalog describes assessed public projects, with forks labeled separately. The profile itself is presentation infrastructure and is not a project entry. Each entry points to an immutable reviewed README revision. Classification is editorial and static. A source link is provenance, not proof that every claim in that source is true. Privacy labels describe a documented workflow and are not a security certification. Runtime labels may indicate required combinations or alternative interfaces. Read the source for exact versions.
 
-Owned-project pins identify reviewed source commits. The three historical fork entries retain their earlier assessments and were outside the public non-fork review. Repositories can advance independently; current README links help identify changes before setup. No deployment, availability, package publication or current compatibility check is implied.
+Pins identify reviewed source commits. Hermes Agent keeps its earlier assessment because its README has not changed since. Repositories can advance independently; current README links help identify changes before setup. No deployment, availability, package publication or current compatibility check is implied.
 
-For connect.md, the assessed README describes the guest builder. The [middleware at the same revision](https://github.com/EauDoon/connect.md/blob/aa26a9a221690862e5790bb579b4f55eb120cc5f/apps/web/middleware.ts) explicitly leaves new network routes outside its retired-route block. The catalog therefore distinguishes optional network source from the guest workflow; whether those routes are configured in production remains unverified.
+For connect.md, the assessed README describes the guest builder. The [middleware at the same revision](https://github.com/EauDoon/connect.md/blob/7308bac66614a1ecaefc81fc1c859e8a6adc1166/apps/web/middleware.ts) explicitly leaves new network routes outside its retired-route block. The catalog therefore distinguishes optional network source from the guest workflow; whether those routes are configured in production remains unverified.
 
 The profile introduction is curated; the catalog includes the assessed public set. The inventory check below also records projects held out of assessment. Existing upstream attribution stays with each fork. Reflection Engine originates from Kevin Rose's [kropdx/reflection-engine](https://github.com/kropdx/reflection-engine); Hermes Agent originates from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent).
 

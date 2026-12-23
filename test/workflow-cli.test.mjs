@@ -7,9 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { loadCatalog } from '../lib/catalog.mjs';
 import { diffSnapshots } from '../lib/snapshot.mjs';
+import { pinned, savedCatalog } from './fixture.mjs';
 
 const cli = fileURLToPath(new URL('../cli.mjs', import.meta.url));
-const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', timeout: 5000 });
+const run = (...args) => spawnSync(process.execPath, [cli, ...pinned(args)], { encoding: 'utf8', timeout: 5000 });
 const parsed = (...args) => { const result = run(...args); assert.equal(result.status, 0, result.stderr); return JSON.parse(result.stdout); };
 function workspace(fn) {
   const dir = mkdtempSync(join(tmpdir(), 'discovery-flow-'));
@@ -18,14 +19,14 @@ function workspace(fn) {
 }
 
 function readingBatch(file, choices) {
-  const ids = loadCatalog().projects.map(p => p.id);
+  const ids = savedCatalog().projects.map(p => p.id);
   return file('briefs.json', { version: 1, queries: choices.map((allowed, index) => ({
     id: 'b' + index, query: { version: 1, exclude: ids.filter(id => !allowed.includes(id)) },
   })) });
 }
 
 test('minimum review skips a broad source that would require two more reviews', () => workspace(file => {
-  const [a, b, c] = loadCatalog().projects.map(p => p.id).sort().slice(0, 3);
+  const [a, b, c] = savedCatalog().projects.map(p => p.id).sort().slice(0, 3);
   const input = readingBatch(file, [[a, b], [a, b], [a, c], [a, c], [b], [c], []]);
   const args = ['freshness', '2000-01-01', '1', '--batch', input];
   const { minimumReview, ...base } = parsed(...args, '--minimum');
@@ -40,7 +41,7 @@ test('minimum review skips a broad source that would require two more reviews', 
 }));
 
 test('shared reading recovery moves all displaced readers or reports the full shortfall', () => workspace(file => {
-  const [a, b, c] = loadCatalog().projects.map(p => p.id).sort().slice(0, 3);
+  const [a, b, c] = savedCatalog().projects.map(p => p.id).sort().slice(0, 3);
   const input = readingBatch(file, [[a, b], [a, b], [c], [c], [c], []]);
   const args = ['batch', input, '--capacity', '2'];
   const { fallbacks, ...base } = parsed(...args, '--fallbacks');
@@ -76,7 +77,7 @@ test('locating a repository returns its normal page with working neighbors', () 
 }));
 
 test('facet preview identifies swaps and respects exclusions when clearing the last choice', () => workspace(file => {
-  const { projects } = loadCatalog();
+  const { projects } = savedCatalog();
   const excluded = projects[0].id;
   const q = file('query.json', { version: 1, filters: { runtime: ['python'] }, exclude: [excluded] });
   const eligible = projects.filter(p => p.id !== excluded);
@@ -94,7 +95,7 @@ test('facet preview identifies swaps and respects exclusions when clearing the l
 }));
 
 test('runtime alternatives produce a single filtered union', () => {
-  const { projects } = loadCatalog();
+  const { projects } = savedCatalog();
   const eligible = projects.filter(p => p.runtimes.includes('node') || p.runtimes.includes('python'));
   const union = parsed('list', '--runtime', 'node,python', '--json').projects;
   assert.deepEqual(union, eligible);
@@ -108,7 +109,7 @@ test('runtime alternatives produce a single filtered union', () => {
 });
 
 test('task coverage keeps gaps visible after saved filters and exclusions', () => workspace(file => {
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   const python = catalog.projects.filter(p => p.runtimes.includes('python'));
   const query = file('selection.json', { version: 1, filters: { runtime: ['python'] }, exclude: [python[0].id] });
   const tasks = parsed('tasks', '--json');
@@ -125,7 +126,7 @@ test('task coverage keeps gaps visible after saved filters and exclusions', () =
 }));
 
 test('real CLI completes discovery, review and handoff without losing existing outputs', () => workspace(file => {
-  const c = loadCatalog();
+  const c = savedCatalog();
   const query = file('query.json', { version: 1, text: 'synthetic payment' });
   const all = file('all.json', { version: 1 });
   const inventory = file('inventory.json', { owner: 'EauDoon', repositories: c.projects.map(p => ({ id: p.id, public: true })) });
@@ -166,7 +167,7 @@ test('malformed and duplicate JSON fail without echoing input content', () => wo
 }));
 
 test('snapshot and CLI impact retain repository identity across casing changes', () => workspace(file => {
-  const before = loadCatalog();
+  const before = savedCatalog();
   before.projects = before.projects.filter(p => p.id === 'operator-labs');
   before.projects[0].category = 'discovery';
   const beforeFile = file('before.json', before);
@@ -208,7 +209,7 @@ test('plan --alternatives is optional, discoverable, and refuses unknown or repe
 }));
 
 test('a saved README link replays with its exact pin, filters and exclusions', () => workspace(file => {
-  const entry = loadCatalog().projects.find(p => p.id === 'stable-desk');
+  const entry = savedCatalog().projects.find(p => p.id === 'stable-desk');
   const query = file('link.json');
   parsed('save-query', query, entry.source.url, '--fork', 'no');
   const result = parsed('query', query);

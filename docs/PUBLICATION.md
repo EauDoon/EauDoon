@@ -62,9 +62,10 @@ Save the original README files as `cold-read.md`, `site.md` and `operator.md` in
 your working directory. Download raw files at the listed commits or read them
 from complete local clones using `git --no-replace-objects cat-file blob COMMIT:README.md`.
 Preserve the exact bytes, including line endings. Run the verification command from the profile root.
+`--evidence` selects the November catalog and inventory saved with the edition, because the live catalog has moved on since.
 
 ```sh
-node scripts/publication.mjs verify \
+node scripts/publication.mjs --evidence docs/editions/source verify \
   docs/renewal/edition.json 3613211043a1ae8ebabb3a04d16a9c4f2fb9733f30f71ec27f867446cda52846 \
   docs/renewal/proposal.json 348b01c53a73f054d25b8d00a02d1678a8f5543f5a65df32cde26f287a3123be \
   docs/publication/reader.html \

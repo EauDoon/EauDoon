@@ -6,13 +6,13 @@ This repository is a GitHub profile with a small offline discovery CLI. Preserve
 
 1. Check the public repository's current main revision and read the relevant README and source. Use only public repositories. Do not use private account inventory or credentials to enrich the profile.
 2. Review changes since the catalog's pinned revision. A new commit is not proof of a feature, a successful deployment or a privacy guarantee. If source and documentation conflict, record the uncertainty and link the relevant source in the discovery guide.
-3. Edit `catalog.json`. Keep the schema version, exact public owner URL, immutable 40-character revision, source README link, concise purpose, task tags, runtime categories and authority/data limits. Confirm fork status from public provenance. Dates use the required JSON `YYYY-MM-DD` format; generated prose uses `DD-MM-YYYY`. Write `assessedOn`, `lastAudited` and `retrievedOn` as UTC calendar dates: the drift and inventory checks compare them with today's UTC date, so a local date that is already ahead of UTC fails as later than the reference date.
+3. Edit `catalog.json`. Keep the schema version, exact public owner URL, immutable 40-character revision, source README link, concise purpose, task tags, runtime categories and authority/data limits. Confirm fork status from public provenance. Optional fields are `name` (what a reader calls the project), `license` and `live`. Open a `live` address yourself before you add it, and pick its `kind` from what the page does: `tool`, `demo` or `explainer`. Dates use the required JSON `YYYY-MM-DD` format; generated prose shows them as `05 Jan 2027`. Write `assessedOn`, `lastAudited` and `retrievedOn` as UTC calendar dates: the drift and inventory checks compare them with today's UTC date, so a local date that is already ahead of UTC fails as later than the reference date.
 4. Review the old and candidate JSON with `node scripts/diff.mjs BEFORE.json AFTER.json --values`, which prints each change's before and after value and a compare link for each re-pin. Review removals, boundary changes and source changes individually. Never fill unavailable fields with a plausible guess.
-5. Regenerate `docs/CATALOG.md` with `node scripts/render.mjs --write`. Update curated README text only when it materially changes the reader's understanding. Keep machine-readable and human-facing claims consistent.
+5. Regenerate `docs/CATALOG.md` with `node scripts/render.mjs --write` and the field guide, `docs/index.html`, with `node scripts/explorer.mjs --write`. A new project needs a 480 by 300 picture at `scripts/guide/<id>.webp`, and a new task needs its plain words in `scripts/explorer.mjs`; the tests name what is missing. Update curated README text only when it materially changes the reader's understanding. Keep machine-readable and human-facing claims consistent.
 6. When the public inventory is due (it fails 45 days after `retrievedOn`), save the repository search pages and build a candidate with `node scripts/inventory-build.mjs` as the discovery guide describes. Review the printed changes and issues, then copy the candidate over `public-inventory.json`.
 7. Run `npm run check`, inspect the full diff, and preview the Markdown on GitHub or in a Markdown renderer. Check banner assets, table readability, source links, fork labels and the setup path for a new visitor.
 
-Do not edit the generated catalog guide directly. No package installation, secrets, live services, account connections or project execution are needed for local checks. CI performs the same checks on Node 22 and 24, Windows and Linux, with read-only repository permissions. Local validation does not establish that CI has run.
+Do not edit the generated catalog or field guide directly. No package installation, secrets, live services, account connections or project execution are needed for local checks. CI performs the same checks on Node 22 and 24, Windows and Linux, with read-only repository permissions. Local validation does not establish that CI has run.
 
 ## Schema and validation contract
 
@@ -75,11 +75,9 @@ explicit patent license. Move a repo into this cluster only when its README
 names signed evidence, settlement receipts, recourse-gated execution, or
 policy gating as a load-bearing claim.
 
-**Exception: no license.** `stable-desk` is published publicly without a
-license grant. Its README and `LICENSE` file both state that public
-visibility does not imply a reuse, redistribution, modification, or
-attribution right. Treat this as the third license class in the portfolio,
-not an oversight.
+**Other licenses in use.** `gauntlet-verify` and `cold-read` use CC BY 4.0,
+`llms-txt-personal-site` adds CC0-1.0 for its content, and `blitz` uses its own
+internal use license. `catalog.json` records the license of every project.
 
 **Copyright string: `Copyright (c) 2026 EauDoon`** for every owned
 repository, regardless of the license family above. Personal-name forms
@@ -91,10 +89,9 @@ remain in place and are not affected by this rule.
 the `Copyright (c) 2026 EauDoon` string by default. Re-license to Apache-2.0
 only when the README names a load-bearing claim from the exception list
 above. Add a `NOTICE` file when adopting Apache-2.0 so the project copyright
-survives downstream NOTICE propagation. Add a `LICENSE` file with a
-no-reuse-permission statement when adopting the no-license class.
+survives downstream NOTICE propagation.
 
 **How to change an existing repository's license.** Treat a license change
 as a public, irreversible event. Update `LICENSE` (and add `NOTICE` for
-Apache-2.0), update the catalog entry's `boundary` and `lastAudited`, and
+Apache-2.0), update the catalog entry's `license`, `boundary` and `lastAudited`, and
 note the change in the repository's `CHANGELOG.md` Unreleased section.

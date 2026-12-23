@@ -11,6 +11,16 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Rebuild the field guide as the front page of the project site, `docs/index.html`. Start from a task, open any of the 15 projects that run in the browser, filter, and compare up to six side by side. Links keep the view, every card reads without JavaScript, and the page is one offline file with light and dark themes. `docs/explorer.html` forwards to it.
+
+- Add DelayedBuy and Vision to the catalog, re-read every changed README and refresh the pins and descriptions. Entries can now carry a `name`, a `license` and a `live` page; `show`, `compare` and `docs/CATALOG.md` use them. New category: `research`.
+
+- Put the browser tools first on the profile. Remove the constellation art and the link to a private repository, and correct the Stable Desk license and the Hermes plugin description.
+
+- Check each published edition against the catalog and inventory saved with it, in `docs/editions/source/`. Before this, any catalog refresh made `npm run check` fail until the November edition was rebuilt. `editions.mjs`, `publication.mjs` and `resolution.mjs` accept `--evidence DIR` to work on a dated edition again.
+
+- Show dates in `docs/CATALOG.md` as `05 Jan 2027`.
+
 - Point commit references at the current repository histories, which were rewritten on 23-12-2026. File contents at each pinned commit are unchanged. The November edition, passage packets, renewal example and publication handoff are rebuilt on the new commit IDs, so their SHA-256 pins changed; the documented procedures reproduce the new values.
 
 - Break planning ties with preferred tasks and use spare review slots to find backup projects for single-source tasks.

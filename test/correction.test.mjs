@@ -8,13 +8,15 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildEdition, decide, propose } from '../lib/editions.mjs';
 import { blobId, makePassages } from '../lib/passage-core.mjs';
+import { evidenceDir } from './fixture.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const encode = value => JSON.stringify(value,null,2)+'\n';
 const hash = (bytes,algorithm='sha256') => createHash(algorithm).update(bytes).digest('hex');
 const read = path => JSON.parse(readFileSync(path));
 function command(script,args,dir) {
-  return spawnSync(process.execPath,[script,...args],{cwd:dir,encoding:'utf8',timeout:15000});
+  const evidence=/(?:publication|resolution)\.mjs$/.test(script) ? ['--evidence',evidenceDir] : [];
+  return spawnSync(process.execPath,[script,...evidence,...args],{cwd:dir,encoding:'utf8',timeout:15000});
 }
 function ok(result) {
   assert.equal(result.status,0,result.stderr || result.stdout);

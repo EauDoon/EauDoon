@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { propose, decide, buildEdition } from '../lib/editions.mjs';
 import { makePassages, blobId } from '../lib/passage-core.mjs';
+import { evidenceDir } from './fixture.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const pin = (bytes,algorithm='SHA-256') => createHash(algorithm).update(bytes).digest('hex');
@@ -60,7 +61,7 @@ test('separated recipient restores the reader and checks the historical tree, wo
       writeFileSync(join(publisher,path),encode(value));args.push(path,pin(encode(value)));
     }
     writeFileSync(join(publisher,'packet'),encode(evidence));writeFileSync(join(publisher,'source'),sourceBytes);
-    return run(process.execPath,[join(root,'scripts/publication.mjs'),'handoff',...args,'bundle','packet',pin(encode(evidence)),'source'],publisher);
+    return run(process.execPath,[join(root,'scripts/publication.mjs'),'--evidence',evidenceDir,'handoff',...args,'bundle','packet',pin(encode(evidence)),'source'],publisher);
   }
   const result=JSON.parse(ok(await publish(source,original)));
   const b=readFileSync(join(publisher,'bundle')),bundleDigest=pin(b);
