@@ -17,7 +17,7 @@ node cli.mjs shortlist replay-evidence gate-actions
 
 `show` prints prerequisites categories, authority limits, the entry's last audit date, the assessed README and current setup instructions; `compare` adds a `lastAudited` row. Follow those repository-specific instructions after reviewing their requirements. The discovery CLI never clones, installs, launches or executes a catalog entry.
 
-Paste a repository link into the offline [explorer](explorer.html) or use it in `search`, `show`, `compare` and `related`. The catalog recognizes `EauDoon/name`, the full repository URL (also with a trailing slash or `#readme`) and the assessed README link. The owner and project name must match in full, ignoring case. A README link must also match the revision in the selected catalog. To look up a different revision, use its catalog snapshot or search by repository name.
+Paste a repository link into the offline [explorer](explorer.html) or use it in `search`, `show`, `compare` and `related`. The catalog recognizes `EauDoon/name`, the full repository URL (also with a trailing slash, `#readme`, `?tab=readme-ov-file` or the HTTPS clone suffix `.git`) and the assessed README link. The owner and project name must match in full, ignoring case. A README link must also match the revision in the selected catalog. To look up a different revision, use its catalog snapshot or search by repository name.
 
 A link in a search still intersects with every other term and filter. Saved queries preserve the supplied link and honor exclusions. All matching happens offline.
 
@@ -34,6 +34,8 @@ Use `tasks --query QUERY.json` to see what a saved selection covers after exclus
 Shortlist accepts known task ids from `tasks`. It lists projects that cover at least one requested task, ordered by coverage and then id. Each result states matched and missing tasks. This is a transparent catalog lookup, not a quality ranking, integration compatibility test or deployment recommendation.
 
 Run `node cli.mjs compare --query QUERY.json` to compare every match of a saved search in catalog ID order. Exclusions still apply. A comparison needs two to six matches. Outside that range the command reports the count and exits with code 1 without picking a subset. Use either a query or explicit project IDs.
+
+When a `compare --query QUERY.json --select` choice falls outside the brief, the CLI identifies exclusions separately from search or filter mismatches. It suggests up to three unused eligible projects with shared tasks for each unavailable choice. No substitution is automatic.
 
 Add `--json` to discovery commands for structured output. List, search, show, compare and shortlist include the assessment date. Errors go to stderr and return exit code 1. No matches is a successful empty result with exit code 0. `validate` checks the local catalog, prints the number of owned and fork entries, and takes no options. `node cli.mjs --version` prints the CLI version from `package.json` and needs no catalog; include it in bug reports.
 

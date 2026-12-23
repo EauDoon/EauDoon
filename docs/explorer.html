@@ -72,6 +72,7 @@ function matchesProjectLink(project, word) {
   if (!word.includes('/') || !project.repository) return false;
   const repo = project.repository.toLowerCase();
   return word === repo || word === repo + '/' || word === repo + '#readme'
+    || word === repo + '.git' || word === repo + '?tab=readme-ov-file'
     || word === repo.slice('https://github.com/'.length)
     || word === project.source?.url?.toLowerCase();
 }
