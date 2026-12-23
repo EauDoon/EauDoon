@@ -1,82 +1,376 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project field guide · EauDoon</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Project field guide by Daniel Oon</title>
+<meta name="description" content="<!--TOTAL--> open projects for decisions, AI agents and stablecoin research. <!--LIVE--> of them open in your browser.">
+<meta property="og:title" content="Project field guide by Daniel Oon">
+<meta property="og:description" content="<!--TOTAL--> open projects for decisions, AI agents and stablecoin research. <!--LIVE--> of them open in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eaudoon.github.io/EauDoon/">
+<meta property="og:image" content="https://eaudoon.github.io/EauDoon/images/guide-dark.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
-:root{color-scheme:light dark;--bg:#f3f1e8;--ink:#152822;--line:#bcc6ba;--paper:#fffef7;--action:#075941}*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:72rem;padding:clamp(1rem,4vw,3rem);margin:auto}header{padding-bottom:1.2rem;border-bottom:2px solid var(--ink)}h1{font:600 clamp(2.3rem,7vw,4.5rem)/1.04 Georgia,serif;margin:.5rem 0 1rem}h2,h3{line-height:1.2}a{color:var(--action)}button,select,input{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:.35rem;min-height:44px;padding:.35rem .55rem}button{cursor:pointer}button:disabled{opacity:.55}label{display:grid;font-size:.86rem;font-weight:600;gap:.2rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.7rem}article,.panel{background:var(--paper);border:1px solid var(--line);padding:1rem;border-radius:.5rem}article{margin:.7rem 0}article h3{margin:0}.kicker,.meta{font:600 .78rem/1.7 ui-monospace,monospace}.actions{display:flex;gap:.7rem;flex-wrap:wrap;margin:1rem 0}.count{font-weight:600}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:.5rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}p{max-width:74ch}:focus-visible{outline:3px solid #d26620;outline-offset:3px}[hidden]{display:none!important}#cards{overflow-wrap:anywhere}summary{cursor:pointer} @media(prefers-color-scheme:dark){:root{--bg:#15231e;--ink:#edf4ed;--line:#526659;--paper:#202f28;--action:#9ee2bf}}
-</style></head><body><main>
-<header><p class="kicker">EAUDOON / PROJECT CATALOG</p><h1>Project field guide</h1><p>Find a project by what you want to do. Compare its stated boundaries before you open the source.</p>
-<div class="meta">Static catalog assessed <!--DATE-->. No analytics or network requests. Source links open GitHub only when followed.</div></header>
-<div id="app" hidden><h2>Find a starting point</h2>
-<div class="grid"><label>Keywords<input id="q" type="search" maxlength="200" placeholder="Task, name, or GitHub link"></label>
-<label><span id="category-label">Category</span><select id="category" aria-labelledby="category-label"></select></label><label><span id="runtime-label">Runtime</span><select id="runtime" aria-labelledby="runtime-label"></select></label>
-<label><span id="privacy-label">Data handling</span><select id="privacy" aria-labelledby="privacy-label"></select></label><label><span id="task-label">Declared task</span><select id="task" aria-labelledby="task-label"></select></label>
-<label><span id="ownership-label">Ownership</span><select id="ownership" aria-labelledby="ownership-label"><option value="">All</option><option value="owned">Owned</option><option value="fork">Fork</option></select></label>
-<label><span id="age-label">Last audited at snapshot</span><select id="age" aria-labelledby="age-label"><option value="">Any age</option><option value="recent">Within 30 days</option><option value="older">More than 30 days</option><option value="unknown">Not recorded</option></select></label>
-<label><span id="order-label">Order</span><select id="order" aria-labelledby="order-label"><option value="">Name</option><option value="recent">Newest audit first</option><option value="tasks">Most declared tasks</option></select></label></div>
-<div class="actions"><button id="reset">Clear filters</button><button id="share">Save view in address bar</button></div><p id="viewmsg" role="status"></p>
-<h2>Review shortlist</h2><section class="panel" aria-label="Shortlist"><p id="selection"></p><div id="matrix" class="scroll"></div><div id="itinerary"></div>
-<div class="actions"><button id="download" disabled>Download shortlist</button><button id="clear" disabled>Clear shortlist</button></div></section>
-<h2>Matches</h2><p id="count" role="status"></p><div id="cards"></div></div>
-<details open id="fallback"><summary>Static source index</summary><ul><!--LIST--></ul></details>
+/*FONTS*/
+:root{color-scheme:light;--bg:#f6f8f7;--panel:#fff;--line:#d5dcd8;--edge:#7a8a82;--ink:#10201a;--mute:#4c5b54;--accent:#0b6b4a;--accent-ink:#fff;--soft:#e4efe9}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b0d10;--panel:#12161b;--line:#232a32;--edge:#6b7682;--ink:#e6edf3;--mute:#9da7b3;--accent:#3ecf8e;--accent-ink:#06130c;--soft:#14251e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b0d10;--panel:#12161b;--line:#232a32;--edge:#6b7682;--ink:#e6edf3;--mute:#9da7b3;--accent:#3ecf8e;--accent-ink:#06130c;--soft:#14251e}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.wrap{width:min(100% - 40px,1200px);margin-inline:auto}
+h1,h2,h3{font-weight:600;line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.keep{white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+button,select,input{font:inherit;color:inherit}
+.button,.chip,select{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;background:var(--panel);border:1px solid var(--edge);border-radius:8px;font-size:15px;color:var(--ink);text-decoration:none;cursor:pointer;white-space:nowrap}
+.button:hover,.chip:hover,select:hover{border-color:var(--accent)}
+.button:active,.chip:active{transform:translateY(1px)}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.primary:hover{filter:brightness(1.08)}
+.button:disabled{opacity:.5;cursor:not-allowed}
+[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+
+.top{display:flex;align-items:center;gap:22px;height:64px;font-size:15px}
+.top .who{font-weight:600;margin-right:auto}
+.top>*{white-space:nowrap}
+.top a{color:var(--ink);text-decoration:none}
+.top a:hover{text-decoration:underline}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:center;padding-block:36px 44px}
+.hero h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.035em;line-height:1.05}
+.hero p{margin-top:16px;font-size:18px;color:var(--mute);max-width:46ch}
+.hero img{display:block;width:100%;height:auto;border-radius:12px}
+.find{margin-top:28px}
+.find label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}
+.find input{width:100%;height:52px;padding:0 16px;background:var(--panel);border:1px solid var(--edge);border-radius:8px;font-size:17px}
+.find input::placeholder{color:var(--mute);opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:36px;padding-inline:12px;font-size:14px}
+
+.filters{border-block:1px solid var(--line);padding-block:14px}
+.row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.row label{display:grid;gap:5px;font-size:13px;color:var(--mute)}
+.row select{justify-content:start;max-width:100%;padding-inline:10px}
+.check{grid-auto-flow:column;align-items:center;min-height:40px;gap:8px!important;font-size:15px!important;color:var(--ink)!important;cursor:pointer}
+.check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.filters details{margin-top:12px}
+.filters details .row{margin-top:12px}
+summary{cursor:pointer;font-size:14px;color:var(--mute);width:fit-content}
+summary::marker{font-size:.8em}
+summary:hover{color:var(--ink)}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:22px;min-height:40px;font-size:15px}
+.status p{font-weight:600}
+.text{background:none;border:0;padding:0;min-height:32px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:15px}
+
+.group{margin-top:44px}
+.status+#results .group:first-child{margin-top:18px}
+.group h2{font-size:26px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;grid-column:span 2}
+.card.half{grid-column:span 3}
+.card.full{grid-column:1/-1}
+.card>img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#0b0d10;border-bottom:1px solid var(--line)}
+.body{display:flex;flex-direction:column;flex:1;padding:18px 18px 18px}
+.card h3{font-size:19px;letter-spacing:-.01em}
+.card small{font-size:12px;font-weight:400;letter-spacing:0;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:2px 7px;margin-left:4px;vertical-align:2px}
+.card .body>p{margin-top:8px;font-size:15px}
+dl{margin:14px 0 12px;font-size:14px;display:grid;gap:4px}
+dl div{display:grid;grid-template-columns:78px minmax(0,1fr)}
+dt{color:var(--mute)}
+dd{margin:0}
+.card details{font-size:14px}
+.card details p{margin-top:8px;color:var(--mute)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:16px}
+.empty{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:32px;margin-top:18px}
+.empty h2{font-size:22px}
+.empty p{margin:8px 0 18px;color:var(--mute)}
+
+.tray{position:sticky;bottom:14px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:28px;padding:12px 14px 12px 18px;background:var(--panel);border:1px solid var(--accent);border-radius:12px;box-shadow:0 8px 24px rgb(0 0 0/.18)}
+.tray p{margin-right:auto;font-size:15px;min-width:0}
+dialog{width:min(100% - 24px,1120px);max-height:min(100dvh - 24px,860px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.6)}
+.sheet{padding:22px}
+.sheet header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sheet h2{font-size:24px}
+.sheet .note{color:var(--mute);font-size:15px;margin-top:8px;max-width:70ch}
+.scroll{overflow-x:auto;margin-top:18px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:10px 14px 10px 0;text-align:left;vertical-align:top;border-top:1px solid var(--line);min-width:180px;font-weight:400}
+thead th,thead td{border-top:0}
+thead th{font-size:16px;font-weight:600}
+tbody th,thead td{min-width:112px;color:var(--mute)}
+
+.about{margin-top:64px;border-top:1px solid var(--line);padding-block:32px 48px;color:var(--mute);font-size:15px}
+.about p{max-width:72ch}
+.about p+p{margin-top:10px}
+
+@media (min-width:981px){
+.card.half,.card.full{flex-direction:row}
+.card.half>img,.card.full>img{width:38%;height:auto;aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--line)}
+.card.full>img{width:32%}
+}
+@media (max-width:980px){
+.hero{grid-template-columns:minmax(0,1fr) 220px;gap:32px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card,.card.half{grid-column:span 1}
+.card:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (max-width:680px){
+.wrap{width:min(100% - 32px,1200px)}
+.top{gap:14px;font-size:14px}
+.hero{grid-template-columns:minmax(0,1fr);padding-block:20px 32px}
+.hero img{display:none}
+.hero p{font-size:17px}
+.chip:nth-child(n+6){display:none}
+.cards{grid-template-columns:minmax(0,1fr);gap:14px}
+.card:last-child:nth-child(odd){grid-column:auto}
+.row label:not(.check){flex:1 1 140px}
+.row select{width:100%}
+.tray p{flex-basis:100%}
+.sheet{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){.button:active,.chip:active{transform:none}}
+@media print{.filters,.status,.tray,.find,.top{display:none!important}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+<a class="who" href="https://github.com/EauDoon">Daniel Oon</a>
+<a href="https://github.com/EauDoon/EauDoon">GitHub</a>
+<a href="https://danieloon.ai">danieloon.ai</a>
+<button type="button" class="text" id="theme" hidden></button>
+</header>
+<main class="wrap">
+<div class="hero">
+<div>
+<h1>Find the right tool and open it.</h1>
+<p><!--TOTAL--> projects for decisions, agent work and research. <!--LIVE--> open in your browser. The rest run on your computer.</p>
+<div class="find" data-app hidden>
+<label for="q">What do you want to do?</label>
+<input id="q" type="search" maxlength="200" autocomplete="off" spellcheck="false" placeholder="A task, a name or a link">
+<div class="chips" role="group" aria-label="Start from a task"><!--STARTERS--></div>
+</div>
+</div>
+<img src="<!--GIMBAL-->" width="588" height="588" alt="A gimbal: three steel rails turn around a glass core that stays still.">
+</div>
+
+<div class="filters" data-app hidden>
+<div class="row">
+<label class="check"><input type="checkbox" id="live" value="1">Opens in the browser</label>
+<label>Goal<select id="category"><option value="">Any goal</option><!--CATEGORIES--></select></label>
+<label>Runs in<select id="runtime"><option value="">Anything</option><!--RUNTIMES--></select></label>
+<label>Your data<select id="privacy"><option value="">Any handling</option><!--PRIVACY--></select></label>
+</div>
+<details id="more"><summary>More filters</summary>
+<div class="row">
+<label>Task<select id="task"><option value="">Any task</option><!--TASKS--></select></label>
+<label>Origin<select id="ownership"><option value="">Any origin</option><option value="owned">Written here</option><option value="fork">Fork</option></select></label>
+<label>Last review<select id="age"><option value="">Any date</option><option value="recent">Within 30 days</option><option value="older">More than 30 days</option><option value="unknown">Not recorded</option></select></label>
+<label>Order<select id="order"><option value="">By goal</option><option value="name">Name</option><option value="recent">Newest review first</option><option value="tasks">Most tasks first</option></select></label>
+</div></details>
+</div>
+<div class="status" data-app hidden>
+<p id="count" role="status"></p>
+<button type="button" class="text" id="reset" hidden>Clear filters</button>
+<button type="button" class="text" id="share">Copy link to this view</button>
+<span id="shared" role="status"></span>
+</div>
+
+<div id="results"><!--CARDS--></div>
+<div class="empty" id="empty" hidden><h2>Nothing matches yet</h2><p>Use fewer words, or clear the filters. Your compare list stays as it is.</p><button type="button" class="button" id="reset2">Clear filters</button></div>
+
+<div class="tray" id="tray" hidden>
+<p id="picked" role="status"></p>
+<button type="button" class="button" id="clear">Clear list</button>
+<button type="button" class="button primary" id="compare">Compare</button>
+</div>
+
+<footer class="about">
+<p>Every project was read at one exact version on <span class="keep"><!--DATE--></span>. The labels come from each project's own documents. They are not a security review.</p>
+<p>This page is one file. It loads nothing else and records nothing about you. <a href="https://github.com/EauDoon/EauDoon/blob/main/docs/CATALOG.md">Read the catalog as text</a> or <a href="https://github.com/EauDoon/EauDoon/blob/main/docs/DISCOVERY.md">search it from the command line</a>.</p>
+</footer>
+</main>
+
+<dialog id="sheet" aria-labelledby="sheet-title"><div class="sheet">
+<header><h2 id="sheet-title">Compare projects</h2><button type="button" class="button" id="close">Close</button></header>
+<p class="note">These are the limits and tasks each project states for itself. Two projects with the same task can still work in different ways.</p>
+<div class="scroll" id="matrix" tabindex="0" role="region" aria-label="Comparison table"></div>
+<div class="actions"><button type="button" class="button" id="download">Download list</button></div>
+</div></dialog>
+
 <script type="application/json" id="catalog"><!--DATA--></script>
 <script>
 (() => {
 'use strict';
-const $=id=>document.getElementById(id);
-const model=JSON.parse($('catalog').textContent), projects=model.projects;
-const fields=['q','category','runtime','privacy','task','ownership','age','order'];
-const ids=new Set(), byId=new Map(projects.map(p=>[p.id,p]));
-const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
-const link=(text,href)=>{const n=el('a',text);n.href=href;return n};
-const option=(text,value)=>{const n=el('option',text);n.value=value;return n};
-for(const [key,values] of Object.entries({category:projects.map(p=>p.category),runtime:projects.flatMap(p=>p.runtimes),privacy:projects.map(p=>p.privacy),task:projects.flatMap(p=>p.tasks)})) {
- $(key).append(option('All',''),...[...new Set(values)].sort().map(v=>option(v,v)));
+const $ = id => document.getElementById(id);
+const model = JSON.parse($('catalog').textContent), projects = model.projects, words = model.words;
+/*SHARED*/
+const LIMIT = 6;
+const fields = ['q', 'live', 'category', 'runtime', 'privacy', 'task', 'ownership', 'age', 'order'];
+const byId = new Map(projects.map(p => [p.id, p]));
+const picks = new Set();
+const name = p => p.name ?? p.id;
+const say = (kind, value) => words[kind][value] ?? value.replaceAll('-', ' ');
+const el = (tag, text) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; };
+const link = (text, href) => { const n = el('a', text); n.href = href; return n; };
+
+// The page ships with every card already in it. The script only moves them.
+const cards = new Map([...document.querySelectorAll('.card')].map(n => [n.dataset.id, n]));
+const sections = [...document.querySelectorAll('.group')];
+const place = [...cards.keys()];
+const plain = el('section'); plain.className = 'group';
+const plainCards = el('div'); plainCards.className = 'cards'; plain.append(plainCards);
+const haystack = new Map(projects.map(p => [p.id, [p.id, name(p), p.summary, p.category, say('category', p.category), p.license ?? '',
+  ...p.tasks, ...p.tasks.map(t => say('task', t)), ...p.runtimes.map(r => say('runtime', r))].join(' ').toLowerCase()]));
+
+const get = id => id === 'live' ? ($('live').checked ? '1' : '') : $(id).value;
+const set = (id, value) => {
+  const n = $(id);
+  if (id === 'live') n.checked = value === '1';
+  else if (id === 'q') n.value = value.slice(0, 200);
+  else n.value = [...n.options].some(o => o.value === value) ? value : '';
+};
+const age = p => p.lastAudited ? (Date.parse(model.assessedOn) - Date.parse(p.lastAudited)) / 86400000 : null;
+const hash = () => {
+  const h = new URLSearchParams();
+  for (const id of fields) if (get(id)) h.set(id, get(id));
+  for (const id of picks) h.append('pick', id);
+  return h.toString();
+};
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1, 4001));
+  picks.clear();
+  for (const id of fields) set(id, h.get(id) || '');
+  for (const id of h.getAll('pick')) if (byId.has(id) && picks.size < LIMIT) picks.add(id);
+  if (['task', 'ownership', 'age', 'order'].some(get)) $('more').open = true;
 }
-const age=p=>p.lastAudited ? (Date.parse(model.assessedOn)-Date.parse(p.lastAudited))/86400000 : null;
-function applyHash(){
- const h=new URLSearchParams(location.hash.slice(1,4001)); ids.clear();
- for(const id of fields){ const n=$(id),v=h.get(id)||'';n.value=id==='q'?v.slice(0,200):[...n.options].some(o=>o.value===v)?v:''; }
- for(const id of h.getAll('pick')) if(byId.has(id)&&ids.size<6)ids.add(id);
+function matches(p) {
+  const a = age(p), range = get('age');
+  return get('q').trim().toLowerCase().split(/\s+/).filter(Boolean).every(w => haystack.get(p.id).includes(w) || matchesProjectLink(p, w))
+    && (!get('live') || p.live)
+    && (!get('category') || p.category === get('category'))
+    && (!get('runtime') || p.runtimes.includes(get('runtime')))
+    && (!get('privacy') || p.privacy === get('privacy'))
+    && (!get('task') || p.tasks.includes(get('task')))
+    && (!get('ownership') || get('ownership') === (p.fork ? 'fork' : 'owned'))
+    && (!range || range === (a === null ? 'unknown' : a <= 30 ? 'recent' : 'older'));
 }
-function shortlist(){
- const picked=[...ids].map(id=>byId.get(id));
- $('selection').textContent=picked.length?picked.length+' of 6 selected. Compare declared support, not compatibility.':'Select up to six projects below to compare boundaries and task coverage.';
- $('download').disabled=$('clear').disabled=!picked.length;
- $('matrix').replaceChildren();$('itinerary').replaceChildren();if(!picked.length)return;
- const table=el('table'),head=el('thead'),body=el('tbody'),tr=el('tr');tr.append(el('th','Compare'),...picked.map(p=>el('th',p.id)));head.append(tr);
- const row=(name,values)=>{const tr=el('tr'),th=el('th',name);th.scope='row';tr.append(th,...values.map(x=>el('td',x)));body.append(tr)};
- row('Runtime',picked.map(p=>p.runtimes.join(', ')));row('Data handling',picked.map(p=>p.privacy));row('Boundary',picked.map(p=>p.boundary));
- for(const task of [...new Set(picked.flatMap(p=>p.tasks))].sort())row(task,picked.map(p=>p.tasks.includes(task)?'Declared':'Not listed'));
- table.append(head,body);$('matrix').append(table);
- const list=el('ol');for(const p of picked) {const li=el('li');li.append(link('Read '+p.id+' at '+p.source.revision.slice(0,8),p.source.url),document.createTextNode(' · last audit: '+(p.lastAudited||'not recorded')));list.append(li)}
- $('itinerary').append(el('h3','Pinned reading order'),list);
+function lay(box, list) {
+  const layout = spans(list.length);
+  box.replaceChildren(...list.map((p, i) => { const n = cards.get(p.id); n.className = 'card ' + layout[i]; return n; }));
 }
-/*MATCH_PROJECT_LINK*/
-function render(){
- shortlist();const tokens=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
- const found=projects.filter(p=>{const a=age(p),cat=$('category').value,rt=$('runtime').value,priv=$('privacy').value,t=$('task').value,own=$('ownership').value,range=$('age').value;
- const text=[p.id,p.summary,p.category,...p.tasks].join(' ').toLowerCase();
- return tokens.every(word=>text.includes(word)||matchesProjectLink(p,word))&&(!cat||p.category===cat)&&(!rt||p.runtimes.includes(rt))&&(!priv||priv===p.privacy)&&(!t||p.tasks.includes(t))&&(!own||own===(p.fork?'fork':'owned'))&&(!range||range===(a===null?'unknown':a<=30?'recent':'older'));});
- const order=$('order').value;found.sort((a,b)=>(order==='recent'?(b.lastAudited||'').localeCompare(a.lastAudited||''):order==='tasks'?b.tasks.length-a.tasks.length:0)||a.id.localeCompare(b.id,'en'));
- $('count').textContent=found.length+' of '+projects.length+' assessed projects match.';$('cards').replaceChildren();
- for(const p of found){
-  const card=el('article'),title=el('h3'),button=el('button',ids.has(p.id)?'Remove '+p.id:'Compare '+p.id);title.append(link(p.id,p.repository+'#readme'));
-  button.disabled=!ids.has(p.id)&&ids.size===6;button.setAttribute('aria-pressed',String(ids.has(p.id)));
-  button.addEventListener('click',()=>{if(ids.has(p.id))ids.delete(p.id);else if(ids.size<6)ids.add(p.id);render();$('cards').querySelectorAll('button')[found.indexOf(p)]?.focus()});
-  const limit=el('details'),summary=el('summary','Limits and source');limit.append(summary,el('p',p.boundary),link('Assessed README',p.source.url));
-  card.append(title,el('p',p.summary),el('p',p.runtimes.join(' · ')+' / '+p.privacy),limit,button);$('cards').append(card);
- }
- if(!found.length)$('cards').append(el('p','Try clearing a filter or using fewer words. Your shortlist is unchanged.'));
+function drawPicks() {
+  for (const p of projects) {
+    const b = cards.get(p.id).querySelector('[data-pick]'), on = picks.has(p.id);
+    b.setAttribute('aria-pressed', String(on));
+    b.disabled = !on && picks.size === LIMIT;
+  }
+  $('tray').hidden = !picks.size;
+  $('compare').disabled = picks.size < 2;
+  $('picked').textContent = !picks.size ? '' : picks.size === 1 ? name(byId.get([...picks][0])) + ' is on your list. Add one more to compare.'
+    : [...picks].map(id => name(byId.get(id))).join(', ') + (picks.size === LIMIT ? '. The list is full.' : '');
 }
-$('reset').onclick=()=>{for(const id of fields)$(id).value='';render()};
-$('clear').onclick=()=>{ids.clear();render()};
-$('share').onclick=()=>{const h=new URLSearchParams();for(const id of fields)if($(id).value)h.set(id,$(id).value);for(const id of ids)h.append('pick',id);
- try{history.replaceState(null,'',location.href.split('#')[0]+(h.size?'#'+h:''));$('viewmsg').textContent='View saved in this address. A local file link needs the same HTML file; review keywords before sharing.'}
- catch{$('viewmsg').textContent='This browser cannot update a local file address.'}};
-$('download').onclick=()=>{const p=[...ids].map(id=>byId.get(id));const payload={assessedOn:model.assessedOn,note:model.assessment,projects:p.map(({id,tasks,runtimes,privacy,boundary,source})=>({id,tasks,runtimes,privacy,boundary,source}))};
- const u=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'})),a=link('Download',u);a.download='project-shortlist.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-for(const id of fields)$(id).addEventListener(id==='q'?'input':'change',render);
-addEventListener('hashchange',()=>{applyHash();render()});
-applyHash();render();$('app').hidden=false;$('fallback').open=false;
+function save() {
+  const h = hash();
+  try { history.replaceState(null, '', location.href.split('#')[0] + (h ? '#' + h : '')); } catch { /* a sandboxed file keeps its address */ }
+  $('shared').textContent = '';
+}
+function draw() {
+  const found = projects.filter(matches), order = get('order');
+  if (order) {
+    found.sort((a, b) => (order === 'recent' ? (b.lastAudited || '').localeCompare(a.lastAudited || '') : order === 'tasks' ? b.tasks.length - a.tasks.length : 0) || name(a).localeCompare(name(b), 'en'));
+    lay(plainCards, found);
+    $('results').replaceChildren(...(found.length ? [plain] : []));
+  } else {
+    found.sort((a, b) => place.indexOf(a.id) - place.indexOf(b.id));
+    const shown = sections.filter(s => {
+      const list = found.filter(p => p.category === s.dataset.category);
+      lay(s.querySelector('.cards'), list);
+      return list.length;
+    });
+    $('results').replaceChildren(...shown);
+  }
+  const filtered = fields.some(id => id !== 'order' && get(id));
+  $('count').textContent = filtered ? found.length + ' of ' + projects.length + ' projects' : projects.length + ' projects';
+  $('reset').hidden = !fields.some(get);
+  $('empty').hidden = found.length > 0;
+  for (const chip of document.querySelectorAll('.chip')) chip.setAttribute('aria-pressed', String(chip.dataset.task === get('task')));
+  drawPicks();
+}
+const update = () => { draw(); save(); };
+
+function drawSheet() {
+  const list = [...picks].map(id => byId.get(id));
+  const table = el('table'), head = el('thead'), body = el('tbody'), top = el('tr');
+  top.append(el('td'), ...list.map(p => { const th = el('th', name(p)); th.scope = 'col'; return th; }));
+  head.append(top);
+  const row = (label, cells) => {
+    const tr = el('tr'), th = el('th', label); th.scope = 'row';
+    tr.append(th, ...cells.map(c => { const td = el('td'); td.append(c); return td; }));
+    body.append(tr);
+  };
+  row('Does', list.map(p => p.summary));
+  row('Open', list.map(p => p.live ? link(p.live.url.replace('https://', ''), p.live.url) : 'Runs on your computer'));
+  row('Runs in', list.map(p => p.runtimes.map(r => say('runtime', r)).join(', ')));
+  row('Your data', list.map(p => say('privacy', p.privacy)));
+  row('License', list.map(p => p.license ?? 'See the README'));
+  row('Tasks', list.map(p => { const ul = el('div'); ul.append(...p.tasks.map(t => el('div', say('task', t)))); return ul; }));
+  row('Limits', list.map(p => p.boundary));
+  row('Reviewed', list.map(p => link('README at ' + p.source.revision.slice(0, 8), p.source.url)));
+  table.append(head, body);
+  $('matrix').replaceChildren(table);
+}
+
+for (const [id, node] of cards) {
+  const b = el('button', 'Compare'), hidden = el('span', ' ' + name(byId.get(id)));
+  b.type = 'button'; b.className = 'button'; b.dataset.pick = id; hidden.className = 'sr'; b.append(hidden);
+  b.addEventListener('click', () => { if (!picks.delete(id) && picks.size < LIMIT) picks.add(id); drawPicks(); save(); });
+  node.querySelector('.actions').append(b);
+}
+for (const id of fields) $(id).addEventListener(id === 'q' ? 'input' : 'change', update);
+for (const chip of document.querySelectorAll('.chip')) chip.addEventListener('click', () => {
+  set('task', get('task') === chip.dataset.task ? '' : chip.dataset.task); update();
+});
+const reset = () => { for (const id of fields) set(id, ''); update(); $('q').focus(); };
+$('reset').addEventListener('click', reset);
+$('reset2').addEventListener('click', reset);
+$('clear').addEventListener('click', () => { picks.clear(); drawPicks(); save(); $('q').focus({ preventScroll: true }); });
+$('compare').addEventListener('click', () => { drawSheet(); $('sheet').showModal(); });
+$('close').addEventListener('click', () => $('sheet').close());
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').close(); });
+$('share').addEventListener('click', async () => {
+  save();
+  try { await navigator.clipboard.writeText(location.href); $('shared').textContent = 'Link copied.'; }
+  catch { $('shared').textContent = 'The address bar holds the link.'; }
+});
+$('download').addEventListener('click', () => {
+  const list = [...picks].map(id => byId.get(id)).map(({ id, tasks, runtimes, privacy, boundary, source }) => ({ id, tasks, runtimes, privacy, boundary, source }));
+  const file = new Blob([JSON.stringify({ assessedOn: model.assessedOn, note: model.assessment, projects: list }, null, 2) + '\n'], { type: 'application/json' });
+  const url = URL.createObjectURL(file), a = link('Download', url);
+  a.download = 'project-shortlist.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+addEventListener('keydown', e => {
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !$('sheet').open && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) { e.preventDefault(); $('q').focus(); }
+});
+addEventListener('hashchange', () => { readHash(); draw(); });
+
+const system = matchMedia('(prefers-color-scheme:dark)');
+const isDark = () => (document.documentElement.dataset.theme ?? (system.matches ? 'dark' : 'light')) === 'dark';
+const label = () => { $('theme').textContent = isDark() ? 'Light' : 'Dark'; $('theme').setAttribute('aria-label', 'Use the ' + (isDark() ? 'light' : 'dark') + ' theme'); };
+$('theme').addEventListener('click', () => { document.documentElement.dataset.theme = isDark() ? 'light' : 'dark'; label(); });
+system.addEventListener('change', label);
+
+label(); $('theme').hidden = false;
+for (const n of document.querySelectorAll('[data-app]')) n.hidden = false;
+readHash(); draw();
 })();
-</script></main></body></html>
+</script>
+</body>
+</html>

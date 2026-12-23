@@ -5,11 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { loadCatalog } from '../lib/catalog.mjs';
 import { readJson } from '../lib/catalog.mjs';
+import { pinned, savedCatalog } from './fixture.mjs';
 
 const cli = fileURLToPath(new URL('../cli.mjs', import.meta.url));
-const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', timeout: 5000 });
+const run = (...args) => spawnSync(process.execPath, [cli, ...pinned(args)], { encoding: 'utf8', timeout: 5000 });
 const parsed = (...args) => { const result = run(...args); assert.equal(result.status, 0, result.stderr); return JSON.parse(result.stdout); };
 function workspace(fn) {
   const dir = mkdtempSync(join(tmpdir(), 'catalog-review-'));
@@ -18,7 +18,7 @@ function workspace(fn) {
 }
 
 test('global catalog selection reproduces discovery and receipts from a supplied snapshot', () => workspace(file => {
-  const catalog = loadCatalog(); catalog.projects = catalog.projects.filter(p => p.id === 'operator-labs');
+  const catalog = savedCatalog(); catalog.projects = catalog.projects.filter(p => p.id === 'operator-labs');
   const snapshot = file('snapshot.json', catalog);
   assert.deepEqual(parsed('--catalog', snapshot, 'list', '--json').projects.map(p => p.id), ['operator-labs']);
   assert.equal(parsed('--catalog', snapshot, 'receipt').projectCount, 1);
@@ -79,7 +79,7 @@ test('NDJSON export retains provenance for both matching and empty selections', 
     parsed('export', query, 'ndjson', target);
     const records = readFileSync(target, 'utf8').trim().split('\n').map(line => JSON.parse(line));
     assert.equal(records[0].kind, 'selection'); assert.equal(records[0].total, records.length - 1);
-    assert.equal(records[0].query.text, text); assert.equal(records[0].assessedOn, loadCatalog().assessedOn);
+    assert.equal(records[0].query.text, text); assert.equal(records[0].assessedOn, savedCatalog().assessedOn);
     assert.ok(records.slice(1).every(row => row.kind === 'project' && row.project.source.revision.length === 40 && row.project.boundary));
     const again = file(text ? 'empty-again.ndjson' : 'all-again.ndjson'); parsed('export', query, 'ndjson', again);
     assert.deepEqual(readFileSync(target), readFileSync(again));
@@ -108,7 +108,7 @@ test('save-query combines alternatives and resolves exclusions before writing', 
   const saved = parsed('save-query', target, ...args).query;
   assert.deepEqual(saved, { version: 1, text: '', filters: { runtime: ['browser', 'python'], fork: ['no'] },
     exclude: ['crypto-research-desk', 'stable-desk'] });
-  const expected = loadCatalog().projects.filter(p => !p.fork && !saved.exclude.includes(p.id)
+  const expected = savedCatalog().projects.filter(p => !p.fork && !saved.exclude.includes(p.id)
     && p.runtimes.some(value => ['browser', 'python'].includes(value)));
   assert.deepEqual(parsed('query', target).projects.map(p => p.id).sort(), expected.map(p => p.id).sort());
   const invalid = file('invalid.json');
@@ -156,7 +156,7 @@ test('brief comparison separates requirement changes from resulting membership c
 }));
 
 test('freshness uses explicit calendar dates with inclusive thresholds and future detection', () => workspace(file => {
-  const catalog = loadCatalog(); catalog.assessedOn = '2024-02-28'; const snapshot = file('snapshot.json', catalog);
+  const catalog = savedCatalog(); catalog.assessedOn = '2024-02-28'; const snapshot = file('snapshot.json', catalog);
   const check = (date, maximum) => parsed('--catalog', snapshot, 'freshness', date, maximum);
   assert.equal(check('2024-02-29', '1').status, 'within-threshold');
   assert.equal(check('2024-03-01', '1').status, 'stale'); assert.equal(check('2024-03-01', '1').ageDays, 2);
@@ -166,7 +166,7 @@ test('freshness uses explicit calendar dates with inclusive thresholds and futur
 }));
 
 test('freshness reports each entry audit age against the same date and threshold', () => workspace(file => {
-  const catalog = loadCatalog(); catalog.assessedOn = '2024-02-28';
+  const catalog = savedCatalog(); catalog.assessedOn = '2024-02-28';
   const ids = catalog.projects.map(p => p.id).sort((a, b) => a.toLowerCase() < b.toLowerCase() ? -1 : 1);
   const set = (id, date) => { const p = catalog.projects.find(x => x.id === id); if (date === undefined) delete p.lastAudited; else p.lastAudited = date; };
   for (const id of ids) set(id, '2024-02-28');
@@ -190,7 +190,7 @@ test('freshness reports each entry audit age against the same date and threshold
 }));
 
 test('large piped receipts and batch reports remain complete JSON', () => workspace(file => {
-  const catalog = loadCatalog(); const prototype = catalog.projects.find(p => p.id === 'operator-labs');
+  const catalog = savedCatalog(); const prototype = catalog.projects.find(p => p.id === 'operator-labs');
   catalog.projects = Array.from({ length: 1000 }, (_, i) => {
     const id = `synthetic-project-${String(i).padStart(4, '0')}`; const repository = `https://github.com/EauDoon/${id}`;
     return { ...prototype, id, repository, source: { revision: prototype.source.revision, url: `${repository}/blob/${prototype.source.revision}/README.md` } };
@@ -229,7 +229,7 @@ test('a project batch combines overlapping briefs and keeps exclusions and empty
     ['mandatebound', ['Replay']],
   ]);
   for (const project of grouped.projects) {
-    const entry = loadCatalog().projects.find(p => p.id === project.id);
+    const entry = savedCatalog().projects.find(p => p.id === project.id);
     assert.deepEqual(project.source, entry.source);
     assert.equal(project.boundary, entry.boundary);
   }
@@ -277,7 +277,7 @@ test('minimum reading list covers every nonempty brief with stable ties and per-
 }));
 
 test('minimum list avoids a greedy dead end and keeps a match in the twentieth brief', () => workspace(file => {
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   const template = catalog.projects[0];
   // A matches four tasks, but then E and F need separate sources. B and C cover all six.
   catalog.projects = ['abcd', 'abe', 'cdf', 'e', 'f', 'abe'].map((tasks, i) => {
@@ -329,7 +329,7 @@ test('joint source losses preserve pre-existing gaps and identify the last remai
 }));
 
 test('resilience finds joint risks and the minimum recovery set without widening the brief', () => workspace(file => {
-  const c = loadCatalog();
+  const c = savedCatalog();
   c.projects = c.projects.slice(0, 7);
   const rows = [['a','b','c','d'], ['a','b','e'], ['c','d','f'], ['e'], ['f'], ['z'], ['a','b','c','d','e','f','gap']];
   c.projects.forEach((p, i) => { p.tasks = rows[i]; });
@@ -349,7 +349,7 @@ test('resilience finds joint risks and the minimum recovery set without widening
 }));
 
 test('diagnose finds every smallest expansion and shortest equivalent query while preserving exclusions', () => workspace(file => {
-  const c = loadCatalog();
+  const c = savedCatalog();
   c.projects = c.projects.slice(0, 5);
   const rows = [[true, 'node', 'core', 'opal'], [true, 'python', 'side', 'opal'],
     [false, 'node', 'side', 'opal'], [true, 'python', 'core', 'silver'], [true, 'node', 'core', 'opal']];
@@ -385,7 +385,7 @@ test('diagnose finds every smallest expansion and shortest equivalent query whil
 }));
 
 test('diagnosis includes candidates beyond the near-miss display limit', () => workspace(file => {
-  const c = loadCatalog();
+  const c = savedCatalog();
   c.projects = Array.from({ length: 52 }, (_, index) => {
     const id = 'item-' + index, repository = 'https://github.com/EauDoon/' + id, revision = 'd'.repeat(40);
     return { ...c.projects[0], id, repository, source: { revision, url: repository + '/blob/' + revision + '/README.md' } };
@@ -399,7 +399,7 @@ test('diagnosis includes candidates beyond the near-miss display limit', () => w
 
 function impactFixture(file) {
   const snapshot = rows => {
-    const catalog = loadCatalog();
+    const catalog = savedCatalog();
     catalog.projects = Object.entries(rows).map(([id, tasks]) => {
       const repository = 'https://github.com/EauDoon/' + id;
       const revision = 'a'.repeat(40);
@@ -492,7 +492,7 @@ test('related alternatives respect exclusions even when the named project is exc
   assert.deepEqual(result.completeMatches, []);
   const empty = parsed('related', anchor, '--query', file('none.json', { version: 1, text: 'unmatched-example' }));
   assert.deepEqual(empty.uncoveredTasks, ['gate-actions', 'replay-evidence']);
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   catalog.projects.find(p => p.id === 'mandatebound').tasks = ['gate-actions', 'replay-evidence'];
   const complete = parsed('--catalog', file('snapshot.json', catalog), 'related', anchor, '--query', brief);
   assert.deepEqual(complete.completeMatches, ['mandatebound']);
@@ -502,7 +502,7 @@ test('related alternatives respect exclusions even when the named project is exc
 }));
 
 test('task deadlines follow the last current source and keep excluded evidence out', () => workspace(file => {
-  const c = loadCatalog();
+  const c = savedCatalog();
   c.projects = c.projects.slice(0, 6);
   const [a,b,d,e,f,x] = c.projects;
   Object.assign(a, { tasks: ['shared', 'edge'], lastAudited: '2024-02-23' });
@@ -525,7 +525,7 @@ test('task deadlines follow the last current source and keep excluded evidence o
 }));
 
 test('batch audit queues shared due sources once and prioritizes briefs without a current entry', () => workspace(file => {
-  const c = loadCatalog();
+  const c = savedCatalog();
   c.projects = c.projects.slice(0, 4);
   const [a,b,d,x] = c.projects;
   a.lastAudited = '2024-02-23';
@@ -552,7 +552,7 @@ test('batch audit queues shared due sources once and prioritizes briefs without 
 }));
 
 test('brief freshness separates a current catalog from overdue, future and undated sources', () => workspace(file => {
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   catalog.projects = catalog.projects.slice(0, 5);
   catalog.assessedOn = '2024-03-01';
   const [late, edge, missing, future, excluded] = catalog.projects;
@@ -578,7 +578,7 @@ test('brief freshness separates a current catalog from overdue, future and undat
 }));
 
 test('word repairs preserve filters and exclusions, including tied multiword omissions', () => workspace(file => {
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   catalog.projects = ['red blue', 'blue green', 'green red', 'red blue green', 'red blue green'].map((summary, i) =>
     ({ ...catalog.projects[i], summary, runtimes: [i === 4 ? 'python' : 'node'] }));
   const snapshot = file('snapshot.json', catalog);
@@ -604,7 +604,7 @@ test('word repairs preserve filters and exclusions, including tied multiword omi
 
 test('distinct readings move flexible briefs and separate competition from empty results', () => workspace(file => {
   const [a, b] = ['agent-action-stack', 'agent-team-os'];
-  const row = (id, keep) => ({ id, query: { version: 1, exclude: loadCatalog().projects.filter(p => !keep.includes(p.id)).map(p => p.id) } });
+  const row = (id, keep) => ({ id, query: { version: 1, exclude: savedCatalog().projects.filter(p => !keep.includes(p.id)).map(p => p.id) } });
   const input = file('briefs.json', { version: 1, queries: [row('flex', [a, b]), row('first', [a]), row('late', [a]), row('nil', [])] });
   const r = parsed('batch', input, '--distinct');
   assert.deepEqual(r.assignments.map(p => [p.brief, p.id]), [['flex', b], ['first', a]]);
@@ -614,7 +614,7 @@ test('distinct readings move flexible briefs and separate competition from empty
 }));
 
 test('batch capacity reassigns flexible briefs and locates competing groups without empty searches', () => workspace(file => {
-  const projects = loadCatalog().projects;
+  const projects = savedCatalog().projects;
   const [a, b, c] = projects.slice(0, 3).map(p => p.id);
   const row = (id, keep) => ({ id, query: { version: 1, exclude: projects.filter(p => !keep.includes(p.id)).map(p => p.id) } });
   const queries = [row('flex', [a, b]), row('first', [a]), row('late', [a]), row('other', [c]), row('nil', [])];
@@ -643,7 +643,7 @@ test('batch capacity reassigns flexible briefs and locates competing groups with
 test('overlap compares nonempty pairs in order and retains exact shared project ids', () => workspace(file => {
   const [a, b, c] = ['agent-action-stack', 'agent-team-os', 'blitz'];
   const queries = [[a], [a, b], [a], [b, c], []].map((keep, i) => ({
-    id: 'q' + i, query: { version: 1, exclude: loadCatalog().projects.filter(p => !keep.includes(p.id)).map(p => p.id) },
+    id: 'q' + i, query: { version: 1, exclude: savedCatalog().projects.filter(p => !keep.includes(p.id)).map(p => p.id) },
   }));
   const input = file('pairs.json', { version: 1, queries });
   const report = parsed('batch', input, '--overlap');
@@ -655,7 +655,7 @@ test('overlap compares nonempty pairs in order and retains exact shared project 
 }));
 
 test('budget comparisons show replaced projects and individual task losses', () => workspace(file => {
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   const groups = ['abc', 'ade', 'bfg'];
   catalog.projects = catalog.projects.slice(0, 3).map((p, i) => ({ ...p, tasks: [...groups[i]] }));
   const args = ['--catalog', file('snapshot.json', catalog), 'plan', file('brief.json', { version: 1 }),
@@ -669,7 +669,7 @@ test('budget comparisons show replaced projects and individual task losses', () 
 }));
 
 test('guarantees account for ties beyond the five alternative limit', () => workspace(file => {
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   catalog.projects = catalog.projects.slice(0, 8).map((p, i) => ({
     ...p, tasks: i === 7 ? ['spare'] : ['core', i === 6 ? 'blue' : 'red'],
   }));
@@ -682,7 +682,7 @@ test('guarantees account for ties beyond the five alternative limit', () => work
 }));
 
 test('plan identifies unavoidable projects and minimal task deferrals under the same cap', () => workspace(file => {
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   catalog.projects = catalog.projects.slice(0, 8).map((p, i) => ({ ...p, tasks: [i ? 'beta' : 'alpha'] }));
   const fixed = catalog.projects[0].id;
   const args = ['--catalog', file('snapshot.json', catalog), 'plan', file('brief.json', { version: 1 }),
@@ -706,7 +706,7 @@ test('plan identifies unavoidable projects and minimal task deferrals under the 
 }));
 
 test('selection catalogs round trip through the installed command and require a match', () => workspace(file => {
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   const query = file('q.json', { version: 1, exclude: catalog.projects.slice(1).map(p => p.id) });
   const output = file('out.json');
   parsed('export', query, 'catalog', output);
@@ -719,7 +719,7 @@ test('selection catalogs round trip through the installed command and require a 
 }));
 
 test('task audit keeps tasks with no selected work and counts overlapping owners', () => workspace(file => {
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   catalog.projects = catalog.projects.slice(0, 3).map((p, i) => ({
     ...p, tasks: [['alpha', 'shared'], ['shared'], ['hidden', 'shared']][i],
   }));
@@ -735,7 +735,7 @@ test('task audit keeps tasks with no selected work and counts overlapping owners
 }));
 
 test('impact explains removed records and every failed condition', () => workspace(file => {
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   const [a, b] = catalog.projects.slice(0, 2).map(p => ({ ...p, runtimes: ['node'], tasks: ['read'], summary: 'Oriole' }));
   const left = file('a.json', { ...catalog, projects: [a, b] });
   const right = file('b.json', { ...catalog, projects: [{ ...a, runtimes: ['python'], tasks: ['other'], summary: 'Gone' }] });
@@ -746,7 +746,7 @@ test('impact explains removed records and every failed condition', () => workspa
 }));
 
 test('impact separates simultaneous query and snapshot changes including offsetting matches', () => workspace(file => {
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   const snap = (name, runtimes) => file(name, { ...catalog,
     projects: runtimes.map((values, i) => ({ ...catalog.projects[i], runtimes: values.split(' ') })) });
   const old = snap('old.json', ['markdown', 'python', 'markdown', 'python', 'node']);
@@ -792,7 +792,7 @@ test('batch project impact groups overlap and keeps changed sources that still m
 }));
 
 test('automatic capacity explains the lower limit and separates empty searches', () => workspace(file => {
-  const projects = loadCatalog().projects;
+  const projects = savedCatalog().projects;
   const [a, b] = projects.map(p => p.id);
   const row = (id, keep) => ({ id, query: { version: 1, exclude: projects.filter(p => !keep.includes(p.id)).map(p => p.id) } });
   const fixed = Array.from({ length: 5 }, (_, i) => row('read' + i, [a]));
@@ -813,7 +813,7 @@ test('automatic capacity explains the lower limit and separates empty searches',
 }));
 
 test('fallbacks preserve original assignments through a chain and identify blocked pairs', () => workspace(file => {
-  const projects = loadCatalog().projects;
+  const projects = savedCatalog().projects;
   const [a, b, c, d, e] = projects.map(p => p.id).sort((x, y) => x.toLowerCase() < y.toLowerCase() ? -1 : 1);
   const queries = [[a,b], [b,c], [d,e], [d,e], [e], []].map((keep, i) => ({
     id: 'brief' + i, query: { version: 1, exclude: projects.filter(p => !keep.includes(p.id)).map(p => p.id) },

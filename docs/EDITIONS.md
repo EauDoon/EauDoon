@@ -28,9 +28,9 @@ The edition date must be on or after the assessment and within the inventory's
 assertions. The commands do not contact GitHub to confirm current visibility.
 
 ```sh
-node scripts/editions.mjs queue 2026-11-30
-node scripts/editions.mjs ledger 2026-11-30
-node scripts/editions.mjs propose 2026-11-30 pending.json cold-read
+node scripts/editions.mjs queue 2026-12-24
+node scripts/editions.mjs ledger 2026-12-24
+node scripts/editions.mjs propose 2026-12-24 pending.json cold-read
 node scripts/editions.mjs gate pending.json
 ```
 
@@ -56,6 +56,13 @@ holds and approvals only for matching evidence, and flags changed claims for
 review. Start a new proposal to add newly eligible projects. Source changes
 and approval file edits should pass normal Git review. Local digests protect
 integrity, not reviewer identity.
+
+To publish an edition, also copy the `catalog.json` and `public-inventory.json`
+it was built from into `docs/editions/source/`. `node scripts/editions.mjs check`
+rebuilds the published edition from those two saved files. The live catalog can
+then be refreshed at any time without a new edition. To work on a dated edition
+again, start any `editions.mjs`, `publication.mjs` or `resolution.mjs` command
+with `--evidence docs/editions/source`.
 
 ## Verify and recover
 

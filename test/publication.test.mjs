@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { propose, decide, buildEdition } from '../lib/editions.mjs';
 import { makePassages } from '../lib/passage-core.mjs';
+import { evidenceDir } from './fixture.mjs';
 
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const digest = (bytes, algorithm = 'sha256') => createHash(algorithm).update(bytes).digest('hex');
@@ -34,7 +35,7 @@ async function setup(t, {ids = ['operator-labs', 'llms-txt-personal-site'], inve
   }
   function call(tool,...args) {
     const entry = fileURLToPath(new URL('../scripts/'+tool+'.mjs',import.meta.url));
-    return spawnSync(process.execPath,[entry,...args],{cwd:dir,encoding:'utf8',timeout:15000});
+    return spawnSync(process.execPath,[entry,...(tool==='publication' ? ['--evidence',evidenceDir] : []),...args],{cwd:dir,encoding:'utf8',timeout:15000});
   }
   function ok(tool,...args) {
     const result = call(tool,...args);

@@ -6,6 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { evidenceDir } from './fixture.mjs';
 
 const script = fileURLToPath(new URL('../scripts/editions.mjs', import.meta.url));
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -131,4 +132,16 @@ test('help works without state and rejects extra arguments without echoing input
   const rejected = run('check', 'withheld-marker');
   assert.equal(rejected.status, 1);
   assert.doesNotMatch(rejected.stderr, /withheld-marker/);
+});
+
+test('--evidence selects the catalog and inventory saved with a dated edition', t => {
+  const { path, run, ok } = workspace(t);
+  const saved = ok('--evidence', evidenceDir, 'ledger', '2026-11-30');
+  assert.equal(saved.inventoryDate, '2026-11-27');
+  assert.equal(saved.records.length, 15);
+  for (const args of [['--evidence'], ['--evidence', path('missing'), 'ledger', '2026-11-30']]) {
+    const result = run(...args);
+    assert.equal(result.status, 1, result.stdout);
+    assert.equal(result.stdout, '');
+  }
 });

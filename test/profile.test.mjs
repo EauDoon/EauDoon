@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { loadCatalog, readJson } from '../lib/catalog.mjs';
 
-// The profile README and its constellation art are written by hand. These
-// checks bind them to catalog.json, so a project added to or removed from the
+// The profile README is written by hand. These
+// checks bind it to catalog.json, so a project added to or removed from the
 // catalog cannot leave the most visible page stale or point it at a repository
 // outside the reviewed public set.
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
@@ -36,7 +36,7 @@ test('every owned catalog project is linked from the README project index', () =
 });
 
 test('every EauDoon repository the README links to is catalogued or explicitly excluded', () => {
-  const known = new Set([...catalog.projects.map(p => key(p.id)), ...inventory.exclusions.map(row => key(row.id)), "scout"]); // Authorized private-repository profile link.
+  const known = new Set([...catalog.projects.map(p => key(p.id)), ...inventory.exclusions.map(row => key(row.id))]);
   const links = ownerLinks(readme);
   assert.ok(links.length >= owned.length);
   for (const name of links) {
@@ -44,33 +44,28 @@ test('every EauDoon repository the README links to is catalogued or explicitly e
   }
 });
 
-test('licence terms in the README project index match the catalog boundary', () => {
-  const indexLine = id => readme.split('\n').find(text => text.includes(`**[`) && text.includes(`](https://github.com/EauDoon/${id})**`));
-  let checked = 0;
-  for (const project of owned) {
-    const terms = /All rights reserved[^.]*\./.exec(project.boundary)?.[0];
-    if (!terms) continue;
-    const line = indexLine(project.id);
-    assert.ok(line, `${project.id} has no README project index line`);
-    assert.ok(line.includes(terms), `README.md must state ${project.id}'s catalogued terms: ${terms}`);
-    checked += 1;
+test('a project under its own license carries that notice in the README project index', () => {
+  const custom = owned.filter(p => /internal use/i.test(p.license ?? ''));
+  assert.ok(custom.length >= 1, 'no owned project uses its own license');
+  for (const project of custom) {
+    const line = readme.split('\n').find(text => text.startsWith('- [') && text.includes(`](https://github.com/EauDoon/${project.id})`));
+    assert.match(line ?? '', /read the license first/i, `README.md must send ${project.id} readers to its license`);
   }
-  assert.ok(checked >= 1, 'no catalog boundary states licence terms');
-  // The catalog dropped this phrase on 30-10-2026; the README must not keep it.
-  assert.doesNotMatch(readme, /No license has been selected/);
+  assert.doesNotMatch(readme, /All rights reserved|No license has been selected/);
 });
 
-test('the constellation states the number of owned projects', () => {
-  const alt = /<img\b[^>]*\bsrc="assets\/constellation-light\.svg"[^>]*>/.exec(readme)?.[0];
-  assert.ok(alt, 'README.md no longer shows the constellation');
-  assert.equal(countWord(/\balt="([^"]*)"/.exec(alt)[1]), owned.length, 'README constellation alt text');
-  const art = readdirSync(new URL('../assets/', import.meta.url)).filter(name => /^constellation-.*\.svg$/.test(name));
-  assert.equal(art.length, 4);
-  for (const name of art) {
-    const svg = readFileSync(new URL(`../assets/${name}`, import.meta.url), 'utf8');
-    assert.equal(countWord(/aria-label="([^"]*)"/.exec(svg)[1]), owned.length, `${name} aria-label`);
-    assert.equal(countWord(/<title>([^<]*)<\/title>/.exec(svg)[1]), owned.length, `${name} <title>`);
-  }
+test('the README opens every live project page and no other project page', () => {
+  const pages = [...readme.matchAll(/https:\/\/(?:eaudoon\.github\.io|[a-z0-9-]+\.vercel\.app)[^\s"'<>)]*/g)].map(match => match[0]);
+  const guide = 'https://eaudoon.github.io/EauDoon/';
+  assert.ok(pages.includes(guide), 'README.md does not link the field guide');
+  const live = catalog.projects.filter(p => p.live).map(p => p.live.url);
+  assert.deepEqual([...new Set(pages.filter(url => url !== guide))].sort(), live.sort());
+});
+
+test('the field guide picture states the number of catalogued projects', () => {
+  const picture = /<img\b[^>]*\bsrc="docs\/images\/guide-light\.png"[^>]*>/.exec(readme)?.[0];
+  assert.ok(picture, 'README.md no longer shows the field guide');
+  assert.equal(countWord(/\balt="([^"]*)"/.exec(picture)[1]), catalog.projects.length);
 });
 
 test('the fork contribution section links only catalogued forks', () => {

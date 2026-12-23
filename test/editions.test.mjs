@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCatalog, readJson } from '../lib/catalog.mjs';
 import { renderReader } from '../lib/edition-reader.mjs';
 import { evidenceLedger, reviewQueue, propose, refresh, decide, evaluate, buildEdition, bytesDigest, verifyEdition, editionDiff } from '../lib/editions.mjs';
+import { savedCatalog, savedInventory } from './fixture.mjs';
 
 const date = '2026-11-30';
-const fixture = () => ({catalog:loadCatalog(), inventory:readJson(new URL('../public-inventory.json',import.meta.url))});
+const fixture = () => ({catalog:savedCatalog(), inventory:savedInventory()});
 const approved = (l,p) => p.reviews.reduce((result,r) => ['summary','boundary'].reduce((v,k) => decide(l,v,r.id,k,'approve'), result),p);
 
 test('every new public derivative drops private and unlisted fields, ids and reasons', () => {

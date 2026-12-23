@@ -8,3 +8,6 @@
 *.svg text eol=lf
 *.yml text eol=lf
 LICENSE text eol=lf
+*.webp binary
+*.png binary
+*.woff2 binary

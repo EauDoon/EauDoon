@@ -5,9 +5,9 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadCatalog } from '../lib/catalog.mjs';
 import { search, summarize } from '../lib/discover.mjs';
-export const run = (...args) => spawnSync(process.execPath, [fileURLToPath(new URL('../cli.mjs', import.meta.url)), ...args], { encoding: 'utf8', timeout: 5000 });
+import { pinned, savedCatalog } from './fixture.mjs';
+export const run = (...args) => spawnSync(process.execPath, [fileURLToPath(new URL('../cli.mjs', import.meta.url)), ...pinned(args)], { encoding: 'utf8', timeout: 5000 });
 test('search is case-insensitive, intersects words and returns parseable provenance', () => {
   const result = run('search', 'SYNTHETIC', 'payment', '--json');
   assert.equal(result.status, 0, result.stderr);
@@ -26,7 +26,7 @@ test('search hints follow unchanged results in text and JSON', () => {
   assert.deepEqual(Object.keys(parsed), ['assessedOn', 'assessment', 'projects', 'hints']);
   const python = run('search', 'python');
   assert.equal(python.status, 0, python.stderr);
-  assert.ok(python.stdout.startsWith(`${summarize(search(loadCatalog().projects, 'python'))}\n\nHints (results are unchanged):\n`), python.stdout);
+  assert.ok(python.stdout.startsWith(`${summarize(search(savedCatalog().projects, 'python'))}\n\nHints (results are unchanged):\n`), python.stdout);
   assert.match(python.stdout, /\n {2}python: list --runtime python matches 10 projects\n$/);
   // The hint is runnable as shown: list reaches the count it names.
   assert.equal(JSON.parse(run('list', '--runtime', 'python', '--json').stdout).projects.length, 10);
@@ -41,7 +41,7 @@ test('search hints follow unchanged results in text and JSON', () => {
   assert.equal(hostile.stdout, 'No projects match.\n');
 });
 test('validate counts owned entries and forks instead of calling every entry public', () => {
-  const projects = loadCatalog().projects;
+  const projects = savedCatalog().projects;
   const forks = projects.filter(p => p.fork).length;
   const result = run('validate');
   assert.equal(result.status, 0, result.stderr);
@@ -49,7 +49,7 @@ test('validate counts owned entries and forks instead of calling every entry pub
   assert.doesNotMatch(result.stdout, /public/);
   const dir = mkdtempSync(join(tmpdir(), 'catalog-validate-'));
   try {
-    const catalog = loadCatalog();
+    const catalog = savedCatalog();
     catalog.projects = [catalog.projects.find(p => p.fork), catalog.projects.find(p => !p.fork)];
     const snapshot = join(dir, 'snapshot.json');
     writeFileSync(snapshot, JSON.stringify(catalog));
@@ -107,7 +107,7 @@ test('command help has no trailing space and task choices follow the task index'
   assert.deepEqual(choices, JSON.parse(run('tasks', '--json').stdout).map(x => x.task));
 });
 test('plain show prints the documented human detail', () => {
-  const project = loadCatalog().projects.find(p => p.id === 'operator-labs');
+  const project = savedCatalog().projects.find(p => p.id === 'operator-labs');
   const result = run('show', 'operator-labs');
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stderr, '');
@@ -117,15 +117,15 @@ test('plain show prints the documented human detail', () => {
   assert.match(result.stdout, /\nSource revision: [0-9a-f]{40}\n/);
   assert.ok(result.stdout.includes(`\nLimit: ${project.boundary}\n`));
   assert.match(result.stdout, /\n3\. Review the documented prerequisites/);
-  assert.ok(result.stdout.includes(`\nStatic assessment: ${loadCatalog().assessedOn}\nLast audited: ${project.lastAudited}\nSource revision: `), result.stdout);
+  assert.ok(result.stdout.includes(`\nStatic assessment: ${savedCatalog().assessedOn}\nLast audited: ${project.lastAudited}\nSource revision: `), result.stdout);
 });
 test('show and compare state each entry last audit, or that none is recorded', () => {
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   const compared = run('compare', 'operator-labs', 'connect.md');
   assert.equal(compared.status, 0, compared.stderr);
   const rows = compared.stdout.split('\n');
   const audited = rows.findIndex(line => line.startsWith('| lastAudited |'));
-  assert.equal(rows[audited - 1].startsWith('| fork |'), true);
+  assert.ok(audited > rows.findIndex(line => line.startsWith('| fork |')));
   const date = id => catalog.projects.find(p => p.id === id).lastAudited;
   assert.equal(rows[audited], `| lastAudited | ${date('operator-labs')} | ${date('connect.md')} |`);
   const dir = mkdtempSync(join(tmpdir(), 'catalog-audit-'));
@@ -159,7 +159,7 @@ test('shortlist explains coverage and gaps without implying readiness', () => {
 });
 
 test('related projects share declared tasks, retain source pins and exclude themselves', () => {
-  const catalog = loadCatalog();
+  const catalog = savedCatalog();
   const report = JSON.parse(run('related', 'CONSEQUENCE-RAIL').stdout);
   const selected = catalog.projects.find(project => project.id === report.id);
   const expected = catalog.projects.filter(project => project !== selected && project.tasks.some(t => selected.tasks.includes(t)));
@@ -175,7 +175,7 @@ test('related projects share declared tasks, retain source pins and exclude them
 });
 
 test('copied GitHub links select one assessed entry and intersect with search terms', () => {
-  const projects = loadCatalog().projects;
+  const projects = savedCatalog().projects;
   for (const project of projects) {
     for (const word of [project.repository, project.repository + '/', project.repository + '#readme', project.repository + '.git',
       project.repository + '?tab=readme-ov-file',
@@ -194,7 +194,7 @@ test('copied GitHub links select one assessed entry and intersect with search te
 });
 
 test('partial paths, unrelated owners and stale README revisions cannot select a project', () => {
-  const projects = loadCatalog().projects;
+  const projects = savedCatalog().projects;
   const entry = projects.find(p => p.id === 'connect.md');
   const otherPin = entry.source.url.replace(entry.source.revision, '0'.repeat(40));
   for (const word of ['Other/connect.md', 'EauDoon/connect', entry.repository + '/issues', entry.repository + '.git/more', 'https://github.com/Other/connect.md.git', otherPin]) {

@@ -1,14 +1,15 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { saveNew } from '../lib/write-artifact.mjs';
-import { loadCatalog, readJson, readJsonWithBytes, errorMessage } from '../lib/catalog.mjs';
+import { readJson, readJsonWithBytes, errorMessage } from '../lib/catalog.mjs';
+import { evidenceSource } from '../lib/evidence-source.mjs';
 import { evidenceLedger, reviewQueue, propose, refresh, decide, evaluate, buildEdition, bytesDigest, verifyEdition, editionDiff } from '../lib/editions.mjs';
 import { renderReader } from '../lib/edition-reader.mjs';
 
 const root = new URL('../', import.meta.url);
 const file = name => new URL(name, root);
-const ledgerFor = date => evidenceLedger(loadCatalog(), readJson(file('public-inventory.json')), date);
 const encode = value => JSON.stringify(value, null, 2) + '\n';
-const usage = `Usage: node scripts/editions.mjs COMMAND
+const usage = `Usage: node scripts/editions.mjs [--evidence DIR] COMMAND
   ledger AS-OF                         Inspect eligible public claims and source pins
   queue AS-OF                          Triage dated source audits
   propose AS-OF NEW.json [ID ...]      Prepare pending decisions for selected evidence
@@ -19,15 +20,18 @@ const usage = `Usage: node scripts/editions.mjs COMMAND
   verify EDITION.json RETAINED-DIGEST   Check saved bytes and portable schema
   reader EDITION.json RETAINED-DIGEST NEW.html
   diff BEFORE.json DIGEST AFTER.json DIGEST
-  check                                Rebuild and check the committed edition`;
+  check                                Rebuild and check the committed edition
+--evidence DIR reads catalog.json and public-inventory.json from DIR, not the live pair.`;
 
 function archive(path, expected) {
   const {data, bytes} = readJsonWithBytes(path);
   return {edition:data, receipt:verifyEdition(data, bytes, expected)};
 }
 
-function run(args) {
-  const [cmd, ...a] = args;
+function run(input) {
+  const source = evidenceSource(input);
+  const ledgerFor = date => evidenceLedger(source.catalog(), readJson(source.inventoryFile), date);
+  const [cmd, ...a] = source.args;
   if (!cmd || cmd === '--help') return usage;
   const arity = {ledger:[1,1],queue:[1,1],propose:[2,1002],decide:[5,5],refresh:[3,3],gate:[1,1],build:[2,2],
     verify:[2,2],reader:[3,3],diff:[4,4],check:[0,0]};
@@ -39,7 +43,8 @@ function run(args) {
   }
   if (cmd === 'check') {
     const proposal = readJson(file('docs/editions/proposal.json'));
-    const edition = buildEdition(ledgerFor(proposal.asOf),proposal);
+    const saved = evidenceSource(['--evidence', fileURLToPath(file('docs/editions/source'))]);
+    const edition = buildEdition(evidenceLedger(saved.catalog(), readJson(saved.inventoryFile), proposal.asOf),proposal);
     const json = encode(edition);
     const digest = bytesDigest(json);
     const retained = readFileSync(file('docs/editions/edition.sha256'),'utf8').trim();

@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCatalog } from '../lib/catalog.mjs';
 import { filterProjects, search } from '../lib/discover.mjs';
 import { normalizeQuery } from '../lib/query.mjs';
 import { diagnoseQuery } from '../lib/diagnose.mjs';
 import { distance, echoable, renderHints, searchHints, spellingSuggestions, terms, textSuggestions, words } from '../lib/suggest.mjs';
+import { savedCatalog } from './fixture.mjs';
 
-const catalog = loadCatalog();
+const catalog = savedCatalog();
 const hints = (text, options = {}) => searchHints(catalog.projects, text, options);
 const spelling = (text, options) => hints(text, options).filter(hint => hint.kind === 'spelling');
 const filters = (text, options) => hints(text, options).filter(hint => hint.kind === 'filter');

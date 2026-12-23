@@ -31,7 +31,7 @@
     }
   ],
   "inventory": {
-    "file": "public-inventory.json",
+    "file": "docs/editions/source/public-inventory.json",
     "sha256": "e14834d2a024923621b78be21ccc3ad80ad1ced3f31bbb90ac7a6f182c32c4a5"
   },
   "reader": {

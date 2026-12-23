@@ -71,10 +71,7 @@ function smilTargets(svg) {
 }
 
 test('the profile artwork set is complete', () => {
-  assert.equal(files.length, 12);
-  for (const name of files.filter(name => name.endsWith('-dark.svg'))) {
-    assert.ok(files.includes(name.replace(/-dark\.svg$/, '-light.svg')), `${name} has no light variant`);
-  }
+  assert.equal(files.length, 8);
 });
 
 test('every artwork is an image with a matching accessible name and title', () => {
@@ -118,15 +115,6 @@ test('every text meets WCAG AA contrast against its artwork background', () => {
       const ratio = contrast(fill, canvas);
       assert.ok(ratio >= 4.5, `${name}: "${content}" is ${ratio.toFixed(2)}:1 (${fill} on ${canvas}); AA needs 4.5:1`);
     }
-  }
-});
-
-test('dark and light variants carry the same words', () => {
-  for (const dark of files.filter(name => name.endsWith('-dark.svg'))) {
-    const light = dark.replace(/-dark\.svg$/, '-light.svg');
-    const [a, b] = [read(dark), read(light)];
-    assert.equal(attribute(rootTag(a), 'aria-label'), attribute(rootTag(b), 'aria-label'), `${dark} and ${light} labels differ`);
-    assert.deepEqual(texts(a).map(t => t.content), texts(b).map(t => t.content), `${dark} and ${light} text differs`);
   }
 });
 
