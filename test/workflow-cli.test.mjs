@@ -322,3 +322,25 @@ test('plan honors group requirements even when a higher-scoring group omits them
     assert.equal(invalid.stdout, '');
   }
 }));
+
+test('strict shortlist explains a minimum covering group or names unavailable tasks', () => workspace(file => {
+  const args = ['shortlist', 'validate-policy', 'gate-actions', 'replay-evidence', '--require-all'];
+  const query = 'docs/examples/local-evidence.query.json';
+  const result = parsed(...args, '--query', query, '--json');
+  assert.deepEqual(result.matches, []);
+  assert.deepEqual(result.recovery.group.map(p => p.id), ['consequence-rail', 'constitutional-agent-testbench']);
+  assert.deepEqual(new Set(result.recovery.group.flatMap(p => p.matchedTasks)), new Set(args.slice(1, -1)));
+  assert.match(run(...args, '--query', query).stdout, /Smallest group/);
+  const exclude = file('excluded.json', {version:1, exclude:['consequence-rail']});
+  assert.deepEqual(parsed(...args, '--query', exclude, '--json').recovery, { unavailableTasks: ['gate-actions'] });
+  assert.match(run(...args, '--runtime', 'python').stdout, /Unavailable within these filters: gate-actions/);
+  assert.equal(parsed('shortlist', 'gate-actions', '--require-all', '--json').recovery, undefined);
+}));
+
+test('filter related alternatives independently from the anchor', () => {
+  const matches = parsed('related', 'cold-read', '--runtime', 'node').matches;
+  assert.deepEqual(matches.map(p => p.id), ['crypto-research-desk', 'gauntlet-verify', 'mandatebound', 'stable-desk']);
+  assert.deepEqual(parsed('related', 'cold-read', '--runtime', 'node,python', '--task', 'verify-claims').matches.map(p => p.id), ['gauntlet-verify']);
+  assert.equal(run('related', 'cold-read', '--runtime', 'other').status, 1);
+  assert.equal(run('related', 'cold-read', '--runtime', 'node', '--query', 'docs/examples/local-evidence.query.json').status, 1);
+});

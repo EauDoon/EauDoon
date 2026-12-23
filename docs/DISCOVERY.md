@@ -41,6 +41,10 @@ Add `--json` to discovery commands for structured output. List, search, show, co
 
 `node cli.mjs related PROJECT-ID` lists other assessed projects that declare at least one of the same tasks. Each row includes the shared task names, shared runtimes and a pinned README. The order uses the number of shared tasks, with ties sorted by project ID. For example, `node cli.mjs related consequence-rail` shows other projects assessed for replaying evidence. A shared task is a starting point for comparing the documents.
 
+To find a replacement that fits your environment, run `node cli.mjs related cold-read --runtime node`. The list filters apply only to alternatives. The original project need not match. Use interactive filters or a saved query, never both.
+
+When `shortlist validate-policy gate-actions --require-all` has no single match, it also shows a smallest group that covers all tasks or names tasks no selected project covers. The JSON keeps `matches` empty and puts this advice in `recovery`. A group describes catalog coverage only.
+
 ## Explore the CLI source map
 
 [Download the standalone source map](https://github.com/EauDoon/EauDoon/raw/refs/heads/main/docs/source-map.html) and open the HTML file in a browser. In a checkout, open [docs/source-map.html](source-map.html) directly. The table works with JavaScript disabled.
