@@ -92,6 +92,19 @@ When no group qualifies, check `requirementGap` before changing the brief. For e
 
 If no candidate in your saved query covers a required task, `unavailableTasks` lists those tasks in requirement order and `minimumProjects` is `null`. Raising the limit alone cannot help. The planner keeps the query and project limit intact. Successful plans and plans without requirements omit `requirementGap`.
 
+Use `--prefer TASK` when a task matters but can be deferred. The planner maximizes requested coverage, chooses the smallest group, then favors groups covering more preferred tasks before breaking ties by ID. Give each preferred task once and list it in the task file. Required tasks and included projects still take precedence. Alternatives, guarantees, membership counts and budget rows follow this ranking. Infeasible plans keep their original requirement diagnostics.
+
+Use `--backups` to examine spare review slots after choosing the primary group. The report keeps that group fixed. It finds the fewest additional projects that give as many covered tasks as possible a second source within the same cap. Ties use project ID order. The report lists those extra IDs, tasks that already had two sources, tasks gaining a second source and tasks that would still have just one. Missing tasks remain separate. If no primary group qualifies, `backups` is null. Sharing a task label alone does not establish that two projects are interchangeable.
+
+For a local example, put `{"tasks":["validate-policy","gate-actions","replay-evidence","review-evidence"]}` in `review.tasks.json`.
+
+```sh
+node cli.mjs plan docs/examples/local-evidence.query.json review.tasks.json 1 --prefer validate-policy
+node cli.mjs plan docs/examples/local-evidence.query.json review.tasks.json 3 --backups
+```
+
+With one slot, `constitutional-agent-testbench` wins a tie on two covered tasks. With three slots, a primary pair covers all four tasks and `mandatebound` provides a second source for replay and review.
+
 Append `--alternatives` to see whether id order broke a tie. `alternativeCount` counts other groups that cover as many requested tasks with as few projects as the chosen group; `alternatives` lists the first five in stable id order. Each includes project ids, covered tasks and missing tasks: two groups can tie on count but leave different gaps. Larger or lower-coverage groups do not count. Without the flag, the original output is unchanged.
 
 Add **--budgets** to compare every limit up to the selected maximum, starting at one or the number of included projects, whichever is greater. Each row shows the best selection at that cap. Added and lost tasks compare it with the preceding row, starting with empty coverage. A larger cap may replace earlier projects and lose an individual task. A row with no eligible nonempty plan has feasible set to false.

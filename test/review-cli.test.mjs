@@ -831,3 +831,32 @@ test('fallbacks preserve original assignments through a chain and identify block
   }
   assert.equal(run('batch', input, '--fallbacks', '--capacity', '2').status, 1);
 }));
+
+test('plan breaks ties by preferred tasks and sizes a backup group inside the same cap', () => workspace(file => {
+  const tasks = ['validate-policy', 'gate-actions', 'replay-evidence', 'review-evidence'];
+  const args = ['plan', 'docs/examples/local-evidence.query.json', file('review.tasks.json', {tasks})];
+  const ordinary = parsed(...args, '1');
+  assert.deepEqual(ordinary.projects.map(p => p.id), ['consequence-rail']);
+  assert.equal('backups' in ordinary || 'preferredTasks' in ordinary, false);
+  const preferred = parsed(...args, '1', '--prefer', 'validate-policy', '--members', '--guarantees', '--alternatives');
+  assert.deepEqual(preferred.projects.map(p => p.id), ['constitutional-agent-testbench']);
+  assert.deepEqual(preferred.preferredTasks, ['validate-policy']);
+  assert.equal(preferred.members.planCount, 1);
+  assert.equal(preferred.alternativeCount, 0);
+  assert.deepEqual(preferred.guarantees.always, ['validate-policy', 'review-evidence']);
+  const plan = parsed(...args, '3', '--backups', '--budgets', '--prefer', 'validate-policy');
+  assert.deepEqual(plan.budgets[0].projectIds, ['constitutional-agent-testbench']);
+  assert.deepEqual(plan.projects.map(p => p.id), ['consequence-rail', 'constitutional-agent-testbench']);
+  assert.deepEqual(plan.backups, {
+    projectIds: ['mandatebound'], alreadyBacked: [], newlyBacked: ['replay-evidence', 'review-evidence'],
+    singleSource: ['validate-policy', 'gate-actions'],
+  });
+  assert.deepEqual(parsed(...args, '2', '--backups').backups.singleSource, tasks);
+  assert.equal(parsed(...args, '1', '--require', 'gate-actions', '--require', 'validate-policy', '--backups').backups, null);
+  assert.deepEqual(parsed(...args, '1', '--prefer', 'validate-policy', '--require', 'gate-actions').projects,
+    ordinary.projects);
+  for (const flags of [['--backups', '--backups'], ['--prefer'], ['--prefer', 'other'],
+    ['--prefer', 'validate-policy', '--prefer', 'validate-policy']]) {
+    assert.equal(run(...args, '2', ...flags).status, 1);
+  }
+}));

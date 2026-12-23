@@ -90,3 +90,35 @@ test('coverage planning bounds task reads while preserving all tied optima', () 
   assert.deepEqual(plan.guarantees.sometimes, tasks);
   assert.ok(plan.members.projects.every(p => p.plans === 4 * 3 ** 3));
 });
+
+test('reserve projects maximize second sources together and respect exclusions, existing overlap and fixed slots', () => {
+  const c = loadCatalog();
+  const tasks = [...'abcdef'];
+  c.projects = ['abcdef', 'abcd', 'abe', 'cdf', 'ab'].map((row, i) =>
+    ({ ...c.projects[i], id: 'p' + i, tasks: [...row] }));
+  const plan = (n, exclude = [], include = []) => coveragePlan(c, normalizeQuery({version: 1, exclude}, c),
+    { tasks }, n, { backups: true, include }).backups;
+  assert.deepEqual(plan(3), {projectIds: ['p2', 'p3'], alreadyBacked: [], newlyBacked: tasks, singleSource: []});
+  assert.deepEqual(plan(2).projectIds, ['p1']);
+  assert.deepEqual(plan(4, ['p3']).projectIds, ['p1', 'p2']);
+  assert.deepEqual(plan(4, ['p3']).singleSource, ['f']);
+  assert.deepEqual(plan(3, [], ['p0', 'p4']), {
+    projectIds: ['p3'], alreadyBacked: ['a','b'], newlyBacked: ['c','d','f'], singleSource: ['e'] });
+  assert.deepEqual(plan(4, [], ['p0','p2','p3']).projectIds, []);
+});
+
+test('preferences are soft, score each requested task once and include every remaining tie', () => {
+  const c = loadCatalog();
+  c.projects = ['ab', 'ab', 'cd', 'cd', 'c'].map((row, i) =>
+    ({ ...c.projects[i], id: 'p' + i, tasks: [...row] }));
+  const q = normalizeQuery({version: 1}, c);
+  const plan = coveragePlan(c, q, { tasks: [...'abcd'] }, 1,
+    { preferred: ['c','d'], alternatives: true, members: true, guarantees: true });
+  assert.deepEqual(plan.projects.map(p => p.id), ['p2']);
+  assert.deepEqual(plan.alternatives.map(p => p.projectIds), [['p3']]);
+  assert.equal(plan.members.planCount, 2);
+  assert.deepEqual(plan.guarantees.always, ['c','d']);
+  const all = coveragePlan(c, q, { tasks: [...'abcd'] }, 2, {preferred: ['a'], guarantees: true});
+  assert.equal(all.guarantees.planCount, 4);
+  assert.deepEqual(all.coveredTasks, [...'abcd']);
+});
