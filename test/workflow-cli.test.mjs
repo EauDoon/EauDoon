@@ -344,3 +344,19 @@ test('filter related alternatives independently from the anchor', () => {
   assert.equal(run('related', 'cold-read', '--runtime', 'other').status, 1);
   assert.equal(run('related', 'cold-read', '--runtime', 'node', '--query', 'docs/examples/local-evidence.query.json').status, 1);
 });
+
+test('recover an outside selection with eligible shared-task alternatives only', () => workspace(file => {
+  const q = file('brief.json', { version: 1, exclude: ['stable-desk', 'blitz'], filters: {runtime:['node']} });
+  const args = ['compare', '--query', q, '--select', 'mandatebound'];
+  const outside = run(...args, 'https://github.com/EauDoon/stable-desk.git', '--json');
+  assert.equal(outside.status, 1);
+  assert.equal(outside.stdout, '');
+  assert.match(outside.stderr, /stable-desk is explicitly excluded/);
+  assert.match(outside.stderr, /crypto-research-desk \(review-evidence\)/);
+  assert.doesNotMatch(outside.stderr, /blitz|mandatebound|cold-read/);
+  assert.match(run(...args, 'cold-read').stderr, /outside the saved search/);
+  assert.match(run(...args, 'unknown-project').stderr, /Unknown project/);
+  assert.match(run(...args, 'llms-txt-personal-site').stderr, /No unused match/);
+  assert.deepEqual(parsed(...args, 'crypto-research-desk', '--json').projects.map(p => p.id),
+    ['mandatebound', 'crypto-research-desk']);
+}));

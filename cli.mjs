@@ -2,7 +2,7 @@
 // encoding: utf-8, LF, no BOM
 import { loadCatalog, errorMessage } from './lib/catalog.mjs';
 import { workflows } from './lib/workflows.mjs';
-import { search, summarize, parseOptions, filterProjects, selectProject, detail, renderDetail, compare, renderComparison, taskIndex, shortlist, shortlistRecovery } from './lib/discover.mjs';
+import { search, summarize, parseOptions, filterProjects, selectProject, detail, renderDetail, compare, renderComparison, relatedProjects, taskIndex, shortlist, shortlistRecovery } from './lib/discover.mjs';
 import { packageVersion } from './lib/version.mjs';
 import { searchHints, renderHints } from './lib/suggest.mjs';
 
@@ -114,12 +114,29 @@ function main() {
   else if (command === 'compare') {
     if (Object.keys(options).some(k => k !== 'json')) throw new Error('Compare accepts only --query and --json');
     if (queryFile && positional.length && !select) throw new Error('Use --select to compare members of a query');
-    const available = queryFile ? workflows.query(catalog, [queryFile]).projects : catalog.projects;
+    const selection = queryFile ? workflows.query(catalog, [queryFile]) : null;
+    const available = selection?.projects ?? catalog.projects;
     const ids = queryFile && !select ? available.map(p => p.id) : positional;
     if (queryFile && !select && (ids.length < 2 || ids.length > 6)) {
       throw new Error(`Query matched ${ids.length} projects. Adjust the query to compare 2 to 6 projects.`);
     }
-    const projects = compare(available, ids);
+    const projects = compare(catalog.projects, ids);
+    if (select) {
+      const outside = projects.filter(project => !available.includes(project));
+      if (outside.length) {
+        const alternatives = available.filter(project => !projects.includes(project));
+        const reasons = outside.map(project => {
+          const reason = selection.query.exclude.includes(project.id.toLowerCase())
+            ? 'explicitly excluded' : 'outside the saved search and filters';
+          const related = relatedProjects(catalog, project.id, alternatives).matches.slice(0, 3);
+          const choices = related.map(row => row.id + ' (' + row.sharedTasks.join(', ') + ')');
+          return project.id + ' is ' + reason + '. ' + (choices.length
+            ? 'Eligible alternatives by shared task: ' + choices.join(', ')
+            : 'No unused match shares a task.');
+        });
+        throw new Error(reasons.join(' '));
+      }
+    }
     console.log(options.json ? JSON.stringify({ assessedOn: catalog.assessedOn, projects }, null, 2) : `Static assessment: ${catalog.assessedOn}\n\n${renderComparison(projects)}`);
   }
   else if (command === 'show') {
