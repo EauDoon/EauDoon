@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Lay out the profile in full width tables: the nine named projects by group, then the tools that open in the browser. The field guide gets its own heading.
+
 ## [2.10.0] - 2026-12-23
 
 - Let the release workflow attach its files to a release that was published on the GitHub website.
