@@ -177,7 +177,8 @@ test('related projects share declared tasks, retain source pins and exclude them
 test('copied GitHub links select one assessed entry and intersect with search terms', () => {
   const projects = loadCatalog().projects;
   for (const project of projects) {
-    for (const word of [project.repository, project.repository + '/', project.repository + '#readme',
+    for (const word of [project.repository, project.repository + '/', project.repository + '#readme', project.repository + '.git',
+      project.repository + '?tab=readme-ov-file',
       'EAUDOON/' + project.id, project.source.url]) {
       assert.deepEqual(search(projects, word), [project], word);
     }
@@ -196,7 +197,7 @@ test('partial paths, unrelated owners and stale README revisions cannot select a
   const projects = loadCatalog().projects;
   const entry = projects.find(p => p.id === 'connect.md');
   const otherPin = entry.source.url.replace(entry.source.revision, '0'.repeat(40));
-  for (const word of ['Other/connect.md', 'EauDoon/connect', entry.repository + '/issues', otherPin]) {
+  for (const word of ['Other/connect.md', 'EauDoon/connect', entry.repository + '/issues', entry.repository + '.git/more', 'https://github.com/Other/connect.md.git', otherPin]) {
     assert.deepEqual(search(projects, word), []);
     assert.equal(run('show', word).status, 1);
   }
