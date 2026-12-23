@@ -42,6 +42,6 @@ A route supports 1–16 notices and 2–17 deliveries. The handoffs, editions an
 
 ## Reproduce the examples
 
-The repository ships one detached handoff. For a one-step check with real archived inputs, use the [earlier and renewed handoffs and notice](PACKET-CHANGES.md#archived-examples). Restore the earlier reader from its handoff. Trace the one notice between the two retained bundle pins, then run catch-up. The route SHA-256 is `e4072101b85ae5b5b2ebd5defd8a6e83a0c3e1227ee5382f51dd78ed4e022f38`. The resulting reader is the shipped 12,637-byte publication with SHA-256 `9050917d481a028c05a0615e8d6bdd197d5668449d149648434c47bf2c659a6c`.
+The repository ships one detached handoff. For a one-step check with real archived inputs, use the [earlier and renewed handoffs and notice](PACKET-CHANGES.md#archived-examples). Restore the earlier reader from its handoff. Trace the one notice between the two retained bundle pins, then run catch-up. The route SHA-256 is `3fc2b04353737b5bd01bcd7d0862f23ce1fef01d7d132ee0ed8c6ee204139772`. The resulting reader is the shipped 12,637-byte publication with SHA-256 `6d772823f59d983d7324e27131d05e1aaf5ba15e46717135a15e061039a43655`.
 
 The chain regression builds three synthetic editions through the strict publisher to demonstrate temporary withdrawal and restoration. Run `node --test test/correction.test.mjs` from a source checkout to reproduce it.

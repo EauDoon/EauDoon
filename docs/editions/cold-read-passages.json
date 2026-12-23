@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "edition-passage-review",
   "project": "cold-read",
-  "editionDigest": "573294fb927f04bc0c22ac1a5551ad75adddfb90528be9c9a510170a46e52e45",
+  "editionDigest": "bfb8c3cbdf65bf70cfa5a1f20b982c11df44ebd08b910fc4ad7c24526935c832",
   "revision": "f523e6d9086f2bb90db5b0e2338c72be7810fd85",
   "source": {
     "gitBlob": "aa43eb4614dcbecaea82991c33c3b07f6db45db9",

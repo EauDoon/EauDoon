@@ -86,13 +86,13 @@ Runtime labels list supported workflows or prerequisites, not interchangeable ru
 
 Experimental synthetic workflow; the response fixture gate is not signed authorization over the action proposal. Recorded handoffs do not prove source truth or legal effect.
 
-Category: action-systems. [Assessed README](https://github.com/EauDoon/agent-action-stack/blob/efd3f08d3ca86f0fede8da383994804a48faaa1c/README.md) at efd3f08d3ca86f0fede8da383994804a48faaa1c. [Current README](https://github.com/EauDoon/agent-action-stack#readme). Last audited 30-10-2026.
+Category: action-systems. [Assessed README](https://github.com/EauDoon/agent-action-stack/blob/89cd9c4aaa193dca6db3d1f71e71536e437602c2/README.md) at 89cd9c4aaa193dca6db3d1f71e71536e437602c2. [Current README](https://github.com/EauDoon/agent-action-stack#readme). Last audited 30-10-2026.
 
 ### agent-team-os
 
 Wire-format and tool pack; does not assert a coordination protocol. Local checks inspect supplied records; the skill is an instruction layer, not a permission or execution boundary. Assistant data handling depends on the provider; native routing and paired model quality remain unverified.
 
-Category: agent-workflows. [Assessed README](https://github.com/EauDoon/agent-team-os/blob/7f11e5437784f0e2dc0ded0d0b546c48d7841a4a/README.md) at 7f11e5437784f0e2dc0ded0d0b546c48d7841a4a. [Current README](https://github.com/EauDoon/agent-team-os#readme). Last audited 30-10-2026.
+Category: agent-workflows. [Assessed README](https://github.com/EauDoon/agent-team-os/blob/23481293e0ad72fc823b03fde3d0343e6478eaf3/README.md) at 23481293e0ad72fc823b03fde3d0343e6478eaf3. [Current README](https://github.com/EauDoon/agent-team-os#readme). Last audited 30-10-2026.
 
 ### blitz
 
@@ -110,31 +110,31 @@ Category: agent-workflows. [Assessed README](https://github.com/EauDoon/cold-rea
 
 Guest drafts and checkpoints live in browser memory; downloaded recovery sessions and exports can be sensitive. Optional network routes require separate configuration; deployment remains unverified.
 
-Category: publishing. [Assessed README](https://github.com/EauDoon/connect.md/blob/2c036a3657bbc6de253ce9c0af5015afdc2c580b/README.md) at 2c036a3657bbc6de253ce9c0af5015afdc2c580b. [Current README](https://github.com/EauDoon/connect.md#readme). Last audited 30-10-2026.
+Category: publishing. [Assessed README](https://github.com/EauDoon/connect.md/blob/aa26a9a221690862e5790bb579b4f55eb120cc5f/README.md) at aa26a9a221690862e5790bb579b4f55eb120cc5f. [Current README](https://github.com/EauDoon/connect.md#readme). Last audited 30-10-2026.
 
 ### consequence-rail
 
 Experimental reference implementation; no guaranteed recovery, insurance or legal compliance.
 
-Category: action-systems. [Assessed README](https://github.com/EauDoon/consequence-rail/blob/59756ea0546cce8fc6e4fa056d9e9826f3a99ebd/README.md) at 59756ea0546cce8fc6e4fa056d9e9826f3a99ebd. [Current README](https://github.com/EauDoon/consequence-rail#readme). Last audited 30-10-2026.
+Category: action-systems. [Assessed README](https://github.com/EauDoon/consequence-rail/blob/319038f626f21c254953552a99461a160a8fc1ce/README.md) at 319038f626f21c254953552a99461a160a8fc1ce. [Current README](https://github.com/EauDoon/consequence-rail#readme). Last audited 30-10-2026.
 
 ### constitutional-agent-testbench
 
 Checks declared structure and rules, not free-form reasoning or safety certification.
 
-Category: action-systems. [Assessed README](https://github.com/EauDoon/constitutional-agent-testbench/blob/bcf93986d5faddbf585dd71c07cce04e8d6b0653/README.md) at bcf93986d5faddbf585dd71c07cce04e8d6b0653. [Current README](https://github.com/EauDoon/constitutional-agent-testbench#readme). Last audited 30-10-2026.
+Category: action-systems. [Assessed README](https://github.com/EauDoon/constitutional-agent-testbench/blob/529d4aff6cb95dfd6684b3895e6e48862c065114/README.md) at 529d4aff6cb95dfd6684b3895e6e48862c065114. [Current README](https://github.com/EauDoon/constitutional-agent-testbench#readme). Last audited 30-10-2026.
 
 ### crypto-research-desk
 
 Research only; no trading authority. Structural checks do not authenticate sources, reviewer independence or delivery readiness.
 
-Category: decision-methods. [Assessed README](https://github.com/EauDoon/crypto-research-desk/blob/e49176e7785e32fff0e413af0603ac481836dfa3/README.md) at e49176e7785e32fff0e413af0603ac481836dfa3. [Current README](https://github.com/EauDoon/crypto-research-desk#readme). Last audited 30-10-2026.
+Category: decision-methods. [Assessed README](https://github.com/EauDoon/crypto-research-desk/blob/69ad97cbe3535b680fa39a297e2e48c6e0ae38e3/README.md) at 69ad97cbe3535b680fa39a297e2e48c6e0ae38e3. [Current README](https://github.com/EauDoon/crypto-research-desk#readme). Last audited 30-10-2026.
 
 ### decision-labs
 
 Declared-input models and unsigned review packets; no quotes, authenticated facts or execution authority. Exports can contain private inputs.
 
-Category: decision-methods. [Assessed README](https://github.com/EauDoon/decision-labs/blob/fa4724ce5419eccd82d630aac8cefaa83990abe8/README.md) at fa4724ce5419eccd82d630aac8cefaa83990abe8. [Current README](https://github.com/EauDoon/decision-labs#readme). Last audited 30-10-2026.
+Category: decision-methods. [Assessed README](https://github.com/EauDoon/decision-labs/blob/c1c7315029911e4fa5e08f30035c065faa9ecb67/README.md) at c1c7315029911e4fa5e08f30035c065faa9ecb67. [Current README](https://github.com/EauDoon/decision-labs#readme). Last audited 30-10-2026.
 
 ### gauntlet-verify
 
@@ -152,25 +152,25 @@ Category: agent-workflows. [Assessed README](https://github.com/EauDoon/hermes-a
 
 Supports one documented source snapshot; newer Hermes compatibility is not implied. Patching modifies selected local source files; cancellation deadlines require cooperative adapters.
 
-Category: agent-workflows. [Assessed README](https://github.com/EauDoon/hermes-parallel-followups/blob/661ec8b26707930d09798417fc50ae087fdb1a84/README.md) at 661ec8b26707930d09798417fc50ae087fdb1a84. [Current README](https://github.com/EauDoon/hermes-parallel-followups#readme). Last audited 30-10-2026.
+Category: agent-workflows. [Assessed README](https://github.com/EauDoon/hermes-parallel-followups/blob/ef39c833e6b21cc17a421cfc9becaedb67d8fa07/README.md) at ef39c833e6b21cc17a421cfc9becaedb67d8fa07. [Current README](https://github.com/EauDoon/hermes-parallel-followups#readme). Last audited 30-10-2026.
 
 ### llms-txt-personal-site
 
 Generated output is public when deployed; local build does not configure hosting or guarantee indexing.
 
-Category: publishing. [Assessed README](https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md) at 4de58b9730ee9655c4f900727bc68003843f6412. [Current README](https://github.com/EauDoon/llms-txt-personal-site#readme). Last audited 30-10-2026.
+Category: publishing. [Assessed README](https://github.com/EauDoon/llms-txt-personal-site/blob/a44abeae11e8f9c1f6cbf622bb9bac3796fe6ba6/README.md) at a44abeae11e8f9c1f6cbf622bb9bac3796fe6ba6. [Current README](https://github.com/EauDoon/llms-txt-personal-site#readme). Last audited 30-10-2026.
 
 ### mandatebound
 
 Experimental decision support; legal effect stays not determined. Evidence packs can contain sensitive data.
 
-Category: action-systems. [Assessed README](https://github.com/EauDoon/mandatebound/blob/5216aaa1078fae89959b91e551b25f5134c11763/README.md) at 5216aaa1078fae89959b91e551b25f5134c11763. [Current README](https://github.com/EauDoon/mandatebound#readme). Last audited 30-10-2026.
+Category: action-systems. [Assessed README](https://github.com/EauDoon/mandatebound/blob/d3c8d033fa949935453e43e6c299f471e91d6eb1/README.md) at d3c8d033fa949935453e43e6c299f471e91d6eb1. [Current README](https://github.com/EauDoon/mandatebound#readme). Last audited 30-10-2026.
 
 ### operator-labs
 
 Synthetic research inputs only; no live routing or payment execution.
 
-Category: decision-methods. [Assessed README](https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md) at 054f98a711c847652bf8e99aac63108a7756276e. [Current README](https://github.com/EauDoon/operator-labs#readme). Last audited 30-10-2026.
+Category: decision-methods. [Assessed README](https://github.com/EauDoon/operator-labs/blob/740e8bfd91729ff5453d918c67731a93263bd2f5/README.md) at 740e8bfd91729ff5453d918c67731a93263bd2f5. [Current README](https://github.com/EauDoon/operator-labs#readme). Last audited 30-10-2026.
 
 ### reflection-engine
 
@@ -182,10 +182,10 @@ Category: decision-methods. [Assessed README](https://github.com/EauDoon/reflect
 
 Synthetic baseline and manual research; no trading or outreach. Exports can contain research notes, and browser storage is not a backup. Hosted source identity is unverified. All rights reserved: the source is public for reading only and no reuse permission is granted.
 
-Category: decision-methods. [Assessed README](https://github.com/EauDoon/stable-desk/blob/132c5bac76845bd60f9442c9b6806fc878f63a99/README.md) at 132c5bac76845bd60f9442c9b6806fc878f63a99. [Current README](https://github.com/EauDoon/stable-desk#readme). Last audited 30-10-2026.
+Category: decision-methods. [Assessed README](https://github.com/EauDoon/stable-desk/blob/29a278d5dbb60bc39bb8f8d1446e69aa1799d25a/README.md) at 29a278d5dbb60bc39bb8f8d1446e69aa1799d25a. [Current README](https://github.com/EauDoon/stable-desk#readme). Last audited 30-10-2026.
 
 ### unconventional-moves
 
 Local tools validate declared plans and reported observations; assistant use follows provider settings. Native routing and paired model quality remain unverified. No command runs experiments or grants authority.
 
-Category: decision-methods. [Assessed README](https://github.com/EauDoon/unconventional-moves/blob/3f09cb407d0332b63450308bdccef8bfe9c9e1d4/README.md) at 3f09cb407d0332b63450308bdccef8bfe9c9e1d4. [Current README](https://github.com/EauDoon/unconventional-moves#readme). Last audited 30-10-2026.
+Category: decision-methods. [Assessed README](https://github.com/EauDoon/unconventional-moves/blob/a2a5659d3774c1c4b0db5986982714d67eda4a1a/README.md) at a2a5659d3774c1c4b0db5986982714d67eda4a1a. [Current README](https://github.com/EauDoon/unconventional-moves#readme). Last audited 30-10-2026.

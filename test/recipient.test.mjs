@@ -103,7 +103,7 @@ test('separated recipient restores the reader and checks the historical tree, wo
 test('shipped bundle fails closed on malformed or oversized inputs and protects an existing recipient file',t=>{
   const dir=fixture(t);
   const example=readFileSync(join(root,'docs/publication/handoff.json'));
-  const expected='48dbca130e4d4227af1049c80e38c994cb7d0f42493b2a148668c942134a9942';
+  const expected='894e1a2988b04d11371ca9a20eed09d9fa3abf0738a9823db3d7d99b38d6e104';
   assert.equal(pin(example),expected);
   const reader=readFileSync(join(root,'docs/publication/reader.html'));
   const bundle=JSON.parse(example);

@@ -13,7 +13,7 @@ On 30 November 2026, GitHub listed EauDoon/cold-read as a public non-fork. The p
 
 ## Review decisions
 
-The edition was built in a disposable checkout of the [2.1.0 profile source](https://github.com/EauDoon/EauDoon/tree/e314212037b6798fdcd8d282aaa4989822bf452e). The catalog assessment date and cold-read audit date were set to 2026-11-30. The updated source and claim texts are in the edition. Refreshing the previous proposal reset both cold-read decisions. The edition gate passed after explicit approval of both claims. The [approved proposal](proposal.json) records their evidence digests.
+The edition was built in a disposable checkout of the [2.1.0 profile source](https://github.com/EauDoon/EauDoon/tree/2b13d2f7f22f6813d954678bedd976ff7c576c1c). The catalog assessment date and cold-read audit date were set to 2026-11-30. The updated source and claim texts are in the edition. Refreshing the previous proposal reset both cold-read decisions. The edition gate passed after explicit approval of both claims. The [approved proposal](proposal.json) records their evidence digests.
 
 | Renewed part | Decision | Source basis |
 | --- | --- | --- |
@@ -30,11 +30,11 @@ Retain these SHA-256 values separately when distributing the sample. The [input 
 
 | Artifact | SHA-256 |
 | --- | --- |
-| Old edition | `573294fb927f04bc0c22ac1a5551ad75adddfb90528be9c9a510170a46e52e45` |
-| Old passage packet | `7b69c220ae09ca28283d79f78a6e68ea9c927a9e1da7b96c53dce89466066e8d` |
-| Renewed edition | `a9b2a654c3effc779ca57a3122953490042b2dc0abcd3c94db4c30b420fab341` |
-| Renewal receipt | `b0d0c52831f580731dcd227f97417b57498b2575426ad6477155cdfee6cd2721` |
-| Renewed passage packet | `844d0b758c55253e07eae505cf211d0d06b124ef4d565a8364d133a7d6e0e27c` |
+| Old edition | `bfb8c3cbdf65bf70cfa5a1f20b982c11df44ebd08b910fc4ad7c24526935c832` |
+| Old passage packet | `aaecb1ac47af8f2c88b367f169b3571f32a77f40df2e29b40dda320dc30b378c` |
+| Renewed edition | `3613211043a1ae8ebabb3a04d16a9c4f2fb9733f30f71ec27f867446cda52846` |
+| Renewal receipt | `a52810ae7e0523578f4fcc3e03c7eb87521daacd151f9a8bce68b44158aa4487` |
+| Renewed passage packet | `a1093a1c5fa84bcc03c55d579fb9bd762f3824a66a36f343c646630a906ab9cb` |
 
 From the profile repository root, use a complete local cold-read clone containing both revisions. Run the following in a POSIX shell. Replace `/path/to/cold-read` with the clone’s location.
 
@@ -45,7 +45,7 @@ git -C /path/to/cold-read show ba33e7e21c64d753d40831bdd0dde67da9a9e7dd:README.m
 node scripts/renewal.mjs verify docs/renewal/pins.json \
   docs/editions/edition.json docs/editions/cold-read-passages.json "$sample_dir/before.md" \
   docs/renewal/edition.json "$sample_dir/after.md" docs/renewal/receipt.json \
-  b0d0c52831f580731dcd227f97417b57498b2575426ad6477155cdfee6cd2721
+  a52810ae7e0523578f4fcc3e03c7eb87521daacd151f9a8bce68b44158aa4487
 ```
 
 For a visual check, open the [offline passage reader](../passage-review.html) and select the renewed edition, renewed passage packet, and original after-README. Enter the renewed packet digest above. The reader shows four parts and five cited ranges. The [renewal guide](../RENEWAL.md) covers comparisons, local context inspection, decision files, and receipt verification.
