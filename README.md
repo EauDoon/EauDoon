@@ -7,11 +7,32 @@
 
 I'm Daniel, a systems thinker in Singapore. I build decision systems for business operators and publish them here as applied strategies.
 
-**Accelerants** get an operator to a tested answer sooner. [Blitz](https://github.com/EauDoon/blitz) takes one offer through four evidence gates to a tested result. [Decision Labs](https://github.com/EauDoon/decision-labs) works a partnership, a pooled purchase, an agreement or a liquidity question in the browser. [Operator Labs](https://github.com/EauDoon/operator-labs) compares fictional payment routes and checks telemetry for leaks, offline.
-
-**Skills** are instructions an LLM runs. [Gauntlet Verify](https://github.com/EauDoon/gauntlet-verify) holds a build to a shipped reference and labels each claim verified, reported or unverified. [Cold Read](https://github.com/EauDoon/cold-read) reads finished work blind before it ships. [Unconventional Moves](https://github.com/EauDoon/unconventional-moves) compares options and picks a reversible experiment.
-
-**Frameworks** give agent work a structure. [Agent Team OS](https://github.com/EauDoon/agent-team-os) splits work across agents, one brief each, with local checks. [Consequence Rail](https://github.com/EauDoon/consequence-rail) reserves a remedy before an agent action runs and signs the receipt. [MandateBound](https://github.com/EauDoon/mandatebound) seals the records of an agent purchase and names what is missing or changed in a dispute.
+<table>
+<tr>
+<td valign="top" width="200"><p><strong>Accelerants</strong><br>A tested answer, sooner</p></td>
+<td valign="top" width="598">
+<p><a href="https://github.com/EauDoon/blitz"><strong>Blitz</strong></a><br>Take one offer through four evidence gates to a tested result.</p>
+<p><a href="https://github.com/EauDoon/decision-labs"><strong>Decision Labs</strong></a><br>Work a partnership, a pooled purchase, an agreement or a liquidity question in the browser.</p>
+<p><a href="https://github.com/EauDoon/operator-labs"><strong>Operator Labs</strong></a><br>Compare fictional payment routes and check telemetry for leaks, offline.</p>
+</td>
+</tr>
+<tr>
+<td valign="top" width="200"><p><strong>Skills</strong><br>Instructions an LLM runs</p></td>
+<td valign="top" width="598">
+<p><a href="https://github.com/EauDoon/gauntlet-verify"><strong>Gauntlet Verify</strong></a><br>Hold a build to a shipped reference and label each claim verified, reported or unverified.</p>
+<p><a href="https://github.com/EauDoon/cold-read"><strong>Cold Read</strong></a><br>Read finished work blind before it ships.</p>
+<p><a href="https://github.com/EauDoon/unconventional-moves"><strong>Unconventional Moves</strong></a><br>Compare options and pick a reversible experiment.</p>
+</td>
+</tr>
+<tr>
+<td valign="top" width="200"><p><strong>Frameworks</strong><br>A structure for agent work</p></td>
+<td valign="top" width="598">
+<p><a href="https://github.com/EauDoon/agent-team-os"><strong>Agent Team OS</strong></a><br>Split work across agents, one brief each, with local checks.</p>
+<p><a href="https://github.com/EauDoon/consequence-rail"><strong>Consequence Rail</strong></a><br>Reserve a remedy before an agent action runs and sign the receipt.</p>
+<p><a href="https://github.com/EauDoon/mandatebound"><strong>MandateBound</strong></a><br>Seal the records of an agent purchase and name what is missing or changed in a dispute.</p>
+</td>
+</tr>
+</table>
 
 <p align="center">
 <a href="https://github.com/EauDoon/blitz"><img src="assets/tile-blitz.svg" width="392" alt="Blitz. Minimum Viable Initiative kit: four evidence gates take one bounded offer through a real test to an accepted result and a feasible next cycle."></a>
@@ -26,19 +47,56 @@ I'm Daniel, a systems thinker in Singapore. I build decision systems for busines
 
 These run in your browser. Nothing to install.
 
-| If you want to | Open |
-| --- | --- |
-| Compare a partnership, a pooled purchase, an agreement or a liquidity gap | [Decision Labs](https://eaudoon.github.io/decision-labs/) |
-| Get unstuck and pick one small experiment | [Unconventional Moves](https://eaudoon.github.io/unconventional-moves/) |
-| Rehearse a held price and size the stock it needs | [DelayedBuy](https://eaudoon.github.io/DelayedBuy/) |
-| Plan work for several AI agents and copy each brief | [Agent Team OS](https://eaudoon.github.io/agent-team-os/board.html) |
-| Check AI output against rules you wrote | [Constitutional Agent Testbench](https://eaudoon.github.io/constitutional-agent-testbench/playground.html) |
-| Review a stablecoin issuer in six questions | [Stable Desk](https://stable-desk.vercel.app) |
-| Build a crypto forecast packet and challenge it | [Crypto Research Desk](https://crypto-research-desk.vercel.app) |
-| Write a profile or resume and keep the file | [connect.md](https://connect-md.vercel.app) |
-| Reflect on your own story with an assistant | [Reflection Engine](https://eaudoon.github.io/reflection-engine/) |
+<table>
+<tr>
+<th align="left" width="508">If you want to</th>
+<th align="left" width="290">Open</th>
+</tr>
+<tr>
+<td>Test a partnership, group purchase, agreement or liquidity gap</td>
+<td><a href="https://eaudoon.github.io/decision-labs/"><strong>Decision Labs</strong></a></td>
+</tr>
+<tr>
+<td>Get unstuck and pick one small experiment</td>
+<td><a href="https://eaudoon.github.io/unconventional-moves/"><strong>Unconventional Moves</strong></a></td>
+</tr>
+<tr>
+<td>Rehearse a held price and size the stock it needs</td>
+<td><a href="https://eaudoon.github.io/DelayedBuy/"><strong>DelayedBuy</strong></a></td>
+</tr>
+<tr>
+<td>Plan work for several AI agents and copy each brief</td>
+<td><a href="https://eaudoon.github.io/agent-team-os/board.html"><strong>Agent Team OS</strong></a></td>
+</tr>
+<tr>
+<td>Check AI output against rules you wrote</td>
+<td><a href="https://eaudoon.github.io/constitutional-agent-testbench/playground.html"><strong>Constitutional Agent Testbench</strong></a></td>
+</tr>
+<tr>
+<td>Review a stablecoin issuer in six questions</td>
+<td><a href="https://stable-desk.vercel.app"><strong>Stable Desk</strong></a></td>
+</tr>
+<tr>
+<td>Build a crypto forecast packet and challenge it</td>
+<td><a href="https://crypto-research-desk.vercel.app"><strong>Crypto Research Desk</strong></a></td>
+</tr>
+<tr>
+<td>Write a profile or resume and keep the file</td>
+<td><a href="https://connect-md.vercel.app"><strong>connect.md</strong></a></td>
+</tr>
+<tr>
+<td>Reflect on your own story with an assistant</td>
+<td><a href="https://eaudoon.github.io/reflection-engine/"><strong>Reflection Engine</strong></a></td>
+</tr>
+</table>
 
-**Demos:** [Consequence Rail](https://eaudoon.github.io/consequence-rail/), [MandateBound](https://eaudoon.github.io/mandatebound/), [Vision](https://eaudoon.github.io/Vision/) and [Hermes Parallel Follow-ups](https://eaudoon.github.io/hermes-parallel-followups/). **How the skills work:** [Gauntlet Verify](https://eaudoon.github.io/gauntlet-verify/) and [Cold Read](https://eaudoon.github.io/cold-read/).
+**See a demo:** [Consequence Rail](https://eaudoon.github.io/consequence-rail/) &nbsp;·&nbsp; [MandateBound](https://eaudoon.github.io/mandatebound/) &nbsp;·&nbsp; [Vision](https://eaudoon.github.io/Vision/) &nbsp;·&nbsp; [Hermes Parallel Follow-ups](https://eaudoon.github.io/hermes-parallel-followups/)
+
+**See how a skill works:** [Gauntlet Verify](https://eaudoon.github.io/gauntlet-verify/) &nbsp;·&nbsp; [Cold Read](https://eaudoon.github.io/cold-read/)
+
+### Find the right project
+
+The [field guide](https://eaudoon.github.io/EauDoon/) finds a project by what you want to do and compares up to six side by side. It is one file, so you can also [download it](https://github.com/EauDoon/EauDoon/raw/refs/heads/main/docs/index.html) and open it offline.
 
 <a href="https://eaudoon.github.io/EauDoon/">
 <picture>
@@ -46,8 +104,6 @@ These run in your browser. Nothing to install.
   <img src="docs/images/guide-light.png" alt="The project field guide. Search by task, then open, compare or set up any of the twenty catalogued projects." width="100%">
 </picture>
 </a>
-
-The [field guide](https://eaudoon.github.io/EauDoon/) finds a project by what you want to do and compares up to six side by side. It is one file, so you can also [download it](https://github.com/EauDoon/EauDoon/raw/refs/heads/main/docs/index.html) and open it offline.
 
 <details>
 <summary><strong>Browse the project index</strong></summary>
