@@ -48,9 +48,9 @@ To release:
 1. In one commit, set `version` in `package.json`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` with the UTC date, add a new empty `## [Unreleased]` above it, and update the link references at the end of the changelog.
 2. Merge the pull request with a merge commit once every check is green.
 3. Optionally dry-run the release workflow: `gh workflow run release.yml --ref main -f tag=vX.Y.Z`.
-4. Tag the merge commit on `main` and push the tag: `git tag -a vX.Y.Z -m vX.Y.Z <merge-commit>` then `git push origin vX.Y.Z`.
+4. Tag the merge commit on `main` and push the tag: `git tag -a vX.Y.Z -m vX.Y.Z <merge-commit>` then `git push origin vX.Y.Z`. Or publish the release on the GitHub website with that tag and commit, and paste the output of `node scripts/version-check.mjs --notes vX.Y.Z` as its notes.
 
-The tag push runs `.github/workflows/release.yml`. It refuses a tag that is not on `main`, runs `npm run check`, checks the tag with `node scripts/version-check.mjs --tag vX.Y.Z`, and creates the GitHub Release with the changelog section as notes and the `npm pack` tarball plus `SHA256SUMS` attached. Nothing is published to npm, and historical commits are not retro-tagged.
+The tag push runs `.github/workflows/release.yml`. It refuses a tag that is not on `main`, runs `npm run check`, checks the tag with `node scripts/version-check.mjs --tag vX.Y.Z`, and creates the GitHub Release with the changelog section as notes and the `npm pack` tarball plus `SHA256SUMS` attached. When the release already exists, it keeps the notes and attaches the two files. Nothing is published to npm, and historical commits are not retro-tagged.
 
 ## Portfolio license and copyright policy
 
