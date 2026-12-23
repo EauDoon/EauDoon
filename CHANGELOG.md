@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Point commit references at the current repository histories, which were rewritten on 23-12-2026. File contents at each pinned commit are unchanged. The November edition, passage packets, renewal example and publication handoff are rebuilt on the new commit IDs, so their SHA-256 pins changed; the documented procedures reproduce the new values.
+
 - Break planning ties with preferred tasks and use spare review slots to find backup projects for single-source tasks.
 
 - Recognize pasted HTTPS clone and README-tab links. Show eligible replacements when a selected comparison project falls outside a saved brief.
@@ -170,7 +172,7 @@ match the `id` field in `catalog.json`.
 - `node cli.mjs search` adds hints without changing its results. A word that finds no project gets up to three close catalog terms with their match counts (`search payments` suggests `payment`), and a word that names a runtime, category, privacy or task value gets the filter that would change the result (`search python` points to `list --runtime python`, which matches 10 projects where the text search finds 1; with other words left, the hint says to replace the word with the filter). Every count keeps all the other words and filters. `--json` adds a `hints` array only when there are hints, each filter hint naming the `command` (`list` or `search`) that reaches its count, and `diagnose` adds `textSuggestions` for a saved query's text. Matching stays exact, exit codes are unchanged, and only plain words are echoed.
 - Each catalog entry's own audit date is now visible where readers choose a project. `node cli.mjs freshness` adds a `projects` array with every entry's `lastAudited`, age in days and status (`within-threshold`, `stale`, `future-assessment` or `unrecorded`) against the same date and inclusive threshold; the catalog-wide fields are unchanged. Human `show` prints `Last audited:`, `compare` adds a `lastAudited` row, and `docs/CATALOG.md` ends each entry's line with its last audit date, since four entries (three historical forks and one owned entry) were last audited before the 30-10-2026 assessment.
 - The link check (`node scripts/links.mjs`, part of `npm run check`) now checks heading anchors: a `#fragment` on the same file or on a local Markdown file must name one of its ATX or setext headings, slugged and numbered as GitHub does (a code span counts as its literal text, and headings inside block quotes and list items count too), or an explicit HTML `id` or `name`. Fragments on other file types, GitHub line anchors, `?plain=1` links and external pages are not checked. `checkLinks` takes an optional fourth argument, a per-run anchor cache.
-- A new test binds pinned source citations in the hand-written docs to the catalog: a `blob` or `tree` link pinned to a catalogued EauDoon project, including one that ends at the revision, must use that project's catalog revision. It caught the connect.md middleware link in `docs/DISCOVERY.md`, which still cited 1c030b6 "at the same revision" as the assessed README after the catalog moved to 2c036a3; the link now cites 2c036a3, where the middleware file is unchanged.
+- A new test binds pinned source citations in the hand-written docs to the catalog: a `blob` or `tree` link pinned to a catalogued EauDoon project, including one that ends at the revision, must use that project's catalog revision. It caught the connect.md middleware link in `docs/DISCOVERY.md`, which still cited 7c3fae2 "at the same revision" as the assessed README after the catalog moved to aa26a9a; the link now cites aa26a9a, where the middleware file is unchanged.
 - `node scripts/inventory-build.mjs --output NEW.json PAGE.json [...]` turns saved GitHub repository search pages (one response per file, or a `gh api --paginate --slurp` array) into a candidate `public-inventory.json` in the checked-in format, carrying exclusions and private entries from the base snapshot. It makes no network call and rejects the whole build, writing nothing, when a page is incomplete, the pages disagree on `total_count`, the total exceeds the 1,000 results the search can return, a repository is missing, or any item is not explicitly public, non-fork, owned and archive-flagged. It prints the added, removed and archive-changed repositories, dropped exclusions, carried private entries and the coverage check's issues, and writes only to a new file. `docs/DISCOVERY.md` and `CONTRIBUTING.md` replace the hand refresh with it, and `docs/WORKFLOWS.md` points the complete snapshot format to `node scripts/inventory-check.mjs` rather than `cli.mjs inventory`.
 
 ## [1.0.0] - 2026-10-09
@@ -179,15 +181,15 @@ First versioned release. Earlier changes are kept below as dated
 pre-versioning history.
 
 ### Added
-- `stable-desk` is catalogued as an owned project (d590d35).
+- `stable-desk` is catalogued as an owned project (34949f0).
 - `public-inventory.json` records a dated public non-fork inventory (retrieved
   2026-10-02) with explicit exclusions, and `scripts/inventory-check.mjs`
   compares the catalog against it. `npm run check` and `drift.yml` run the
-  check, and `docs/DISCOVERY.md` documents the refresh procedure (d590d35).
+  check, and `docs/DISCOVERY.md` documents the refresh procedure (34949f0).
 - The profile shows a project constellation and three project cards
   (`mandatebound`, `decision-labs` and `hermes-parallel-followups`), each in
   light, dark and mobile variants. The constellation animation stops under
-  `prefers-reduced-motion` (eeed045, 0ebebbe).
+  `prefers-reduced-motion` (7a0783c, 0b6d85a).
 - `npm run coverage` runs the test suite with coverage thresholds of 95%
   lines, 85% branches and 90% functions, and CI runs it on the Ubuntu and
   Node 24 job. New tests run the documented paths that no test reached: the
@@ -223,21 +225,21 @@ pre-versioning history.
 ### Changed
 - The profile README restores the original banner, simplifies the
   introduction, and adds the constellation and a collapsible project index
-  (efb2b22, eeed045).
+  (95f7fe9, 7a0783c).
 - Profile artwork font sizes are reduced by one-third and the typography is
-  rebalanced (a334c05, 0ebebbe).
+  rebalanced (a81671b, 0b6d85a).
 - `docs/CATALOG.md` lists owned projects and forks in separate tables
-  (d590d35).
+  (34949f0).
 - Twelve owned project source pins and the `connect.md` middleware citation in
-  `docs/DISCOVERY.md` are refreshed to reviewed revisions (26c6a49).
+  `docs/DISCOVERY.md` are refreshed to reviewed revisions (50cc726).
 - `agent-team-os` is re-assessed against its slimmed README: its summary,
-  boundary, `lastAudited` and source pin (`39c45d2`) are updated, and
-  `catalog.json` `assessedOn` moves to 2026-10-04 (d067b90).
+  boundary, `lastAudited` and source pin (`8ea8789`) are updated, and
+  `catalog.json` `assessedOn` moves to 2026-10-04 (24f6ace).
 - `SECURITY.md` scope describes the offline CLI and lists parser,
   path-handling, resource-limit and output-overwrite bugs as in scope
-  (d590d35).
+  (34949f0).
 - `CONTRIBUTING.md` records the portfolio license and copyright policy, and the
-  `LICENSE` copyright holder is normalised to match it (914b564).
+  `LICENSE` copyright holder is normalised to match it (8f4333a).
 - `.gitattributes` pins LF line endings for every text file whatever
   `core.autocrlf` says, and `.gitignore` covers local and CI scratch output.
   The UTF-8 guard reads the files git tracks instead of every file on disk,
@@ -268,12 +270,12 @@ pre-versioning history.
 ### Removed
 - The `EauDoon` profile entry in `catalog.json`. The profile is presentation
   infrastructure, not a project, and is now an exclusion in
-  `public-inventory.json` (d590d35).
+  `public-inventory.json` (34949f0).
 
 ### Fixed
 - `node scripts/drift.mjs` rejects an `assessedOn` later than the reference
   date in both text and JSON modes. A future-dated assessment previously
-  skipped the age check (26c6a49).
+  skipped the age check (50cc726).
 - The link checker skips fenced code blocks, inline code spans, HTML comments
   and GitHub footnote definitions, none of which GitHub renders as a link. A
   documentation example such as `[x](not-a-real-file.md)` in a code block, or
@@ -436,25 +438,25 @@ pre-versioning history.
 ### Changed
 - Catalog `assessedOn` set to 2026-09-11.
 - All project entries refreshed to source-bound revision pins against reviewed
-  public releases (commit 77561ca).
+  public releases (commit 268fd5e).
 - MandateBound operator validation repair pinned to its final reviewed revision
-  (commit 7dcb928).
+  (commit 3ca28c0).
 
 ## 2026-09-10 (pre-versioning) - Catalog reconciled with reviewed product releases
 
 ### Changed
 - Catalog reconciled with reviewed product releases; site rendering and search
-  fixes pinned to reviewed revisions (commits 83bb6df, c587dc7).
+  fixes pinned to reviewed revisions (commits 02bacae, 068c9e5).
 
 ### Added
 - Public inventory snapshot comparison and discoverable project reconciliation
-  (commit 436fc6f).
+  (commit b6c8687).
 
 ## 2026-09-09 (pre-versioning) - Initial provenance-pinned public project catalog
 
 ### Added
 - First version of `catalog.json` with 15 provenance-pinned entries
-  (commit 441dfa1). The following projects were introduced in this release:
+  (commit f478959). The following projects were introduced in this release:
   - `agent-action-stack`
   - `agent-team-os`
   - `connect.md`

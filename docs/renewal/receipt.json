@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "source-renewal-receipt",
   "from": {
-    "editionDigest": "573294fb927f04bc0c22ac1a5551ad75adddfb90528be9c9a510170a46e52e45",
-    "packetDigest": "7b69c220ae09ca28283d79f78a6e68ea9c927a9e1da7b96c53dce89466066e8d",
+    "editionDigest": "bfb8c3cbdf65bf70cfa5a1f20b982c11df44ebd08b910fc4ad7c24526935c832",
+    "packetDigest": "aaecb1ac47af8f2c88b367f169b3571f32a77f40df2e29b40dda320dc30b378c",
     "revision": "f523e6d9086f2bb90db5b0e2338c72be7810fd85",
     "source": {
       "gitBlob": "aa43eb4614dcbecaea82991c33c3b07f6db45db9",
@@ -12,7 +12,7 @@
     }
   },
   "to": {
-    "editionDigest": "a9b2a654c3effc779ca57a3122953490042b2dc0abcd3c94db4c30b420fab341",
+    "editionDigest": "3613211043a1ae8ebabb3a04d16a9c4f2fb9733f30f71ec27f867446cda52846",
     "revision": "ba33e7e21c64d753d40831bdd0dde67da9a9e7dd",
     "source": {
       "gitBlob": "ed0dce3fd15aa9d54250f9672386545f0a3270b5",
@@ -20,9 +20,9 @@
       "bytes": 13417
     }
   },
-  "analysisDigest": "e3b51782b4612a97f2bedd374ca1b8ea7a80973a37fa30408b8beca2d9af9d39",
+  "analysisDigest": "a8953a25fe749542cd64b9ae0a76bfef6af7d5b9dfe5cc345e1ae0aa09488048",
   "decisions": {
-    "reportDigest": "e3b51782b4612a97f2bedd374ca1b8ea7a80973a37fa30408b8beca2d9af9d39",
+    "reportDigest": "a8953a25fe749542cd64b9ae0a76bfef6af7d5b9dfe5cc345e1ae0aa09488048",
     "reviews": [
       {
         "kind": "summary",
@@ -79,12 +79,12 @@
       }
     ]
   },
-  "packetDigest": "844d0b758c55253e07eae505cf211d0d06b124ef4d565a8364d133a7d6e0e27c",
+  "packetDigest": "a1093a1c5fa84bcc03c55d579fb9bd762f3824a66a36f343c646630a906ab9cb",
   "packet": {
     "schemaVersion": 1,
     "kind": "edition-passage-review",
     "project": "cold-read",
-    "editionDigest": "a9b2a654c3effc779ca57a3122953490042b2dc0abcd3c94db4c30b420fab341",
+    "editionDigest": "3613211043a1ae8ebabb3a04d16a9c4f2fb9733f30f71ec27f867446cda52846",
     "revision": "ba33e7e21c64d753d40831bdd0dde67da9a9e7dd",
     "source": {
       "gitBlob": "ed0dce3fd15aa9d54250f9672386545f0a3270b5",

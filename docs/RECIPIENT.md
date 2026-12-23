@@ -9,13 +9,13 @@ Get the standalone [recipient.mjs](../scripts/recipient.mjs) from a trusted chec
 For the checked-in example, run these commands in the receiving directory:
 
 ```sh
-PIN=48dbca130e4d4227af1049c80e38c994cb7d0f42493b2a148668c942134a9942
+PIN=894e1a2988b04d11371ca9a20eed09d9fa3abf0738a9823db3d7d99b38d6e104
 node recipient.mjs inspect handoff.json "$PIN"
 node recipient.mjs restore handoff.json "$PIN" reader.html
 node recipient.mjs verify handoff.json "$PIN" reader.html
 ```
 
-`inspect` checks the complete bundle and embedded HTML, then lists each required project, commit, README blob, source and packet digest. `restore` publishes a complete reader to a new filename. `verify` compares an existing file byte for byte. All three report `sourceAudit: "not-run"`. The example restores 12,637 bytes with SHA-256 `9050917d481a028c05a0615e8d6bdd197d5668449d149648434c47bf2c659a6c`. Open the verified file in your browser to read the edition.
+`inspect` checks the complete bundle and embedded HTML, then lists each required project, commit, README blob, source and packet digest. `restore` publishes a complete reader to a new filename. `verify` compares an existing file byte for byte. All three report `sourceAudit: "not-run"`. The example restores 12,637 bytes with SHA-256 `6d772823f59d983d7324e27131d05e1aaf5ba15e46717135a15e061039a43655`. Open the verified file in your browser to read the edition.
 
 ## Check the historical source
 

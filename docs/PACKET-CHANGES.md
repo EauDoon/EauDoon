@@ -45,11 +45,11 @@ The check establishes which exact README bytes were reviewed. Use the [recipient
 
 ## Archived examples
 
-The [earlier edition](editions/edition.json) and [renewed edition](renewal/edition.json) contain two projects whose wording, source and recorded judgments carried forward. The repository ships the [renewed handoff](publication/handoff.json). To reconstruct the earlier handoff, run the [strict publisher](RECIPIENT.md#make-a-handoff) with the earlier edition and proposal, the three packets in its [passage index](editions/passage-index.json), and exact README bytes at those commits. It produces handoff SHA-256 `69aee8008996c583fa1b632fef93060912773091ddad95ca92300214384f3d70`. Comparing that handoff with the renewed one produces notice SHA-256 `ca5795145673fc4bc00d3f81ed979e1a1e6e8aa83202fe0565bf95d41b2eed93`.
+The [earlier edition](editions/edition.json) and [renewed edition](renewal/edition.json) contain two projects whose wording, source and recorded judgments carried forward. The repository ships the [renewed handoff](publication/handoff.json). To reconstruct the earlier handoff, run the [strict publisher](RECIPIENT.md#make-a-handoff) with the earlier edition and proposal, the three packets in its [passage index](editions/passage-index.json), and exact README bytes at those commits. It produces handoff SHA-256 `850e75746d3c1568ad38266c994f02ee3f0a3bcd82e614e01a43a2c90528321f`. Comparing that handoff with the renewed one produces notice SHA-256 `ac1fe2ac6d49a7e97fc080e38c1130bcaf02460c52c5d1eeb236cf2405baf1e4`.
 
 | Project | Earlier and renewed packets | Expected classification | Verified report SHA-256 |
 | --- | --- | --- | --- |
-| llms-txt-personal-site | [Earlier](editions/site-passages.json) · [Renewed](publication/site-passages.json) | `edition-rebound` | `3b6a3b386183b2dc16c1bb7dfafcd02c90a13d3fd88719d8a736a95078f0a263` |
-| operator-labs | [Earlier](editions/operator-passages.json) · [Renewed](publication/operator-passages.json) | `edition-rebound` | `ed581ec71254dc17acd869455a58cbf263f962a663e48190655133863ae28439` |
+| llms-txt-personal-site | [Earlier](editions/site-passages.json) · [Renewed](publication/site-passages.json) | `edition-rebound` | `498c2f5770215981a3a0562588c42a832535262b42857979612c2468fb731443` |
+| operator-labs | [Earlier](editions/operator-passages.json) · [Renewed](publication/operator-passages.json) | `edition-rebound` | `9939fc3fbf459f5f51350130720be95262ac2435011e74285488027db55fa8ca` |
 
 The regression suite generates separate synthetic publications for changed judgments, reordered references, formatting and rebinding. From a source checkout, run `node --test test/correction.test.mjs`.

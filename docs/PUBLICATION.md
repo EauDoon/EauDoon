@@ -65,17 +65,17 @@ Preserve the exact bytes, including line endings. Run the verification command f
 
 ```sh
 node scripts/publication.mjs verify \
-  docs/renewal/edition.json a9b2a654c3effc779ca57a3122953490042b2dc0abcd3c94db4c30b420fab341 \
-  docs/renewal/proposal.json 02d0a3f9d3d4cddec26df324138d58b6a9af1e650571b0acf71ea8f12f8fdb87 \
+  docs/renewal/edition.json 3613211043a1ae8ebabb3a04d16a9c4f2fb9733f30f71ec27f867446cda52846 \
+  docs/renewal/proposal.json 348b01c53a73f054d25b8d00a02d1678a8f5543f5a65df32cde26f287a3123be \
   docs/publication/reader.html \
-  docs/renewal/cold-read-passages.json 844d0b758c55253e07eae505cf211d0d06b124ef4d565a8364d133a7d6e0e27c cold-read.md \
-  docs/publication/site-passages.json b880ccb219dc738862a2db249804450d9debd74d7385feab30f5967e3cd76697 site.md \
-  docs/publication/operator-passages.json fbddb7134b5a507e73f69b88f946d069134cce17b0a020e3eda8c0ac5d3f8df2 operator.md
+  docs/renewal/cold-read-passages.json a1093a1c5fa84bcc03c55d579fb9bd762f3824a66a36f343c646630a906ab9cb cold-read.md \
+  docs/publication/site-passages.json 90f9b152aee6f98d583b65f5221e17703d1396047d95a6fa452e934c8d3b4d33 site.md \
+  docs/publication/operator-passages.json 4d2a523d4183d4aa520ab0e83186e386c2f9dd56e67f76249c14f12fdb13cfd9 operator.md
 ```
 
 The expected result is three projects, eight supported parts, two partial
 assessments, and reader SHA-256
-`9050917d481a028c05a0615e8d6bdd197d5668449d149648434c47bf2c659a6c`.
+`6d772823f59d983d7324e27131d05e1aaf5ba15e46717135a15e061039a43655`.
 The HTML includes approved edition wording, assessment labels, source links and
 digests. Original source excerpts and local file paths remain outside the page.
 Keep a trusted copy of the input fingerprints or the corresponding commit.

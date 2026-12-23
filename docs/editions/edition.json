@@ -44,8 +44,8 @@
         "publish-profile"
       ],
       "source": {
-        "revision": "4de58b9730ee9655c4f900727bc68003843f6412",
-        "url": "https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md"
+        "revision": "a44abeae11e8f9c1f6cbf622bb9bac3796fe6ba6",
+        "url": "https://github.com/EauDoon/llms-txt-personal-site/blob/a44abeae11e8f9c1f6cbf622bb9bac3796fe6ba6/README.md"
       },
       "reviewedOn": "2026-10-30",
       "claims": [
@@ -54,8 +54,8 @@
           "basis": "catalog-summary",
           "text": "Static personal-site template with draft-first writing, topic/date browsing and candidate-build review.",
           "source": {
-            "revision": "4de58b9730ee9655c4f900727bc68003843f6412",
-            "url": "https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md"
+            "revision": "a44abeae11e8f9c1f6cbf622bb9bac3796fe6ba6",
+            "url": "https://github.com/EauDoon/llms-txt-personal-site/blob/a44abeae11e8f9c1f6cbf622bb9bac3796fe6ba6/README.md"
           }
         },
         {
@@ -63,8 +63,8 @@
           "basis": "maintainer-assessment",
           "text": "Generated output is public when deployed; local build does not configure hosting or guarantee indexing.",
           "source": {
-            "revision": "4de58b9730ee9655c4f900727bc68003843f6412",
-            "url": "https://github.com/EauDoon/llms-txt-personal-site/blob/4de58b9730ee9655c4f900727bc68003843f6412/README.md"
+            "revision": "a44abeae11e8f9c1f6cbf622bb9bac3796fe6ba6",
+            "url": "https://github.com/EauDoon/llms-txt-personal-site/blob/a44abeae11e8f9c1f6cbf622bb9bac3796fe6ba6/README.md"
           }
         }
       ]
@@ -77,8 +77,8 @@
         "check-trace-privacy"
       ],
       "source": {
-        "revision": "054f98a711c847652bf8e99aac63108a7756276e",
-        "url": "https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md"
+        "revision": "740e8bfd91729ff5453d918c67731a93263bd2f5",
+        "url": "https://github.com/EauDoon/operator-labs/blob/740e8bfd91729ff5453d918c67731a93263bd2f5/README.md"
       },
       "reviewedOn": "2026-10-30",
       "claims": [
@@ -87,8 +87,8 @@
           "basis": "catalog-summary",
           "text": "Independent offline Python tools for synthetic payment routes and trace privacy checks.",
           "source": {
-            "revision": "054f98a711c847652bf8e99aac63108a7756276e",
-            "url": "https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md"
+            "revision": "740e8bfd91729ff5453d918c67731a93263bd2f5",
+            "url": "https://github.com/EauDoon/operator-labs/blob/740e8bfd91729ff5453d918c67731a93263bd2f5/README.md"
           }
         },
         {
@@ -96,8 +96,8 @@
           "basis": "maintainer-assessment",
           "text": "Synthetic research inputs only; no live routing or payment execution.",
           "source": {
-            "revision": "054f98a711c847652bf8e99aac63108a7756276e",
-            "url": "https://github.com/EauDoon/operator-labs/blob/054f98a711c847652bf8e99aac63108a7756276e/README.md"
+            "revision": "740e8bfd91729ff5453d918c67731a93263bd2f5",
+            "url": "https://github.com/EauDoon/operator-labs/blob/740e8bfd91729ff5453d918c67731a93263bd2f5/README.md"
           }
         }
       ]

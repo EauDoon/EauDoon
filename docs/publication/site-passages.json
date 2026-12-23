@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "edition-passage-review",
   "project": "llms-txt-personal-site",
-  "editionDigest": "a9b2a654c3effc779ca57a3122953490042b2dc0abcd3c94db4c30b420fab341",
-  "revision": "4de58b9730ee9655c4f900727bc68003843f6412",
+  "editionDigest": "3613211043a1ae8ebabb3a04d16a9c4f2fb9733f30f71ec27f867446cda52846",
+  "revision": "a44abeae11e8f9c1f6cbf622bb9bac3796fe6ba6",
   "source": {
     "gitBlob": "4b2913c9968c8ca516ef841340d9c089473d24ee",
     "sha256": "759bff2d3800c4fc28a09cc06191715c6a9bf837fb6441903b4e2611f4c36e62",
