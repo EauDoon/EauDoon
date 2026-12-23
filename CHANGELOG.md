@@ -11,6 +11,10 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-23
+
+- Let the release workflow attach its files to a release that was published on the GitHub website.
+
 - Keep the two Blitz and Gauntlet Verify tiles on one row in a laptop window.
 
 - Rebuild the field guide as the front page of the project site, `docs/index.html`. Start from a task, open any of the 15 projects that run in the browser, filter, and compare up to six side by side. Links keep the view, every card reads without JavaScript, and the page is one offline file with light and dark themes. `docs/explorer.html` forwards to it.
@@ -493,7 +497,8 @@ pre-versioning history.
   release-version the projects listed in `catalog.json`; those projects track
   their own changes in their own repositories.
 
-[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v2.9.0...HEAD
+[Unreleased]: https://github.com/EauDoon/EauDoon/compare/v2.10.0...HEAD
+[2.10.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.10.0
 [2.9.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.9.0
 [2.8.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.8.0
 [2.7.0]: https://github.com/EauDoon/EauDoon/releases/tag/v2.7.0

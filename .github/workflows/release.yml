@@ -58,4 +58,11 @@ jobs:
         if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --notes-file release-notes.md eaudoon-project-catalog-*.tgz SHA256SUMS
+        run: |
+          # A release published on the website creates the tag, so it can exist
+          # already. Then keep its notes and only attach the files.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" eaudoon-project-catalog-*.tgz SHA256SUMS
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --notes-file release-notes.md eaudoon-project-catalog-*.tgz SHA256SUMS
+          fi
