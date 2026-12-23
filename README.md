@@ -14,12 +14,12 @@ I'm Daniel, a systems thinker in Singapore. I build decision systems for busines
 **Frameworks** give agent work a structure. [Agent Team OS](https://github.com/EauDoon/agent-team-os) splits work across agents, one brief each, with local checks. [Consequence Rail](https://github.com/EauDoon/consequence-rail) reserves a remedy before an agent action runs and signs the receipt. [MandateBound](https://github.com/EauDoon/mandatebound) seals the records of an agent purchase and names what is missing or changed in a dispute.
 
 <p align="center">
-<a href="https://github.com/EauDoon/blitz"><img src="assets/tile-blitz.svg" width="416" alt="Blitz. Minimum Viable Initiative kit: four evidence gates take one bounded offer through a real test to an accepted result and a feasible next cycle."></a>
-<a href="https://github.com/EauDoon/gauntlet-verify"><img src="assets/tile-gauntlet-verify.svg" width="416" alt="Gauntlet Verify. Eval the evals, two modes: blind judges hold a build to a shipped reference, and isolated verifiers label each claim verified, reported, or unverified."></a>
-<a href="https://github.com/EauDoon/cold-read"><img src="assets/tile-cold-read.svg" width="206" alt="Cold Read. An LLM skill that reads finished work blind before it ships: one isolated reader per lens, and any quoted fail blocks it."></a>
-<a href="https://github.com/EauDoon/consequence-rail"><img src="assets/tile-consequence-rail.svg" width="206" alt="Consequence Rail. Reserves a remedy before an agent action runs, then signs a receipt for the result."></a>
-<a href="https://github.com/EauDoon/decision-labs"><img src="assets/tile-decision-labs.svg" width="206" alt="Decision Labs. Four local browser workbenches for partnerships, pooled buying, structured agreements, and weekend liquidity."></a>
-<a href="https://github.com/EauDoon/agent-team-os"><img src="assets/tile-agent-team-os.svg" width="206" alt="Agent Team OS. An LLM skill that splits work across AI agents. Local checks catch a missing brief field, a loop in the order of work and a claim with no source."></a>
+<a href="https://github.com/EauDoon/blitz"><img src="assets/tile-blitz.svg" width="392" alt="Blitz. Minimum Viable Initiative kit: four evidence gates take one bounded offer through a real test to an accepted result and a feasible next cycle."></a>
+<a href="https://github.com/EauDoon/gauntlet-verify"><img src="assets/tile-gauntlet-verify.svg" width="392" alt="Gauntlet Verify. Eval the evals, two modes: blind judges hold a build to a shipped reference, and isolated verifiers label each claim verified, reported, or unverified."></a>
+<a href="https://github.com/EauDoon/cold-read"><img src="assets/tile-cold-read.svg" width="194" alt="Cold Read. An LLM skill that reads finished work blind before it ships: one isolated reader per lens, and any quoted fail blocks it."></a>
+<a href="https://github.com/EauDoon/consequence-rail"><img src="assets/tile-consequence-rail.svg" width="194" alt="Consequence Rail. Reserves a remedy before an agent action runs, then signs a receipt for the result."></a>
+<a href="https://github.com/EauDoon/decision-labs"><img src="assets/tile-decision-labs.svg" width="194" alt="Decision Labs. Four local browser workbenches for partnerships, pooled buying, structured agreements, and weekend liquidity."></a>
+<a href="https://github.com/EauDoon/agent-team-os"><img src="assets/tile-agent-team-os.svg" width="194" alt="Agent Team OS. An LLM skill that splits work across AI agents. Local checks catch a missing brief field, a loop in the order of work and a claim with no source."></a>
 </p>
 
 ### Open one now

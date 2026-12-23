@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Keep the two Blitz and Gauntlet Verify tiles on one row in a laptop window.
+
 - Rebuild the field guide as the front page of the project site, `docs/index.html`. Start from a task, open any of the 15 projects that run in the browser, filter, and compare up to six side by side. Links keep the view, every card reads without JavaScript, and the page is one offline file with light and dark themes. `docs/explorer.html` forwards to it.
 
 - Add DelayedBuy and Vision to the catalog, re-read every changed README and refresh the pins and descriptions. Entries can now carry a `name`, a `license` and a `live` page; `show`, `compare` and `docs/CATALOG.md` use them. New category: `research`.
