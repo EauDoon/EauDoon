@@ -2,7 +2,7 @@
 // encoding: utf-8, LF, no BOM
 import { loadCatalog, errorMessage } from './lib/catalog.mjs';
 import { workflows } from './lib/workflows.mjs';
-import { search, summarize, parseOptions, filterProjects, selectProject, detail, renderDetail, compare, renderComparison, taskIndex, shortlist } from './lib/discover.mjs';
+import { search, summarize, parseOptions, filterProjects, selectProject, detail, renderDetail, compare, renderComparison, taskIndex, shortlist, shortlistRecovery } from './lib/discover.mjs';
 import { packageVersion } from './lib/version.mjs';
 import { searchHints, renderHints } from './lib/suggest.mjs';
 
@@ -30,7 +30,7 @@ const usage = {
   diagnose: 'QUERY.json [--words | --simplify | --at-least N]', handoff: 'QUERY.json NEW-PACKET.json', 'verify-handoff': 'PACKET.json EXPECTED-DIGEST',
   impact: 'BEFORE.json AFTER.json (QUERY.json [--tasks TASKS.json [--explain] | --explain | --after-query NEXT.json] | --batch BRIEFS.json [--tasks TASKS.json | --by-project | --continuity])', receipt: '', 'verify-receipt': 'RECEIPT.json [EXPECTED-DIGEST]',
   export: 'QUERY.json FORMAT NEW-OUTPUT (json, ndjson, csv, markdown, catalog or task-audit)', plan: 'QUERY.json TASKS.json MAX-PROJECTS [--require TASK]... [--include PROJECT]... [--alternatives] [--budgets] [--guarantees] [--members] [--relaxations]', page: 'QUERY.json SIZE [CURSOR | --locate PROJECT]',
-  related: 'PROJECT-ID [--query QUERY.json]', facets: 'QUERY.json [--toggle] [--preview FIELD VALUE]', query: 'QUERY.json', inventory: 'PUBLIC-INVENTORY.json',
+  related: 'PROJECT-ID [filters | --query QUERY.json]', facets: 'QUERY.json [--toggle] [--preview FIELD VALUE]', query: 'QUERY.json', inventory: 'PUBLIC-INVENTORY.json',
   'save-query': 'NEW-QUERY.json [words...] [filters] [--exclude PROJECT]...',
   batch: 'BRIEFS.json [--by-project | --minimum | --distinct | --overlap | --fallbacks | --conflicts | --capacity auto | --capacity N [--conflicts | --fallbacks]]',
   coverage: 'QUERY.json TASKS.json',
@@ -100,11 +100,16 @@ function main() {
     const eligible = selection && new Set(selection.projects.map(project => project.id));
     // Validate task IDs against the full catalog. A known task missing
     // from the selected projects is a coverage gap, even in an empty brief.
-    const matches = shortlist(catalog.projects, positional, options)
-      .filter(match => (!eligible || eligible.has(match.project.id)) &&
-        (!requireAll || !match.missingTasks.length));
+    const candidates = shortlist(catalog.projects, positional, options)
+      .filter(match => !eligible || eligible.has(match.project.id));
+    const matches = requireAll ? candidates.filter(match => !match.missingTasks.length) : candidates;
+    const recovery = requireAll && !matches.length ? shortlistRecovery(candidates, positional) : undefined;
+    const fallback = !recovery ? '' : recovery.group
+      ? '\nSmallest group covering all tasks within these filters:\n' +
+        recovery.group.map(row => '  ' + row.id + ': ' + row.matchedTasks.join(', ')).join('\n')
+      : '\nUnavailable within these filters: ' + recovery.unavailableTasks.join(', ');
     const note = 'Ordered by declared task coverage, then id. Matching is not a quality score or deployment recommendation.';
-    console.log(options.json ? JSON.stringify({ assessedOn: catalog.assessedOn, ...(selection && { query: selection.query }), ...(requireAll && { requiredTasks: positional }), note, matches }, null, 2) : `${note}\n\n${matches.length ? matches.map(m => `${m.project.id}\n  Matches: ${m.matchedTasks.join(', ')}\n  Missing: ${m.missingTasks.join(', ') || 'none'}\n  Limit: ${m.project.boundary}`).join('\n\n') : 'No projects match.'}`);
+    console.log(options.json ? JSON.stringify({ assessedOn: catalog.assessedOn, ...(selection && { query: selection.query }), ...(requireAll && { requiredTasks: positional }), note, matches, recovery }, null, 2) : `${note}\n\n${matches.length ? matches.map(m => `${m.project.id}\n  Matches: ${m.matchedTasks.join(', ')}\n  Missing: ${m.missingTasks.join(', ') || 'none'}\n  Limit: ${m.project.boundary}`).join('\n\n') : 'No projects match.' + fallback}`);
   }
   else if (command === 'compare') {
     if (Object.keys(options).some(k => k !== 'json')) throw new Error('Compare accepts only --query and --json');

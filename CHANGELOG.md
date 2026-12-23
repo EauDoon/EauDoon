@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Find a smallest covering group after an empty strict shortlist and filter related projects directly by runtime, privacy, category, task or fork status.
+
 - Compare two to six chosen projects within a saved query and limit a shortlist to projects covering every requested task.
 
 - Find the smallest set of sources to reassess across briefs without a current audit.
