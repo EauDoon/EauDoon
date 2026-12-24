@@ -45,6 +45,10 @@ Add `--json` to discovery commands for structured output. List, search, show, co
 
 ## Find projects with a shared task
 
+Use `node cli.mjs related gauntlet-verify --path Vision` to trace a shortest chain of shared tasks. Each step names the two projects, their shared tasks and a pinned README for the next project. A disconnected destination gives `path: null`. A destination excluded by your filters gives an error. Only the starting project may be outside the selection.
+
+Use `node cli.mjs related agent-action-stack --cover` to find a smallest group of other projects covering as many of its declared tasks as possible. Check `uncoveredTasks` before relying on a group. Both commands accept filters or `--query QUERY.json` after the mode. Shared tasks describe the catalog and do not establish compatibility.
+
 `node cli.mjs related PROJECT-ID` lists other assessed projects that declare at least one of the same tasks. Each row includes the shared task names, shared runtimes and a pinned README. The order uses the number of shared tasks, with ties sorted by project ID. For example, `node cli.mjs related consequence-rail` shows other projects assessed for replaying evidence. A shared task is a starting point for comparing the documents.
 
 To find a replacement that fits your environment, run `node cli.mjs related cold-read --runtime node`. The list filters apply only to alternatives. The original project need not match. Use interactive filters or a saved query, never both.
