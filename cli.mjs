@@ -19,7 +19,8 @@ const helpText = () => `Offline public project discovery ${packageVersion()} (No
   node cli.mjs tasks [--query QUERY.json] [--json]
   node cli.mjs shortlist <task-id...> [filters | --query QUERY.json] [--require-all] [--json]
 List/search filters: --category VALUE --runtime VALUE --privacy VALUE --task VALUE --fork yes|no
-Filters intersect. Use --runtime node,python for either runtime. Invalid values print the available choices.
+Use --live tool|demo|explainer|yes|no to select by listed browser experience.
+Filters intersect. Use --runtime node,python for either runtime or --category publishing,research for either category. Invalid values print the available choices.
 Search matches ordinary words as case-insensitive substrings. Hints suggest close terms and filters.
 Search, show, compare and related accept owner/name, repository URLs and exact assessed README links.
 No installs, network calls, telemetry or project execution.`;
@@ -147,7 +148,7 @@ function main() {
     const projects = search(filterProjects(catalog.projects, options), positional.join(' '));
     // Hints never change the results; list keeps its exact output.
     const hints = command === 'search' ? searchHints(catalog.projects, positional.join(' '), options) : [];
-    console.log(options.json ? JSON.stringify({ assessedOn: catalog.assessedOn, assessment: catalog.assessment, projects, ...(hints.length ? { hints } : {}) }, null, 2) : summarize(projects) + renderHints(hints, options));
+    console.log(options.json ? JSON.stringify({ assessedOn: catalog.assessedOn, assessment: catalog.assessment, projects, ...(hints.length ? { hints } : {}) }, null, 2) : summarize(projects, Boolean(options.live)) + renderHints(hints, options));
   }
 }
 
