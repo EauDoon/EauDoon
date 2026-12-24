@@ -204,3 +204,47 @@ test('partial paths, unrelated owners and stale README revisions cannot select a
   assert.deepEqual(search(projects, 'connect'), projects.filter(p => [p.id, p.summary, p.category, ...p.tasks]
     .some(field => field.toLowerCase().includes('connect'))));
 });
+
+test('combine category results once and intersect with the remaining filters', () => {
+  const ids = (category, ...args) => {
+    const result = run('list', '--category', category, ...args, '--json');
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout).projects.map(p => p.id);
+  };
+  const [a, b] = [...new Set(savedCatalog().projects.map(p => p.category))];
+  const choices = [a, b].join(',');
+  assert.deepEqual(ids(choices).sort(), [...ids(a), ...ids(b)].sort());
+  const other = ['--fork', 'no'];
+  assert.deepEqual(ids(choices, ...other).sort(), [...ids(a, ...other), ...ids(b, ...other)].sort());
+  for (const value of [a + ',', a + ',' + a, a + ',typo']) {
+    assert.match(run('list', '--category', value).stderr, /Invalid --category/);
+  }
+});
+
+test('browser experience can be selected by kind or presence on a saved catalog', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'catalog-live-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const catalog = savedCatalog();
+  const kinds = ['demo', 'tool', 'explainer'];
+  kinds.forEach((kind, i) => {
+    const p = catalog.projects[i];
+    p.live = { kind, url: 'https://eaudoon.github.io/' + p.id + '/' };
+  });
+  const file = join(dir, 'catalog.json');
+  writeFileSync(file, JSON.stringify(catalog));
+  const list = (value, ...args) => {
+    const result = run('--catalog', file, 'list', '--live', value, ...args, '--json');
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout).projects.map(p => p.id);
+  };
+  kinds.forEach((kind, i) => assert.deepEqual(list(kind), [catalog.projects[i].id]));
+  assert.deepEqual(list('yes').sort(), catalog.projects.slice(0, 3).map(p => p.id).sort());
+  assert.deepEqual(list('no').sort(), catalog.projects.slice(3).map(p => p.id).sort());
+  const first = catalog.projects[0];
+  assert.deepEqual(list('demo', '--category', first.category), [first.id]);
+  assert.deepEqual(list('demo', '--fork', first.fork ? 'no' : 'yes'), []);
+  const search = run('--catalog', file, 'search', first.id, '--live', 'demo');
+  assert.ok(search.stdout.includes('See a demo: ' + first.live.url), search.stderr);
+  assert.match(run('list', '--live', 'site').stderr, /Invalid --live/);
+  assert.match(run('save-query', join(dir, 'invalid.json'), '--live', 'tool').stderr, /Unknown option/);
+});

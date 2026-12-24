@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- List, search and shortlist across multiple categories and filter by the type or availability of a listed browser experience.
+
 - Lay out the profile in full width tables: the nine named projects by group, then the tools that open in the browser. The field guide gets its own heading.
 
 ## [2.10.0] - 2026-12-23
