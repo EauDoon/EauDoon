@@ -11,6 +11,8 @@ match the `id` field in `catalog.json`.
 
 ## [Unreleased]
 
+- Trace connections through shared tasks with `related --path` and plan a smallest group of alternatives with `related --cover`.
+
 - List, search and shortlist across multiple categories and filter by the type or availability of a listed browser experience.
 
 - Lay out the profile in full width tables: the nine named projects by group, then the tools that open in the browser. The field guide gets its own heading.
